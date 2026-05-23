@@ -13,6 +13,10 @@
     "./contract": {
       "types": "./src/core/index.ts",
       "default": "./src/core/index.ts"
+    },
+    "./loopzero": {
+      "types": "./src/loopzero/index.ts",
+      "default": "./src/loopzero/index.ts"
     }
   },
   "engines": {
