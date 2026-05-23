@@ -28,7 +28,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.contract.json",
     "test:type": "tsc --noEmit -p tsconfig.contract.json --strict",
-    "lint": "eslint 'src/{core,local}/**/*.ts' --no-error-on-unmatched-pattern",
+    "lint": "eslint 'src/{core,local,loopzero}/**/*.ts' --no-error-on-unmatched-pattern",
     "test": "vitest run --config vitest.contract.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:push": "node -e \"const{Pool}=require('pg');const p=new Pool({connectionString:process.env.LOOPMEM_PG_URI});p.query('CREATE EXTENSION IF NOT EXISTS vector').then(()=>p.end())\" && drizzle-kit push",
