@@ -2,11 +2,11 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['src/{core,local}/**/__tests__/**/*.test.ts'],
+    include: ['src/{core,local,loopzero}/**/__tests__/**/*.test.ts'],
     passWithNoTests: true,
     typecheck: {
       enabled: true,
-      include: ['src/core/**/__tests__/**/*.test-d.ts'],
+      include: ['src/{core,loopzero}/**/__tests__/**/*.test-d.ts'],
       tsconfig: './tsconfig.contract.json',
     },
     coverage: {
