@@ -23,6 +23,6 @@
       "loopmem/contract": ["./src/core/index.ts"]
     }
   },
-  "include": ["src/core/**/*.ts", "src/loopzero/**/*.ts"],
+  "include": ["src/core/**/*.ts", "src/loopzero/**/*.ts", "src/agent-tools/**/*.ts"],
   "exclude": ["node_modules", "referencia", "dist", ".claude"]
 }
