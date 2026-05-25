@@ -41,6 +41,7 @@ interface LoopmemV01Schema {
   readonly memories: typeof memories;
   readonly entities: typeof entities;
   readonly history: typeof history;
+  readonly [k: string]: unknown;
 }
 type HistoryDb = NodePgDatabase<LoopmemV01Schema>;
 
