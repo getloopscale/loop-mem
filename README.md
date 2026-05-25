@@ -140,6 +140,53 @@ const results = await memory.user('alice').recall('beverages', { topK: 3 })
 
 For the full Quickstart end-to-end test, see `tests/integration/local-runtime.test.ts`.
 
+## Agent loops via MCP (v0.3 — `loopmem/agent-tools`)
+
+`loopmem/agent-tools` exposes `remember/recall/forget/reflect` as an MCP server (Model Context Protocol per [spec 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)) consumable by any MCP-aware agent loop — Claude Desktop, Cursor, [`loopscale-sdk`](../loopzero-sdk) agents via their existing `mcpServers` config.
+
+**Install as a stdio MCP server** in your agent's `.loopzero/mcp.json`:
+
+```json
+{
+  "servers": {
+    "themory": {
+      "command": "npx",
+      "args": ["loopmem/agent-tools"],
+      "env": {
+        "LOOPMEM_PG_URI": "postgres://user:pass@host:5432/dbname"
+      }
+    }
+  }
+}
+```
+
+**Or HTTP** (LoopScaleCloud v0.5 alignment; streamable-HTTP secondary transport per ADR D1):
+
+```bash
+LOOPMEM_PG_URI=postgres://... \
+  LOOPMEM_MCP_TRANSPORT=streamable-http \
+  LOOPMEM_MCP_HTTP_PORT=8080 \
+  npx loopmem/agent-tools
+```
+
+**Tools exposed (exactly 4, per CLAUDE.md § Locked names):**
+
+| Tool | Input | Output |
+|---|---|---|
+| `remember` | `{content, metadata?}` | text content "Memory persisted." |
+| `recall` | `{query, topK?, threshold?}` | `structuredContent.results[]` of `{id, text, score, scope, createdAt, metadata}` |
+| `forget` | `{id}` xor `{all: true}` | text content with forget status (bulk delete deferred to v0.4) |
+| `reflect` | `{}` (strict empty) | text content with reflection count (algorithm lands v0.4a per Roadmap Item 5) |
+
+**Error mechanisms per MCP spec § Error Handling:**
+
+- **Protocol Errors** (JSON-RPC `error{}`): unknown tool → `-32601 Method not found`; malformed args → `-32602 Invalid params`; transport crash → `-32603 Internal error`.
+- **Tool Execution Errors** (`result.isError: true`): `MissingScope`, `MemoryStoreError`, `EmbedderError`, `ContentTooLargeError`, and PG transient codes (`ECONNREFUSED`/`ETIMEDOUT`/etc.) — all surface with actionable text so the LLM can self-correct.
+
+**Scope binding** flows through `AsyncLocalStorage` per ADR D3: the server reads request context, binds the active `ScopedContext`, and tool bodies resolve `memoryFromCtx(scope, memory)` from the v0.2 binding. Result: **zero cross-userId overlap** is the anchor metric (`tests/integration/agent-tools/the-goal.test.ts`).
+
+**TLS:** v0.3 ships HTTP plaintext by design; production deployments expect to run behind a reverse proxy (nginx/caddy/Cloudflare) for TLS termination. LoopScaleCloud handles this at the platform layer; do not expose port 8080 directly to public internet without TLS.
+
 
 
 ## Status — v0.1 local runtime shipped; v0.2+ in design
