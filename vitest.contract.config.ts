@@ -2,7 +2,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['src/{core,local,loopzero,agent-tools}/**/__tests__/**/*.test.ts'],
+    include: [
+      'src/{core,local,loopzero,agent-tools}/**/__tests__/**/*.test.ts',
+      'tests/unit/**/*.test.ts',
+    ],
     passWithNoTests: true,
     typecheck: {
       enabled: true,
