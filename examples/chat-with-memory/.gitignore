@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# loopscale-sdk creates these per-workspace at runtime (its own state + memory).
+# Distinct from loopmem — kept out of git so the demo stays reproducible.
+.loopzero/
+memory.txt
