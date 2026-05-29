@@ -60,6 +60,153 @@ export class ReflectionNotConfigured extends Error {
 }
 
 /**
+ * @see plan v0-4a-reflection-pipeline § T1.2 EC-1
+ *
+ * Thrown by AdditiveWeightedScoring's constructor when ALL three weights are 0.
+ * A strategy with all-zero weights would return NaN (0/0) per memory; fail fast
+ * with this guard. providedWeights field lets the caller log what was misconfigured.
+ */
+export class InvalidScoringWeightsError extends Error {
+  override readonly name = 'InvalidScoringWeightsError' as const;
+
+  readonly providedWeights: { readonly recency: number; readonly relevance: number; readonly importance: number };
+
+  constructor(
+    providedWeights: { recency: number; relevance: number; importance: number },
+    options?: ErrorOptions,
+  ) {
+    super(
+      `Invalid scoring weights: at least one weight must be > 0. Provided: recency=${String(providedWeights.recency)}, relevance=${String(providedWeights.relevance)}, importance=${String(providedWeights.importance)}.`,
+      options,
+    );
+    this.providedWeights = { ...providedWeights };
+    Object.setPrototypeOf(this, InvalidScoringWeightsError.prototype);
+  }
+}
+
+/**
+ * @see plan v0-4a-reflection-pipeline § T2.1 EC-3
+ *
+ * Thrown by ThresholdReflectionPolicy.shouldReflect when the supplied Scope
+ * has NO non-empty userId/sessionId/agentId field. The reflection_counters
+ * table's CHECK constraint (T0.2 EC-3) would reject the row at SQL level;
+ * this fail-fast guard surfaces a typed error to the consumer BEFORE the SQL
+ * round-trip, avoiding raw Postgres CHECK violation propagation.
+ */
+export class EmptyScopeError extends Error {
+  override readonly name = 'EmptyScopeError' as const;
+
+  constructor(options?: ErrorOptions) {
+    super(
+      'Scope is empty: at least one of userId / sessionId / agentId must be non-empty. ' +
+        'All-NULL scopes cannot be persisted in reflection_counters per the table CHECK constraint.',
+      options,
+    );
+    Object.setPrototypeOf(this, EmptyScopeError.prototype);
+  }
+}
+
+/**
+ * @see plan v0-4a-reflection-pipeline § T3.1 EC-4
+ *
+ * Thrown by SleepTimeReflectionPolicy's constructor when the provided cron
+ * expression is empty OR cannot be parsed by `croner`. Validation is EAGER
+ * (at construction, not lazily at start()) so misconfiguration surfaces at
+ * boot — not on first tick.
+ *
+ * Exposes the providedExpression field so the caller can log / report the bad config.
+ */
+export class InvalidCronExpressionError extends Error {
+  override readonly name = 'InvalidCronExpressionError' as const;
+
+  readonly providedExpression: string;
+
+  constructor(providedExpression: string, options?: ErrorOptions) {
+    super(
+      `Invalid cron expression: ${providedExpression === '' ? '(empty string)' : `"${providedExpression}"`}. ` +
+        `Must be a valid croner-parseable cron expression (5 or 6 fields).`,
+      options,
+    );
+    this.providedExpression = providedExpression;
+    Object.setPrototypeOf(this, InvalidCronExpressionError.prototype);
+  }
+}
+
+/**
+ * @see plan v0-4a-reflection-pipeline § T4.1
+ *
+ * Thrown by executeReflection() when the LLM returns content that cannot be
+ * parsed as a strict JSON array of `{text, derived_from}` objects. Distinct
+ * from ReflectionProvenanceMissingError (T4.2) which validates IDs against
+ * the source set.
+ *
+ * Exposes the raw LLM response for debugging.
+ */
+export class ReflectionLLMResponseError extends Error {
+  override readonly name = 'ReflectionLLMResponseError' as const;
+
+  readonly rawResponse: string;
+
+  constructor(rawResponse: string, message: string, options?: ErrorOptions) {
+    super(`Reflection LLM response error: ${message}`, options);
+    this.rawResponse = rawResponse;
+    Object.setPrototypeOf(this, ReflectionLLMResponseError.prototype);
+  }
+}
+
+/**
+ * @see plan v0-4a-reflection-pipeline § T4.2 + ADR D7
+ *
+ * Thrown by validateProvenance() when a DerivedMemoryDraft has either:
+ *  - empty `derivedFrom` array (no source citation), OR
+ *  - `derivedFrom` referencing IDs not present in the source set sent to the LLM.
+ *
+ * Fail-fast invariant per ADR D7: every derived memory MUST cite at least one
+ * SOURCE memory; LLM hallucinations of fake IDs are rejected BEFORE persist.
+ *
+ * Exposes unknownIds + offendingDraftIndex for debugging.
+ */
+export class ReflectionProvenanceMissingError extends Error {
+  override readonly name = 'ReflectionProvenanceMissingError' as const;
+
+  readonly unknownIds: readonly string[];
+  readonly offendingDraftIndex: number;
+
+  constructor(
+    offendingDraftIndex: number,
+    unknownIds: readonly string[],
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(
+      `Reflection provenance missing at draft[${String(offendingDraftIndex)}]: ${message} (unknown ids: ${unknownIds.length === 0 ? '(empty)' : unknownIds.join(', ')})`,
+      options,
+    );
+    this.offendingDraftIndex = offendingDraftIndex;
+    this.unknownIds = [...unknownIds];
+    Object.setPrototypeOf(this, ReflectionProvenanceMissingError.prototype);
+  }
+}
+
+/**
+ * @see plan v0-4a-reflection-pipeline § T5.1
+ *
+ * Thrown by scoreImportance() when the LLM response cannot be parsed into a
+ * number in [1, 10]. Exposes rawResponse for debugging.
+ */
+export class ImportanceScoringError extends Error {
+  override readonly name = 'ImportanceScoringError' as const;
+
+  readonly rawResponse: string;
+
+  constructor(rawResponse: string, message: string, options?: ErrorOptions) {
+    super(`Importance scoring error: ${message}`, options);
+    this.rawResponse = rawResponse;
+    Object.setPrototypeOf(this, ImportanceScoringError.prototype);
+  }
+}
+
+/**
  * @see ADR D4 — binding 3-state resolver fail-loud errors (plan v0-2-loopzero-binding)
  *
  * Thrown by `loopmem/loopzero`'s `memoryFromCtx` when consumer-supplied
