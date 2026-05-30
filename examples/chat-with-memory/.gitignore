@@ -12,3 +12,5 @@ tsconfig.tsbuildinfo
 # Distinct from loopmem — kept out of git so the demo stays reproducible.
 .loopzero/
 memory.txt
+# loopscale-sdk also writes per-fact side-channel files in newer versions:
+*.txt
