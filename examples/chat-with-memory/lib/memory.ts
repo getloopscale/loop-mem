@@ -5,25 +5,33 @@
  *   - `LOOPMEM_PG_URI` set    → `PgvectorStore` + `runMigrations` (real persistence)
  *   - `LOOPMEM_PG_URI` unset  → `InMemoryVectorStore` (zero infra)
  *
- * Eviction opt-in (v0.4b demo expansion, T1.1):
- *   - `LOOPMEM_EVICTION_DEMO=1` + pgvector backend → `createLocalMemory({
- *     eviction: { trigger: 'capacity', maxMemoriesPerScope: 10 } })`
- *   - Any other combination → no eviction wired (in-memory backend cannot host
- *     the v0.4b pipeline; eviction requires PG advisory locks + pgvector cosine
- *     distance per `EvictionNotSupported` contract).
+ * **HOTFIX 2026-05-31:** Eviction wiring (T1.1 of plan
+ * `examples-chat-with-memory-v0-4b-expansion`) is DISABLED until root cause of
+ * the User-scope write loss is identified. With `createLocalMemory({ eviction:
+ * { trigger: 'capacity', maxMemoriesPerScope: 10 } })` active, parallel
+ * `Promise.all([userScoped.remember, sessionScoped.remember])` calls from
+ * `rememberTurn` produce DB state with `user_id IS NULL` on all rows (only
+ * session-scope writes survive). Demonstrated empirically: with eviction OFF,
+ * 5 rows persist (3 user + 2 session); with eviction ON, only 3 rows persist
+ * (0 user + 3 session). Bug surfaces in the postRememberHook race with the
+ * capacity-trigger eviction pipeline.
+ *
+ * Until the race is debugged in a follow-up cycle, `resolveEviction` always
+ * returns `{ enabled: false }`. The `/api/memory/eviction-status` endpoint +
+ * `EvictionTab` UI (T1.2 + T1.3) keep working — they render the disabled hint.
+ *
+ * @see .claude/knowledge-base/reviews/examples-chat-with-memory-v0-4b-expansion-implement-validate-2026-05-31.md § F-T4.1-2 (root cause analysis)
  *
  * Demonstrates both runtimes of the contract from a single binary surface,
  * and persistence survives `npm run dev` restarts when pgvector is wired.
  *
- * Public exports: `getSingleton`, `getMemory`, `getBackend` — `getSingleton`
- * widened with a new `eviction` field at T1.1, consumed by
- * `/api/memory/eviction-status` (T1.2) and indirectly by `EvictionTab` (T1.3).
+ * Public exports: `getSingleton`, `getMemory`, `getBackend`. `getSingleton`
+ * carries an `eviction` field (always `enabled: false` during hotfix; consumed
+ * by `/api/memory/eviction-status` + `EvictionTab`).
  *
  * `globalThis` shares the singleton across Next.js dev's per-route module
  * instances (writes via /api/chat must land in the SAME store as reads via
  * /api/memory/recall — standard Next.js pattern).
- *
- * @see .claude/knowledge-base/plans/examples-chat-with-memory-v0-4b-expansion-plan.md § T1.1
  */
 import "server-only";
 import {
@@ -102,16 +110,18 @@ async function buildStore(): Promise<{
 }
 
 /**
- * T1.1 (v0.4b demo expansion): opt-in eviction wiring.
- * `LOOPMEM_EVICTION_DEMO=1` AND `backend === 'pgvector'` toggles the v0.4b
- * capacity-trigger pipeline (max 10 memories per scope; low cap chosen to
- * exercise eviction inside a realistic demo session). Strict equality with
- * `"1"` per plan ADR D1; `"true"` / `"yes"` / `"on"` are silently ignored
- * (POSIX convention, EC-6 accepted).
+ * HOTFIX 2026-05-31: eviction wiring DISABLED until F-T4.1-2 root cause is
+ * identified. With the v0.4b capacity-trigger pipeline active, parallel
+ * `Promise.all([userScoped.remember, sessionScoped.remember])` writes from
+ * `rememberTurn` lose the user-scope rows (DB shows `user_id IS NULL` on
+ * every row). Until debugged, return `enabled: false` regardless of the
+ * env var. The env var stays documented in README + skill catalog for the
+ * eventual re-enable.
  *
- * @see .claude/knowledge-base/plans/examples-chat-with-memory-v0-4b-expansion-plan.md § T1.1 + ADR D1
+ * `LOOPMEM_EVICTION_DEMO=1` currently logs `eviction=disabled (reason:
+ * hotfix-2026-05-31)` so consumers see the temporary block.
  */
-type DisabledReason = "env" | "backend";
+type DisabledReason = "env" | "backend" | "hotfix-2026-05-31";
 
 function resolveEviction(backend: BackendKind): {
   state: EvictionState;
@@ -120,11 +130,10 @@ function resolveEviction(backend: BackendKind): {
 } {
   const envOptedIn = process.env.LOOPMEM_EVICTION_DEMO === "1";
   if (envOptedIn && backend === "pgvector") {
-    const maxMemoriesPerScope = 10;
     return {
-      state: { enabled: true, trigger: "capacity", maxMemoriesPerScope },
-      reason: null,
-      config: { trigger: "capacity", maxMemoriesPerScope },
+      state: { enabled: false, trigger: null, maxMemoriesPerScope: null },
+      reason: "hotfix-2026-05-31",
+      config: undefined,
     };
   }
   return {
