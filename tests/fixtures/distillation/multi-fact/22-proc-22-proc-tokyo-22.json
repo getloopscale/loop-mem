@@ -1,0 +1,17 @@
+{
+  "id": "multi-fact-22-proc-tokyo-22",
+  "category": "multi-fact",
+  "source": "procedural-seed",
+  "episodeText": "In the Tokyo region: the staging cluster auto-scales overnight; LoopScale from support rotates weekly (through the on-call schedule); LoopScale from support rotates weekly.",
+  "expectedFacts": [
+    {
+      "text": "the staging cluster auto-scales overnight"
+    },
+    {
+      "text": "LoopScale from support rotates weekly — through the on-call schedule"
+    },
+    {
+      "text": "LoopScale from support rotates weekly"
+    }
+  ]
+}
