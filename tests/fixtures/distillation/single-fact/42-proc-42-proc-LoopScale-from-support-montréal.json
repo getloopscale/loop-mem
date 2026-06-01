@@ -1,0 +1,11 @@
+{
+  "id": "single-fact-42-proc-LoopScale-from-support-montréal",
+  "category": "single-fact",
+  "source": "procedural-seed",
+  "episodeText": "For the Montréal deployment, LoopScale from support rotates weekly — through the on-call schedule.",
+  "expectedFacts": [
+    {
+      "text": "LoopScale from support rotates weekly (Montréal deployment)"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "entity-overlap-23-proc-loopscale-23",
+  "category": "entity-overlap",
+  "source": "procedural-seed",
+  "episodeText": "LoopScale runs the SRE team — also a deep expert in observability.",
+  "expectedFacts": [
+    {
+      "text": "LoopScale runs the SRE team"
+    },
+    {
+      "text": "LoopScale is a deep expert in observability"
+    }
+  ]
+}
