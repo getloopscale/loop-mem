@@ -7,7 +7,7 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/core/**/*.ts", "src/loopzero/**/*.ts", "src/agent-tools/**/*.ts"],
+  "include": ["src/core/**/*.ts", "src/loopzero/**/*.ts", "src/agent-tools/**/*.ts", "src/embedders/**/*.ts", "src/llms/**/*.ts"],
   "exclude": [
     "node_modules",
     "referencia",
