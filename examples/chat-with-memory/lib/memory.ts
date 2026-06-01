@@ -43,10 +43,11 @@ import type {
   Scope,
   VectorStore,
 } from "loopmem/contract";
+import { OpenAIEmbedder } from "loopmem/embedders/openai";
 import { DeterministicStubEmbedder } from "loopmem/embedders/stub";
+import { OpenAILLM } from "loopmem/llms/openai";
 import { DeterministicStubLLM } from "loopmem/llms/stub";
 import pg from "pg";
-import { OpenAIEmbedder, OpenAILLM } from "./openai-adapters";
 
 /** Explicit-only reflection policy (ADR-0005). */
 class DemoManualReflectionPolicy implements ManualReflectionPolicy {
