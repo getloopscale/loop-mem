@@ -55,6 +55,7 @@
     }
   },
   "bin": {
+    "loopmem": "./dist/agent-tools/cli.js",
     "loopmem-mcp": "./dist/agent-tools/cli.js"
   },
   "engines": {
