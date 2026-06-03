@@ -1,0 +1,14 @@
+{
+  "id": "entity-overlap-14-proc-loopscale-14",
+  "category": "entity-overlap",
+  "source": "procedural-seed",
+  "episodeText": "LoopScale mentors juniors — also a deep expert in Rust + Postgres.",
+  "expectedFacts": [
+    {
+      "text": "LoopScale mentors juniors"
+    },
+    {
+      "text": "LoopScale is a deep expert in Rust + Postgres"
+    }
+  ]
+}
