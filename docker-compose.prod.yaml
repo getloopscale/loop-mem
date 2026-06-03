@@ -29,7 +29,11 @@
 
 services:
   loopmem:
-    image: ghcr.io/getloopscale/loopmem:${VERSION:-0.1.0-alpha}
+    # LOOPMEM_IMAGE override exists so the T3.5 GOAL TEST (and any operator
+    # running the compose against a locally-built image) can point at
+    # `loopmem:dev` without forking this file. Default keeps the public
+    # GHCR coordinate.
+    image: ${LOOPMEM_IMAGE:-ghcr.io/getloopscale/loopmem:${VERSION:-0.1.0-alpha}}
     container_name: loopmem_app
     restart: unless-stopped
     depends_on:
