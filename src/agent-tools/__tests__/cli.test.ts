@@ -16,8 +16,9 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Module under test (loaded lazily so vi.mock applies before import)
-let runMcpServer: (argv?: readonly string[]) => Promise<void>;
+// Module under test (loaded lazily so vi.mock applies before import).
+// T2.2: signature accepts `RunMcpServerOptions` (CLI flags override env vars).
+let runMcpServer: (options?: { transport?: 'stdio' | 'streamable-http'; port?: number; host?: string }) => Promise<void>;
 
 const mockConnect = vi.fn();
 const mockStop = vi.fn();
@@ -196,5 +197,70 @@ describe('T2.1 — commander router + alias detection', () => {
     expect(pkg.bin).toHaveProperty('loopmem-mcp');
     expect(pkg.bin['loopmem']).toBe(pkg.bin['loopmem-mcp']);
     expect(pkg.bin['loopmem']).toBe('./dist/agent-tools/cli.js');
+  });
+});
+
+describe('T2.2 — loopmem mcp wired with --transport / --port / --host options', () => {
+  it('39. loopmem mcp --transport stdio routes to connectStdio (default branch)', async () => {
+    // Given a stub MCP transport pair + valid env
+    const stdioModule = await import('../transports/stdio.js');
+    const httpModule = await import('../transports/streamable-http.js');
+    const stdioSpy = vi.spyOn(stdioModule, 'connectStdio').mockResolvedValue(undefined);
+    const httpSpy = vi.spyOn(httpModule, 'connectStreamableHttp').mockResolvedValue({
+      host: '127.0.0.1',
+      port: 8081,
+      address: () => null,
+      close: () => Promise.resolve(),
+    });
+    // When runMcpServer is invoked with explicit transport=stdio option
+    const { runMcpServer: rms } = await import('../run-mcp-server.js');
+    await rms({ transport: 'stdio' });
+    // Then stdio transport was connected; HTTP transport was NOT
+    expect(stdioSpy).toHaveBeenCalledTimes(1);
+    expect(httpSpy).not.toHaveBeenCalled();
+    stdioSpy.mockRestore();
+    httpSpy.mockRestore();
+  });
+
+  it('40. loopmem mcp --transport streamable-http --port 8081 binds HTTP on port 8081', async () => {
+    const stdioModule = await import('../transports/stdio.js');
+    const httpModule = await import('../transports/streamable-http.js');
+    const stdioSpy = vi.spyOn(stdioModule, 'connectStdio').mockResolvedValue(undefined);
+    const httpSpy = vi.spyOn(httpModule, 'connectStreamableHttp').mockResolvedValue({
+      host: '127.0.0.1',
+      port: 8081,
+      address: () => null,
+      close: () => Promise.resolve(),
+    });
+    const { runMcpServer: rms } = await import('../run-mcp-server.js');
+    await rms({ transport: 'streamable-http', port: 8081, host: '127.0.0.1' });
+    expect(httpSpy).toHaveBeenCalledTimes(1);
+    expect(httpSpy.mock.calls[0]?.[1]).toMatchObject({ port: 8081, host: '127.0.0.1' });
+    expect(stdioSpy).not.toHaveBeenCalled();
+    stdioSpy.mockRestore();
+    httpSpy.mockRestore();
+  });
+
+  it('41. CLI option overrides env var (precedence CLI > env > default)', async () => {
+    vi.stubEnv('LOOPMEM_MCP_TRANSPORT', 'stdio');
+    vi.stubEnv('LOOPMEM_MCP_HTTP_PORT', '9000');
+    const httpModule = await import('../transports/streamable-http.js');
+    const httpSpy = vi.spyOn(httpModule, 'connectStreamableHttp').mockResolvedValue({
+      host: '127.0.0.1',
+      port: 8081,
+      address: () => null,
+      close: () => Promise.resolve(),
+    });
+    const { runMcpServer: rms } = await import('../run-mcp-server.js');
+    // CLI options FORCE streamable-http on port 8081 despite env saying stdio:9000.
+    await rms({ transport: 'streamable-http', port: 8081 });
+    expect(httpSpy).toHaveBeenCalledTimes(1);
+    expect(httpSpy.mock.calls[0]?.[1]).toMatchObject({ port: 8081 });
+    httpSpy.mockRestore();
+  });
+
+  it('42. invalid port (out of range) throws InvalidPort-shaped error', async () => {
+    const { runMcpServer: rms } = await import('../run-mcp-server.js');
+    await expect(rms({ transport: 'streamable-http', port: 99_999 })).rejects.toThrow(/port/i);
   });
 });
