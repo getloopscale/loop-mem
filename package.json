@@ -68,7 +68,7 @@
     "build": "tsc -p tsconfig.build.json && npm run postbuild:copy-migrations",
     "postbuild:copy-migrations": "node -e \"const{cpSync,existsSync,mkdirSync}=require('node:fs');if(existsSync('src/local/migrations')){mkdirSync('dist/local/migrations',{recursive:true});cpSync('src/local/migrations','dist/local/migrations',{recursive:true});console.log('migrations copied to dist/local/migrations');}\"",
     "test:type": "tsc --noEmit -p tsconfig.contract.json --strict",
-    "lint": "eslint 'src/{core,local,loopzero,agent-tools,embedders,llms,benchmarks}/**/*.ts' 'src/__tests__/**/*.ts' 'benchmarks/scripts/**/*.ts' --no-error-on-unmatched-pattern",
+    "lint": "eslint 'src/{core,local,loopzero,agent-tools,embedders,llms,benchmarks,server}/**/*.ts' 'src/__tests__/**/*.ts' 'benchmarks/scripts/**/*.ts' --no-error-on-unmatched-pattern",
     "test": "vitest run --config vitest.contract.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "pretest:e2e": "npm run build",
