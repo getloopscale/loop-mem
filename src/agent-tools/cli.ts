@@ -1,93 +1,126 @@
 /**
- * CLI entry point for `npx loopmem/agent-tools` (stdio transport at v0.3).
+ * CLI router for `themory` — consolidated multi-subcommand entry per
+ * Roadmap Item 18 + plan T2.1.
  *
- * EC-7 absorbed (plan v1.1):
- * - LOOPMEM_PG_URI required → hard-fail with actionable stderr message + process.exit(2)
- * - SIGINT + SIGTERM handlers via shared shutdownHandler with 5s timeout (forces exit 0)
+ * Subcommands (4):
+ *  - `themory mcp`     — start MCP server (T2.2; alias `themory-mcp` per EC-27)
+ *  - `themory server`  — start REST server (T2.3 — stub at T2.1)
+ *  - `themory migrate` — run pending Drizzle migrations (T2.4 — stub at T2.1)
+ *  - `themory health`  — DI graph + DB ping readiness check (T2.5 — stub at T2.1)
  *
- * Composition root (DIP-allowed): cli.ts wires src/local/ (pgvector + stubs) into
- * the agent-tools McpServer. Library layer (src/agent-tools/index.ts) does NOT
- * re-export src/local/ — bin entry IS the composition site per ADR D8.
+ * EC-27 backward-compat alias (`themory-mcp` → `themory mcp`):
+ * When the bin entry is invoked via the legacy `themory-mcp` basename
+ * (detected via regex on `process.argv[1]`), the router emits a one-time
+ * DEPRECATED stderr warning and rewrites `process.argv` to insert `mcp` as
+ * the first positional, so commander dispatches to `.command('mcp')` as if
+ * the user typed `themory mcp` directly. Regex covers `.js`, `.mjs`, `.cjs`
+ * and pathless invocations from npm exec / npx / direct paths.
  *
- * @see ADR D1 — stdio is the primary transport for local CLI deployment
- * @see ADR D4 — McpServer consumes memoryFactory; T5.1 dispatch resolves scoped memory
- * @see EC-7 — env-var hard-fail + dual signal handlers
+ * EC-29 absorption — `process.argv.splice(2, 0, 'mcp')` mutates the
+ * process-global argv before commander parses it. Idempotent-guarded:
+ * if `process.argv[2] === 'mcp'` already (user typed `themory-mcp mcp`
+ * explicitly), the splice is SKIPPED to avoid double-injection producing
+ * `['themory-mcp', 'mcp', 'mcp']`.
+ *
+ * EC-28 — `package.json#bin` maps BOTH `themory` and `themory-mcp` to this
+ * same compiled entry (`./dist/agent-tools/cli.js`); the alias detection
+ * here is the only behavior switch.
+ *
+ * @see Plan loopmem-standalone-p0 § T2.1 + EC-27 + EC-28 + EC-29
+ * @see Roadmap Item 18 — CLI consolidado
  */
-import { Pool } from 'pg';
+import { Command } from 'commander';
 
-import { createLocalMemory, runMigrations, StubEmbedder, StubLLM } from '../local/index.js';
-import { PgvectorStore } from '../local/pgvector-store.js';
+import { runMcpServer } from './run-mcp-server.js';
 
-import { McpServer } from './server.js';
-import { connectStdio } from './transports/stdio.js';
-import { connectStreamableHttp } from './transports/streamable-http.js';
+const ALIAS_PATTERN = /themory-mcp(?:\.(?:js|mjs|cjs|ts))?$/;
 
-/** Shutdown timeout (ms) — caps how long we wait for server.stop() before force-exit. */
-const SHUTDOWN_TIMEOUT_MS = 5_000;
-
-export async function main(_argv: readonly string[] = process.argv.slice(2)): Promise<void> {
-  void _argv;
-
-  const pgUri = process.env['LOOPMEM_PG_URI'];
-  if (pgUri === undefined || pgUri.length === 0) {
-    process.stderr.write(
-      'Error: LOOPMEM_PG_URI required. Set it to a postgres connection string (e.g., postgres://user:pass@host:5432/dbname).\n',
-    );
-    process.exit(2);
-    return; // unreachable but satisfies typecheck
-  }
-
-  const pool = new Pool({ connectionString: pgUri });
-  await runMigrations(pool);
-
-  const memory = await createLocalMemory({
-    vectorStore: new PgvectorStore(pool),
-    embedder: new StubEmbedder(),
-    llm: new StubLLM(),
-  });
-
-  const server = new McpServer({
-    name: 'themory',
-    version: '0.3.0',
-    memoryFactory: () => memory,
-  });
-
-  const shutdownHandler = (): void => {
-    void (async (): Promise<void> => {
-      try {
-        await Promise.race([
-          server.stop(),
-          new Promise<void>((resolve) => setTimeout(resolve, SHUTDOWN_TIMEOUT_MS)),
-        ]);
-      } finally {
-        process.exit(0);
-      }
-    })();
-  };
-
-  process.on('SIGTERM', shutdownHandler);
-  process.on('SIGINT', shutdownHandler);
-
-  const transport = process.env['LOOPMEM_MCP_TRANSPORT'] ?? 'stdio';
-  if (transport === 'streamable-http') {
-    const port = Number.parseInt(process.env['LOOPMEM_MCP_HTTP_PORT'] ?? '8080', 10);
-    const host = process.env['LOOPMEM_MCP_HTTP_HOST'] ?? '127.0.0.1';
-    await connectStreamableHttp(server, { port, host });
-  } else {
-    await connectStdio(server);
-  }
+export function detectMcpAlias(argv1: string | undefined): boolean {
+  if (typeof argv1 !== 'string') return false;
+  return ALIAS_PATTERN.test(argv1);
 }
 
-// Invoke when executed directly as the bin entry (`node dist/agent-tools/cli.js`).
+export function applyAliasArgvShim(argv: string[]): string[] {
+  // Idempotent guard — never double-inject `mcp` if user typed it explicitly.
+  if (argv[2] === 'mcp') return argv;
+  const next = argv.slice();
+  next.splice(2, 0, 'mcp');
+  return next;
+}
+
+function stubNotImplemented(taskRef: string): () => Promise<never> {
+  return async () => {
+    await Promise.resolve();
+    process.stderr.write(`themory: subcommand not yet implemented (lands in ${taskRef}).\n`);
+    process.exit(1);
+    throw new Error('unreachable'); // satisfies typecheck for never-return
+  };
+}
+
+export function buildProgram(): Command {
+  const program = new Command();
+  program
+    .name('themory')
+    .description('loopmem CLI — managed three-tier memory layer')
+    .version('0.1.0-alpha');
+
+  program
+    .command('mcp')
+    .description('Start the MCP server (stdio or streamable-http transport).')
+    .action(runMcpServer);
+
+  program
+    .command('server')
+    .description('Start the REST API server on PORT (default 8080).')
+    .action(stubNotImplemented('T2.3'));
+
+  program
+    .command('migrate')
+    .description('Apply pending Drizzle migrations against LOOPMEM_PG_URI.')
+    .action(stubNotImplemented('T2.4'));
+
+  program
+    .command('health')
+    .description('Probe DI graph + DB readiness; exit 0 only when both green.')
+    .action(stubNotImplemented('T2.5'));
+
+  return program;
+}
+
+export async function main(argv: readonly string[] = process.argv): Promise<void> {
+  // EC-27 backward-compat alias: themory-mcp → themory mcp.
+  // Order is load-bearing per SEPA iter 9 MAJOR — warning to stderr FIRST so
+  // users see the deprecation EVERY invocation regardless of parse outcome,
+  // then argv splice, then commander dispatch.
+  const live = argv as string[];
+  if (detectMcpAlias(live[1])) {
+    process.stderr.write(
+      'DEPRECATED: `themory-mcp` is an alias for `themory mcp` and will be removed in v1.0. ' +
+        'Update your scripts to invoke `themory mcp` directly.\n',
+    );
+    const shimmed = applyAliasArgvShim(live);
+    if (shimmed !== live) process.argv = shimmed;
+  }
+
+  const program = buildProgram();
+  await program.parseAsync(process.argv);
+}
+
+// Invoke when executed directly as the bin entry. Matches three forms:
+//  - `node dist/agent-tools/cli.js` (raw build artifact)
+//  - `themory` / `themory.cmd` (PATH-resolved bin, npm-installed)
+//  - `themory-mcp` (alias bin per EC-27/28 — handled inside main())
 // Skip when imported as a module (e.g., from unit tests).
 const isDirectInvocation =
   typeof process !== 'undefined' &&
   typeof process.argv[1] === 'string' &&
-  /agent-tools[\\/]cli\.(?:js|ts)$/.test(process.argv[1]);
+  /(?:agent-tools[\\/]cli\.(?:js|ts)|themory(?:-mcp)?(?:\.(?:js|mjs|cjs|cmd))?)$/.test(
+    process.argv[1],
+  );
 
 if (isDirectInvocation) {
   main().catch((err: unknown) => {
-    process.stderr.write(`agent-tools CLI failed: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.stderr.write(`themory CLI failed: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);
   });
 }
