@@ -13,7 +13,16 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
+
+// v0-8-fixes-cycle-1 T3.1 + EC-3: Tokenizer must be reachable via the
+// public `loopmem/contract` subpath after the 11th DIP promotion.
+// `import type` resolution is typechecked at `npm run typecheck`; if the
+// re-export chain in src/core/index.ts breaks, this import errors.
+import type { Tokenizer as TokenizerFromContract } from 'loopmem/contract';
+// EC-9: same Tokenizer must be reachable via the root `loopmem`
+// barrel (re-exported through src/index.ts -> src/core).
+import type { Tokenizer as TokenizerFromRoot } from 'loopmem';
 
 const REPO_ROOT = resolve(__dirname, '..', '..');
 
@@ -134,4 +143,60 @@ void ctx;
       }
     });
   }
+});
+
+describe('loopmem/embedders/local — subpath resolution (T1.2 + ADR D7)', () => {
+  test('resolves and exports LocalTransformerEmbedder via loopmem/embedders/local', async () => {
+    // Given: package.json declares ./embedders/local subpath per ADR D7,
+    // mirroring the existing ./embedders/openai and ./embedders/stub
+    // precedents from Cycle 2 / Cycle 1.
+    // When: a consumer imports from the explicit subpath
+    const mod = await import('loopmem/embedders/local');
+
+    // Then: LocalTransformerEmbedder is available as a value export.
+    expect(typeof mod.LocalTransformerEmbedder).toBe('function');
+    const instance = new mod.LocalTransformerEmbedder();
+    expect(typeof instance.embed).toBe('function');
+    expect(typeof instance.embedBatch).toBe('function');
+  });
+
+  test('default barrel does NOT auto-export LocalTransformerEmbedder (subpath-only per ADR D7)', async () => {
+    // Per ADR D7, root barrel does NOT re-export the local embedder —
+    // consumers must use the explicit subpath. This mirrors how OpenAIEmbedder
+    // and DeterministicStubEmbedder are also subpath-only.
+    const mod = await import('loopmem');
+    expect(Object.keys(mod)).not.toContain('LocalTransformerEmbedder');
+  });
+});
+
+describe('Tokenizer 11th DIP — public path resolution (v0-8-fixes-cycle-1 T3.1 + EC-3 + EC-9)', () => {
+  // EC-3 (MUST FIX): per architecture.md § 9, adding a public export requires
+  // a unit test importing through the public path. After T3.1 promotes
+  // Tokenizer from src/benchmarks/loopmem/adapter.ts to src/core/dip/tokenizer.ts,
+  // the interface becomes part of the public API surface via the existing
+  // re-export chain in src/core/index.ts -> src/index.ts (root barrel).
+  //
+  // Tokenizer is a TYPE-only export (interface), so its presence cannot be
+  // verified via runtime `Object.keys(mod)` — it erases at runtime. These
+  // tests rely on the typecheck step (`npm run typecheck`) to catch a
+  // regression where the re-export chain is broken. The assertions below
+  // are structural sanity (mod loads without throwing).
+
+  test('loopmem/contract loads without throwing (EC-3 — Tokenizer importable from contract subpath)', async () => {
+    const mod = await import('loopmem/contract');
+    expect(mod).toBeDefined();
+    // Type-only export verified at typecheck via the top-of-file import.
+    // Runtime sanity below confirms the type is structurally satisfiable.
+    const t: TokenizerFromContract = { count: (s: string) => s.length };
+    expectTypeOf(t.count).toEqualTypeOf<(text: string) => number>();
+    expect(t.count('hello')).toBe(5);
+  });
+
+  test('loopmem root barrel loads without throwing (EC-9 — Tokenizer importable from root path)', async () => {
+    const mod = await import('loopmem');
+    expect(mod).toBeDefined();
+    const t: TokenizerFromRoot = { count: (s: string) => s.length };
+    expectTypeOf(t.count).toEqualTypeOf<(text: string) => number>();
+    expect(t.count('world')).toBe(5);
+  });
 });

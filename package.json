@@ -33,6 +33,10 @@
       "types": "./src/embedders/openai.ts",
       "default": "./src/embedders/openai.ts"
     },
+    "./embedders/local": {
+      "types": "./src/embedders/local.ts",
+      "default": "./src/embedders/local.ts"
+    },
     "./llms": {
       "types": "./src/llms/index.ts",
       "default": "./src/llms/index.ts"
@@ -64,20 +68,25 @@
     "build": "tsc -p tsconfig.build.json && npm run postbuild:copy-migrations",
     "postbuild:copy-migrations": "node -e \"const{cpSync,existsSync,mkdirSync}=require('node:fs');if(existsSync('src/local/migrations')){mkdirSync('dist/local/migrations',{recursive:true});cpSync('src/local/migrations','dist/local/migrations',{recursive:true});console.log('migrations copied to dist/local/migrations');}\"",
     "test:type": "tsc --noEmit -p tsconfig.contract.json --strict",
-    "lint": "eslint 'src/{core,local,loopzero,agent-tools,embedders,llms}/**/*.ts' 'src/__tests__/**/*.ts' --no-error-on-unmatched-pattern",
+    "lint": "eslint 'src/{core,local,loopzero,agent-tools,embedders,llms,benchmarks}/**/*.ts' 'src/__tests__/**/*.ts' 'benchmarks/scripts/**/*.ts' --no-error-on-unmatched-pattern",
     "test": "vitest run --config vitest.contract.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "pretest:e2e": "npm run build",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:benchmark": "vitest run --config vitest.benchmark.config.ts",
     "db:push": "node -e \"const{Pool}=require('pg');const p=new Pool({connectionString:process.env.LOOPMEM_PG_URI});p.query('CREATE EXTENSION IF NOT EXISTS vector').then(()=>p.end())\" && drizzle-kit push && node scripts/apply-trigger-migrations.mjs",
     "db:generate": "drizzle-kit generate",
     "db:repair-v0-4b-partial-state": "node scripts/db-repair-v0-4b-partial-state.mjs",
+    "db:repair-v0-7-partial-state": "node scripts/db-repair-v0-7-partial-state.mjs",
+    "download-fixtures": "node benchmarks/scripts/download-fixtures.mjs",
     "compose:up": "docker compose up -d pgvector",
     "compose:down": "docker compose down",
     "publish:check": "npm publish --dry-run --tag next",
-    "eval:forgetting": "tsx docs/forgetting-evaluation/run.ts"
+    "eval:forgetting": "tsx docs/forgetting-evaluation/run.ts",
+    "eval:distillation": "tsx docs/distillation-evaluation/run.ts"
   },
   "dependencies": {
+    "@dqbd/tiktoken": "^1.0.22",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "croner": "^10.0.1",
     "drizzle-orm": "^0.45.0",
@@ -100,6 +109,7 @@
     "vitest-mock-extended": "^4.0.0"
   },
   "optionalDependencies": {
+    "@xenova/transformers": "^2.17.2",
     "natural": "^8.1.0",
     "openai": "^4.77.0"
   },

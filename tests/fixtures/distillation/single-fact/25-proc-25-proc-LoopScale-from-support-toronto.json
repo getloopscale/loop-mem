@@ -1,0 +1,11 @@
+{
+  "id": "single-fact-25-proc-LoopScale-from-support-toronto",
+  "category": "single-fact",
+  "source": "procedural-seed",
+  "episodeText": "For the Toronto deployment, LoopScale from support rotates weekly — through the on-call schedule.",
+  "expectedFacts": [
+    {
+      "text": "LoopScale from support rotates weekly (Toronto deployment)"
+    }
+  ]
+}
