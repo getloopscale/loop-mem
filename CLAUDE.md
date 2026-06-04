@@ -1,13 +1,44 @@
-IMPORTANTE: 
-*Neim toda memoria tem a mesma importancia*
- - Relevancia pode ser modelaca como score contino que considera fatores como frequencia, recencia, confiança, confirmacao e relevancia.
- 
-*Priorizacao e diversidade é melhor que volume*
- - Recuparar x memorias certas vale mais do ue recuperar 50 parecidas
-  
-*Memoria precisa ser auditavel*
- - Toda decisao de gravar , atualizar ignorar ou subistiguir uma moria deve ser justificada permitndo reastreabilidade revisao e controle de qualidade.
- 
+## IMPORTANTE — Princípios fundamentais do TheMemory
+
+Estes três princípios são a fonte-de-verdade do design. Antecedem qualquer decisão de schema, contrato de API, política de retrieval ou heurística de scoring. Sempre que houver tensão entre um princípio e uma decisão técnica, o princípio vence.
+
+### Princípio 1 — Nem toda memória tem o mesmo peso.
+
+Relevância é um score contínuo, não um booleano. O sistema combina sinais ortogonais:
+
+- **Frequência / confirmação** — `confirmation_count` bumpa quando o mesmo fato é asserido sob o mesmo escopo (composite UPSERT per ADR D5; surfaces via `MemoryItem.confirmationCount`).
+- **Recência** — `last_accessed_at` + `created_at` alimentam decay exponencial via `half_life_seconds` (v0.4b forgetting pipeline).
+- **Confiança** — `llm_importance_score` cacheado pela extração LLM (v0.4a).
+- **Similaridade semântica** — cosine sobre embeddings (vector-based hybrid 9-step search).
+- **BM25 + entity boost** — sinais lexicais e estruturais compostos aditivamente.
+
+O sistema NÃO trata cada chamada `remember()` como evento isolado. Quando o mesmo fato chega de fontes diferentes ou momentos diferentes, o sinal de confirmação é reforçado e fica disponível para filtragem (`WHERE confirmation_count > N`), ranking e auditoria.
+
+### Princípio 2 — Priorização e diversidade valem mais que volume.
+
+Recuperar 5 memórias certas e variadas vale mais do que recuperar 50 paráfrases próximas. O pipeline de recall reflete isso por design:
+
+- **Threshold semântico** gateia ANTES da combinação aditiva (`score = (semantic + bm25 + entity) / max_possible`) — sub-threshold descartado, não ponderado.
+- **Top-K cap** limita o resultado bruto.
+- **MMR diversify (opt-in)** — `RecallOptions.diversify` aplica Maximal Marginal Relevance rerank entre score-combine e top-K para reduzir redundância sem sacrificar relevância (ADR D3, EC-3 validação `lambda ∈ [0, 1]`).
+- **Eviction triádica (v0.4b)** — quando capacidade satura, o eviction policy combina Ebbinghaus + LRU + LLM-importance e protege o long-tail (`rare-isolated` survives ≥ 5 LRU passes).
+
+O contrato favorece densidade informacional sobre cobertura bruta. Volume sem priorização é ruído.
+
+### Princípio 3 — Memória precisa ser auditável.
+
+Toda decisão de gravar, ignorar, deduplicar, expirar ou substituir uma memória é OBSERVÁVEL e RASTREÁVEL. IGNORE nunca é silencioso:
+
+- **`MEMORY_EVENTS` union tipada** (16 literais) — cada fase do write/recall/reflect emite um evento OTel tipado via `emitEvent(tracer, ...)`. Inclui `extraction_zero_facts` (LLM extraiu nada), `dedup_collision_confirmed` (UPSERT bumpou `confirmation_count`), `recall_threshold_filtered` (N candidatos sub-threshold descartados) — os 3 IGNORE-decisions que antes eram silenciosos.
+- **`MemoryItem.rejectedAsDuplicate`** — flag consumer-visible: quando `remember()` retorna a linha EXISTENTE pós-dedup-collision, o consumidor SABE.
+- **Audit tables** — `history` registra remember/forget; `consolidation_history` registra reflect com FK `ON DELETE SET NULL` para survival GDPR; `MemoryItem.derivedFrom` carrega provenance para memórias derivadas (v0.4a reflection, v0.7 distillation).
+- **Bi-temporal `t_valid` + `t_invalid`** — `recall({ asOf })` retorna o estado válido em qualquer instante histórico (v1.1 supersedes ADR-0006 runtime clause).
+
+Rastreabilidade é parte do contrato, não opcional. Cada decisão de gravar/ignorar/substituir tem que ser justificável e revisável.
+
+---
+
+
 # CLAUDE.md — TheMemory
 
 Contract between Claude and the **TheMemory / `loopmem`** project (the **managed memory** community auxiliary of [LoopScale](../CLAUDE.md)). Read this file **and** the root `CLAUDE.md` before editing anything here.
@@ -42,9 +73,8 @@ The following Roadmap items are **FROZEN until P0 closure** (no PRs, no plans, n
 | `semantic-recall-cache-v1-5-fixes-cycle-1` (4 of 8 task commits shipped: `0589a8f`, `bae2fda`, `595ef01`, `e7eb240`) | Closes 7 of 10 MAJORs from `/review` of an already-shipped surface (v1.5.0). Pure hardening; no new public API. |
 | 3 pre-existing-debt MAJORs from v1.1 review (F-arch-2 ad-hoc structural type, F-arch-6/F-arch-7 LoC budget) | Internal hygiene. No public API change. |
 | `/dogfood` anchor scenario evidence collection (S1: Claude Code auto-memory backed by TheMemory) | The single gate blocking v1.0. P0 sub-goal 2. |
-| **API audit cycle** (NEW — to be planned) | Enumerate every public export, verify JSDoc + contract test + cross-ref; surface gaps; close them. P0 sub-goal 1. |
-| **SDK functional audit cycle** (NEW — to be planned) | Enumerate every `package.json#exports` subpath; smoke-import each; verify bundle isolation; close gaps. P0 sub-goal 2. |
-| **MCP availability audit cycle** (NEW — to be planned) | Reproduce `themory mcp` boot from a fresh `npm install loopmem` against the published package (when published); document setup; publish if needed. P0 sub-goal 3. |
+| **`p0-api-sdk-mcp-correctness-audit`** SHIPPED 2026-06-04 (14 tasks × 17 commits; `cb63d87` HEAD) — APIs + SDKs + MCP closed in one cycle | All 8 root exports + 41 contract exports JSDoc + `@see` closure; 13 subpath smoke gates + 9 bundle isolation gates; paper-name violations 74 → 0; `themory mcp` dist-boot sentinel against `node dist/agent-tools/cli.js mcp`. P0 sub-goals 1 + 2 + 3 declared CLOSED at cycle close (local-build perspective). |
+| **`p0-api-sdk-mcp-correctness-audit-fixes-cycle-1`** SHIPPED 2026-06-04 (11 tasks × 6 commits; `5b48193` HEAD) — post-`/review` fix-cycle | Closes 1 CRITICAL (F-dom-api-1 bin/files mismatch: post-install `npx loopmem mcp` would `Cannot find module './run-mcp-server.js'`) + 5 MAJOR + 1 absorbed MUST FIX (EC-1: `dist/local/migrations/*.sql` not shipped → `themory migrate` post-install would reproduce F-T7-1-3 per `architecture.md § 10.1`). `package.json#files` extended with `dist/**/*.js` + `dist/**/*.d.ts` + `dist/**/*.sql`. Pack manifest 172 → 415 entries; dist/ 1 → 244; dist migrations 0 → 12. P0 sub-goal 3 now EMPIRICALLY closed for third-party install (not just local-build). |
 | v0.5 LoopScaleCloud runtime (Item 7) | Blocked by LoopScale GA; if PaaS lands during P0, cloud runtime ships AS hardening of the contract surface (not as a new feature — the contract was always two-runtime per Locked Names). |
 
 ### P0 closure criteria (when do we lift the freeze?)
@@ -267,7 +297,7 @@ Detailed history of infrastructure cycles. Source-of-truth for "what landed when
 |---|---|
 | `.claude/knowledge-base/references/` clones (REDACTED + REDACTED + REDACTED, `--depth 1`, gitignored) | 2026-05-21 |
 | `README.md` + strategic placement (Community auxiliary MIT, LoopZero-native, vector-based hybrid, two runtimes) | 2026-05-21 |
-| This `CLAUDE.md` (3 root overrides + RepoScope ADR-0010 + ADR-0011 supplementary) | 2026-05-21; updated 2026-05-30, 2026-06-03, 2026-06-04 |
+| This `CLAUDE.md` (3 root overrides + RepoScope ADR-0010 + ADR-0011 supplementary) | 2026-05-21; updated 2026-05-30, 2026-06-03, 2026-06-04 (x3 — PRIORITY 0 lock + p0-api-sdk fix-cycle close) |
 | `examples/chat-with-memory/` Next.js demo (4 tabs over User/Session/Skills/History) | 2026-05-30 (`22f148b`) |
 | `.claude/skills/test-chat-with-memory/` exhaustive E2E skill (30 scenarios via Chrome DevTools MCP) | 2026-05-30 (`069a257`) |
 | v0.6.1 skill-library-fixes cycle (14 commits; verdict `READY_TO_MERGE`) | 2026-05-30 (`b6aead6`) |
@@ -278,6 +308,8 @@ Detailed history of infrastructure cycles. Source-of-truth for "what landed when
 | `adapters-openrouter-local-embedder` cycle (`LocalTransformerEmbedder` + parametric `embeddingDim` + atomic dim-change pipeline) | 2026-06-02 (`4b5b0e7` → `aec5c33`) |
 | **PR #28 — Release `develop` → `main`** (269 commits: v0.4b expansion + v0.7 distillation + v0.8 benchmarks + v1.1 + v1.1 fix-up cycle 2) | 2026-06-03 (`0433484`) |
 | `loopmem-standalone-p0` chain (Items 16 + 17 + 18) | 2026-06-03 |
+| `p0-api-sdk-mcp-correctness-audit` cycle (14 tasks; THE GOAL TEST 42/42; paper-names 74→0; 12 new p0-audit/ integration files; declared P0 sub-goals 1+2+3 CLOSED from local-build perspective) | 2026-06-04 (`cb63d87`) |
+| `p0-api-sdk-mcp-correctness-audit-fixes-cycle-1` cycle (11 tasks × 6 commits; closes 1 CRITICAL + 5 MAJOR + 1 absorbed MUST FIX EC-1 dist sql migrations; pack manifest 172→415; P0 sub-goal 3 EMPIRICALLY closed for third-party install) | 2026-06-04 (`5b48193`) |
 
 ---
 
