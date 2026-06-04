@@ -29,12 +29,16 @@
  * @see Plan loopmem-standalone-p0 § T2.1 + EC-27 + EC-28 + EC-29
  * @see Roadmap Item 18 — CLI consolidado
  */
-import { Command, Option } from 'commander';
+import { Command, InvalidArgumentError, Option } from 'commander';
 
+import { runForget } from './run-forget.js';
 import { runHealth } from './run-health.js';
 import { runMcpServer } from './run-mcp-server.js';
 import type { RunMcpServerOptions } from './run-mcp-server.js';
 import { runMigrate } from './run-migrate.js';
+import { runRecall } from './run-recall.js';
+import { runReflect } from './run-reflect.js';
+import { runRemember } from './run-remember.js';
 import { runServer } from './run-server.js';
 import type { RunServerOptions } from './run-server.js';
 
@@ -59,6 +63,20 @@ export function buildProgram(): Command {
     .name('loopmem')
     .description('loopmem CLI — managed three-tier memory layer')
     .version('0.1.0-alpha');
+
+  // EC-3 + EC-6 absorption: commander's default exit on invalid-arg /
+  // invalid-option-arg is code 1. Plan ADR D4 + plan T0.1 tests 16-18
+  // promise exit 2. Override globally so the option-parser bounds-validators
+  // (parseTopK / parseThreshold / parseDiversify) hit the contract floor.
+  program.exitOverride((err) => {
+    if (
+      err.code === 'commander.invalidArgument' ||
+      err.code === 'commander.invalidOptionArgument'
+    ) {
+      process.exit(2);
+    }
+    process.exit(err.exitCode);
+  });
 
   program
     .command('mcp')
@@ -115,6 +133,154 @@ export function buildProgram(): Command {
       const exitCode = await runHealth({ deep: opts.deep === true });
       process.exit(exitCode);
     });
+
+  // ─── 4-verb subcommands per plan verbs-as-cli v1.1 + ADR D2 ──────────────
+  // remember / recall / reflect: 3-tier mutually-exclusive scope flags.
+  // forget: NO scope flags per EC-1 (memoryId globally unique).
+
+  const parseTopK = (raw: string): number => {
+    const n = Number.parseInt(raw, 10);
+    if (!Number.isInteger(n) || n < 1 || n > 100) {
+      throw new InvalidArgumentError(`Invalid --top-k: ${raw} (must be an integer in 1..100).`);
+    }
+    return n;
+  };
+  const parseThreshold = (raw: string): number => {
+    const n = Number.parseFloat(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 1) {
+      throw new InvalidArgumentError(`Invalid --threshold: ${raw} (must be a float in [0, 1]).`);
+    }
+    return n;
+  };
+  const parseDiversify = (raw: string): number => {
+    const n = Number.parseFloat(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 1) {
+      throw new InvalidArgumentError(`Invalid --diversify: ${raw} (must be a float in [0, 1]).`);
+    }
+    return n;
+  };
+  const resolveFormat = (opts: { json?: boolean; text?: boolean }): 'json' | 'text' =>
+    opts.text === true ? 'text' : 'json';
+
+  program
+    .command('remember <text>')
+    .description('Write a fact to memory (3-tier scope required).')
+    .option('--user <id>', 'Scope by user id')
+    .option('--session <id>', 'Scope by session id')
+    .option('--agent <id>', 'Scope by agent id')
+    .option('--json', 'Output JSON (default)')
+    .option('--text', 'Output human-readable text instead of JSON')
+    .action(
+      async (
+        text: string,
+        opts: { user?: string; session?: string; agent?: string; json?: boolean; text?: boolean },
+      ) => {
+        try {
+          await runRemember({
+            text,
+            ...(opts.user !== undefined ? { user: opts.user } : {}),
+            ...(opts.session !== undefined ? { session: opts.session } : {}),
+            ...(opts.agent !== undefined ? { agent: opts.agent } : {}),
+            format: resolveFormat(opts),
+          });
+        } catch (err: unknown) {
+          process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+          process.exit(2);
+        }
+      },
+    );
+
+  program
+    .command('recall <query>')
+    .description('Query memory with optional --top-k, --threshold, --diversify.')
+    .option('--user <id>', 'Scope by user id')
+    .option('--session <id>', 'Scope by session id')
+    .option('--agent <id>', 'Scope by agent id')
+    .option('--top-k <n>', 'Max items returned (1..100; defaults to engine default)', parseTopK)
+    .option('--threshold <f>', 'Semantic similarity floor [0, 1]', parseThreshold)
+    .option('--diversify <lambda>', 'MMR diversification lambda [0, 1] (opt-in)', parseDiversify)
+    .option('--json', 'Output JSON (default)')
+    .option('--text', 'Output human-readable text instead of JSON')
+    .action(
+      async (
+        query: string,
+        opts: {
+          user?: string;
+          session?: string;
+          agent?: string;
+          topK?: number;
+          threshold?: number;
+          diversify?: number;
+          json?: boolean;
+          text?: boolean;
+        },
+      ) => {
+        try {
+          await runRecall({
+            query,
+            ...(opts.user !== undefined ? { user: opts.user } : {}),
+            ...(opts.session !== undefined ? { session: opts.session } : {}),
+            ...(opts.agent !== undefined ? { agent: opts.agent } : {}),
+            ...(opts.topK !== undefined ? { topK: opts.topK } : {}),
+            ...(opts.threshold !== undefined ? { threshold: opts.threshold } : {}),
+            ...(opts.diversify !== undefined ? { diversify: opts.diversify } : {}),
+            format: resolveFormat(opts),
+          });
+        } catch (err: unknown) {
+          process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+          process.exit(2);
+        }
+      },
+    );
+
+  program
+    .command('forget <id>')
+    .description('Hard or soft delete a memory by UUID (NO scope flag — memoryId globally unique).')
+    .option('--hard', 'Hard-delete (default: soft via t_invalid)')
+    .option('--json', 'Output JSON (default)')
+    .option('--text', 'Output human-readable text instead of JSON')
+    .action(async (id: string, opts: { hard?: boolean; json?: boolean; text?: boolean }) => {
+      try {
+        await runForget({
+          id,
+          ...(opts.hard !== undefined ? { hard: opts.hard } : {}),
+          format: resolveFormat(opts),
+        });
+      } catch (err: unknown) {
+        process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+        process.exit(2);
+      }
+    });
+
+  program
+    .command('reflect')
+    .description('Trigger reflection pipeline; emits derived insights for the scope.')
+    .option('--user <id>', 'Scope by user id')
+    .option('--session <id>', 'Scope by session id')
+    .option('--agent <id>', 'Scope by agent id')
+    .option('--json', 'Output JSON (default)')
+    .option('--text', 'Output human-readable text instead of JSON')
+    .action(
+      async (opts: {
+        user?: string;
+        session?: string;
+        agent?: string;
+        json?: boolean;
+        text?: boolean;
+      }) => {
+        try {
+          await runReflect({
+            ...(opts.user !== undefined ? { user: opts.user } : {}),
+            ...(opts.session !== undefined ? { session: opts.session } : {}),
+            ...(opts.agent !== undefined ? { agent: opts.agent } : {}),
+            format: resolveFormat(opts),
+          });
+        } catch (err: unknown) {
+          process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+          process.exit(2);
+        }
+      },
+    );
 
   return program;
 }
