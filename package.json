@@ -1,7 +1,7 @@
 {
   "name": "loopmem",
   "version": "0.0.0-rc.2",
-  "description": "Managed three-tier memory layer for the getloopscale ecosystem. Pre-release.",
+  "description": "Managed three-tier memory layer for the LoopScale ecosystem. Pre-release.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -70,7 +70,11 @@
     "!src/**/__tests__/**",
     "!src/**/*.test.ts",
     "!src/**/*.test-d.ts",
-    "src/local/migrations/**"
+    "src/local/migrations/**",
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/**/*.sql",
+    "dist/local/migrations/meta/**"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.contract.json",
