@@ -1,6 +1,6 @@
 {
   "name": "loopmem",
-  "version": "0.0.0-rc.2",
+  "version": "0.0.0-rc.3",
   "description": "Managed three-tier memory layer for the LoopScale ecosystem. Pre-release.",
   "type": "module",
   "license": "MIT",
