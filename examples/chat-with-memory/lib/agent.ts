@@ -1,5 +1,5 @@
 /**
- * Lazy-cached loopscale-sdk agent per (userId, sessionId) pair.
+ * Lazy-cached loopzero-sdk agent per (userId, sessionId) pair.
  *
  * The systemPromptResolver closure carries BOTH scope ids so each
  * conversation thread sees its own session-scoped recall while still
@@ -7,8 +7,8 @@
  */
 // (post-T1.1: `import "server-only"` removed — LoopZero separates server/ from
 // client/ by directory convention; the Next.js guard is no longer needed.)
-import { Agent } from "loopscale-sdk";
-import type { SDKAgent } from "loopscale-sdk";
+import { Agent } from "loopzero-sdk";
+import type { SDKAgent } from "loopzero-sdk";
 import { createSystemPromptResolver } from "./loopmem-plugin";
 
 const agentByKey = new Map<string, Promise<SDKAgent>>();
