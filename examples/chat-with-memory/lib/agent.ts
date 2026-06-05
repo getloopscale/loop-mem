@@ -5,7 +5,8 @@
  * conversation thread sees its own session-scoped recall while still
  * benefitting from the user's long-lived facts.
  */
-import "server-only";
+// (post-T1.1: `import "server-only"` removed — LoopZero separates server/ from
+// client/ by directory convention; the Next.js guard is no longer needed.)
 import { Agent } from "loopscale-sdk";
 import type { SDKAgent } from "loopscale-sdk";
 import { createSystemPromptResolver } from "./loopmem-plugin";
