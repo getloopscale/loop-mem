@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Card, Input } from "loopzero-ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CodeBlock,
+  EmptyState,
+  Input,
+  Select,
+  Textarea,
+  Timestamp,
+} from "loopzero-ui";
 import { GitMerge, Plus, Trash2 } from "lucide-react";
 
 import { apiCall, ApiError } from "../../lib/api-client";
@@ -154,27 +164,31 @@ export function SkillsTab({ defaultRepoId }: Props) {
           }
           required
         />
-        <textarea
+        <Textarea
           placeholder="code snippet"
           value={draft.code}
           onChange={(e) => setDraft((d) => ({ ...d, code: e.target.value }))}
           rows={4}
           required
-          className="rounded-md border border-input bg-background px-2 py-1 font-mono text-[11px]"
+          className="font-mono text-[11px]"
         />
-        <select
+        <Select
           value={draft.codeLanguage}
-          onChange={(e) =>
+          onValueChange={(v) =>
             setDraft((d) => ({
               ...d,
-              codeLanguage: e.target.value as "typescript" | "javascript",
+              codeLanguage: v as "typescript" | "javascript",
             }))
           }
-          className="rounded-md border border-input bg-background px-2 py-1 text-xs"
         >
-          <option value="typescript">typescript</option>
-          <option value="javascript">javascript</option>
-        </select>
+          <Select.Trigger className="text-xs">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value="typescript">typescript</Select.Item>
+            <Select.Item value="javascript">javascript</Select.Item>
+          </Select.Content>
+        </Select>
         <Button type="submit" size="sm" disabled={adding}>
           <Plus className="mr-1 h-3 w-3" />
           {adding ? "Adding…" : "Add"}
@@ -209,8 +223,12 @@ export function SkillsTab({ defaultRepoId }: Props) {
       <div className="flex-1 overflow-y-auto pr-1">
         <ul className="flex flex-col gap-2">
           {items.length === 0 && !loading && (
-            <li className="rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
-              No skills in this repo yet. Add one above OR change the repoId.
+            <li>
+              <EmptyState
+                title="No skills in this repo yet"
+                description="Add one above OR change the repoId."
+                className="text-xs"
+              />
             </li>
           )}
           {items.map((s) => (
@@ -218,9 +236,11 @@ export function SkillsTab({ defaultRepoId }: Props) {
               <Card size="sm" className="p-3">
                 <p className="text-xs leading-relaxed">{s.description}</p>
                 {s.code !== null && (
-                  <pre className="mt-2 overflow-x-auto rounded bg-muted/50 p-2 text-[10px] leading-snug">
-                    <code>{s.code}</code>
-                  </pre>
+                  <CodeBlock
+                    code={s.code}
+                    language={s.codeLanguage ?? "typescript"}
+                    className="mt-2 text-[10px]"
+                  />
                 )}
                 {s.derivedFrom.length > 0 && (
                   <div className="mt-2 rounded bg-amber-500/10 px-2 py-1 text-[10px]">
@@ -236,27 +256,29 @@ export function SkillsTab({ defaultRepoId }: Props) {
                   </div>
                 )}
                 {s.supersededBy !== null && (
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <Badge variant="warning" className="mt-1 text-[10px]">
                     ⊘ superseded_by {s.supersededBy.slice(0, 8)}…
-                  </p>
+                  </Badge>
                 )}
                 <div className="mt-2 flex items-center justify-between text-[10px] text-muted-foreground">
-                  <span>
-                    {s.codeLanguage ?? "—"}
-                    {" · "}
-                    {s.score !== undefined
-                      ? `score ${s.score.toFixed(2)}`
-                      : new Date(s.createdAt).toLocaleString()}
+                  <span className="flex items-center gap-2">
+                    <Badge variant="outline">{s.codeLanguage ?? "—"}</Badge>
+                    {s.score !== undefined ? (
+                      <span>score {s.score.toFixed(2)}</span>
+                    ) : (
+                      <Timestamp value={s.createdAt} format="relative" />
+                    )}
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => void handleForget(s.id)}
-                    className="rounded p-1 hover:bg-muted"
                     aria-label="Forget"
                     title="Forget (scope-isolated)"
                   >
                     <Trash2 className="h-3 w-3" />
-                  </button>
+                  </Button>
                 </div>
               </Card>
             </li>
