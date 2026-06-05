@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, Input } from "@getloopscale/ui";
 import { GitMerge, Plus, Trash2 } from "lucide-react";
 
-import { apiCall, ApiError } from "@/lib/api-client";
+import { apiCall, ApiError } from "../../lib/api-client";
 
 interface SkillRow {
   id: string;

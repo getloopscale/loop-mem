@@ -7,7 +7,7 @@
  * app/api/skills/forget/route.ts (T2.1 of examples-loopzero-chat-migration).
  */
 import { defineRoute } from "loopzero/server";
-import { getMemory } from "@/lib/memory";
+import { getMemory } from "../../../lib/memory";
 
 interface ForgetSkillBody {
   repoId?: string;
