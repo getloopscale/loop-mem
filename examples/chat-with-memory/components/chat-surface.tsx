@@ -8,7 +8,7 @@ import {
   ChatThread,
   StatTile,
   Textarea,
-} from "@getloopscale/ui";
+} from "loopzero-ui";
 import { Send, Bot, User } from "lucide-react";
 import { MemorySidebar } from "./memory-sidebar";
 

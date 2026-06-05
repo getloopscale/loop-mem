@@ -15,7 +15,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card } from "@getloopscale/ui";
+import { Button, Card } from "loopzero-ui";
 import { Database, RefreshCw, Snowflake } from "lucide-react";
 
 import { apiCall, ApiError } from "../../lib/api-client";

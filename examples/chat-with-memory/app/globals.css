@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import "@getloopscale/ui/fonts.css";
-@import "@getloopscale/ui/tokens.css";
-@import "@getloopscale/ui/preset.css";
+@import "loopzero-ui/fonts.css";
+@import "loopzero-ui/tokens.css";
+@import "loopzero-ui/preset.css";
 
-@source "../node_modules/@getloopscale/ui/dist";
+@source "../node_modules/loopzero-ui/dist";
 
 @custom-variant dark (&:where([data-theme-mode="dark"], [data-theme-mode="dark"] *));
 
