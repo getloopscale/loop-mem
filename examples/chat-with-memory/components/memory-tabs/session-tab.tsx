@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, Input } from "@getloopscale/ui";
+import { Card, Input } from "loopzero-ui";
 import { History } from "lucide-react";
 
 import { apiCall } from "../../lib/api-client";
