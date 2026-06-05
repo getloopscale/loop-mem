@@ -68,6 +68,13 @@ export async function apiCall<TResponse = unknown>(
     init.body = JSON.stringify(options.body);
     headers["Content-Type"] = "application/json";
   }
+  // LoopZero CSRF protection: non-GET/HEAD/OPTIONS methods MUST carry the
+  // X-LoopScale-Action: 1 header (per loopzero/server enforceCsrf). Matches the
+  // canonical loopScaleFetch behavior. Without it, server returns 403 CSRF_INVALID.
+  const upperMethod = (options?.method ?? "GET").toUpperCase();
+  if (upperMethod !== "GET" && upperMethod !== "HEAD" && upperMethod !== "OPTIONS") {
+    headers["X-LoopScale-Action"] = "1";
+  }
   init.headers = headers;
   const finalUrl = url + buildSearchString(options?.query);
   const resp = await fetch(finalUrl, init);
