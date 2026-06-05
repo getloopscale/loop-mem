@@ -65,7 +65,7 @@ describe("server-routes — T2.2 per-route contract parity", () => {
     expect(body).toEqual({
       ok: true,
       name: "loopmem-demo-chat",
-      sdk: "loopscale-sdk@1.3.0",
+      sdk: "loopzero-sdk@^1.5.0",
       memory: "loopmem (local workspace)",
       ui: "@getloopscale/ui@0.12.0",
     });
