@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Button, Card, Input } from "@getloopscale/ui";
 import { History, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 
+import { apiCall } from "@/lib/api-client";
+
 interface MemoryRow {
   id: string;
   text: string;
@@ -27,11 +29,9 @@ export function UserTab({ userId, reloadKey, onInspectHistory }: Props) {
   const load = async (q = "") => {
     setLoading(true);
     try {
-      const url = new URL("/api/memory/recall", window.location.origin);
-      url.searchParams.set("userId", userId);
-      if (q !== "") url.searchParams.set("q", q);
-      const resp = await fetch(url);
-      const json = (await resp.json()) as { items: MemoryRow[] };
+      const json = await apiCall<{ items: MemoryRow[] }>("/api/memory/recall", {
+        query: { userId, q: q === "" ? undefined : q },
+      });
       setItems(json.items);
     } finally {
       setLoading(false);
@@ -49,11 +49,7 @@ export function UserTab({ userId, reloadKey, onInspectHistory }: Props) {
   };
 
   const handleForget = async (id: string) => {
-    await fetch("/api/memory/forget", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, id }),
-    });
+    await apiCall("/api/memory/forget", { method: "POST", body: { userId, id } });
     await load(query);
   };
 
@@ -61,15 +57,10 @@ export function UserTab({ userId, reloadKey, onInspectHistory }: Props) {
     setReflecting(true);
     setReflectInfo(null);
     try {
-      const resp = await fetch("/api/memory/reflect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
-      });
-      const json = (await resp.json()) as {
-        derivedMemoriesCreated: number;
-        reason?: string;
-      };
+      const json = await apiCall<{ derivedMemoriesCreated: number; reason?: string }>(
+        "/api/memory/reflect",
+        { method: "POST", body: { userId } },
+      );
       setReflectInfo(
         json.derivedMemoriesCreated > 0
           ? `Consolidated into ${json.derivedMemoriesCreated} higher-order fact(s).`
