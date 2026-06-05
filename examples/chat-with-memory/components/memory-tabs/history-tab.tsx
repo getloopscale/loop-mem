@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Card, Input } from "@getloopscale/ui";
 import { Plus, Minus, GitBranch } from "lucide-react";
 
-import { apiCall, ApiError } from "@/lib/api-client";
+import { apiCall, ApiError } from "../../lib/api-client";
 
 interface HistoryEntry {
   action: "remember" | "forget" | "reflect";

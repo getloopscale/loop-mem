@@ -7,8 +7,8 @@
  * app/api/chat/route.ts (T2.1 of examples-loopzero-chat-migration).
  */
 import { defineRoute } from "loopzero/server";
-import { getAgent } from "@/lib/agent";
-import { buildReplyWithMemoryContext, rememberTurn } from "@/lib/loopmem-plugin";
+import { getAgent } from "../../lib/agent";
+import { buildReplyWithMemoryContext, rememberTurn } from "../../lib/loopmem-plugin";
 
 interface ChatRequest {
   userId: string;

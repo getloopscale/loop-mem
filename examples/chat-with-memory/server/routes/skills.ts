@@ -6,12 +6,12 @@
  * app/api/skills/route.ts (T2.1 of examples-loopzero-chat-migration).
  */
 import { defineRoute } from "loopzero/server";
-import { getMemory } from "@/lib/memory";
+import { getMemory } from "../../lib/memory";
 import type { SkillDraft } from "loopmem/contract";
 
 export const GET = defineRoute({
   handler: async ({ request }) => {
-    const url = new URL(request.url);
+    const url = new URL(request.url ?? "/", "http://localhost");
     const repoId = url.searchParams.get("repoId");
     const query = url.searchParams.get("q") ?? "";
     const limit = Number.parseInt(url.searchParams.get("limit") ?? "20", 10);
