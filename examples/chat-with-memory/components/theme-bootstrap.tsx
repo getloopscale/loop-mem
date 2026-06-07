@@ -1,6 +1,6 @@
 "use client";
 
-import { ThemeProvider, builtinThemes } from "@getloopscale/ui";
+import { ThemeProvider, builtinThemes } from "loopzero-ui";
 import type { ReactNode } from "react";
 
 export function ThemeBootstrap({ children }: { children: ReactNode }) {

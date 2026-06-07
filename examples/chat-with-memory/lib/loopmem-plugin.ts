@@ -1,5 +1,5 @@
 /**
- * loopmem integration glue for the loopscale-sdk Agent.
+ * loopmem integration glue for the loopzero-sdk Agent.
  *
  * Two public-API levers wire loopmem into the agent loop:
  *
@@ -13,8 +13,9 @@
  *      cross-session) AND the Session scope (mid-lived, this conversation).
  *      Triggers `reflect()` in the background after N writes per user.
  */
-import "server-only";
-import type { SystemPromptContext } from "loopscale-sdk";
+// (post-T1.1: `import "server-only"` removed — LoopZero separates server/ from
+// client/ by directory convention; the Next.js guard is no longer needed.)
+import type { SystemPromptContext } from "loopzero-sdk";
 import type { MemoryItemWithScore } from "loopmem/contract";
 import { getMemory } from "./memory";
 
@@ -79,7 +80,7 @@ export function createSystemPromptResolver(opts: {
 }
 
 /**
- * E2E gap fix — fallback when the loopscale-sdk Agent run returns
+ * E2E gap fix — fallback when the loopzero-sdk Agent run returns
  * `status: "error"` (typically: missing/invalid `LOOPZERO_API_KEY` —
  * the demo accepts any random string so the constructor doesn't throw,
  * but the real auth flow rejects when the run reaches LoopScaleCloud).
