@@ -3,7 +3,7 @@
   "version": "0.0.0-rc.4",
   "description": "Managed three-tier memory layer for the LoopScale ecosystem. Pre-release.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "exports": {
     ".": {
       "types": "./src/index.ts",
