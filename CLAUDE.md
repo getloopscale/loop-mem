@@ -95,7 +95,7 @@ This directive does NOT change the README Status (`Pre-release`), the locked nam
 
 ## What this project is
 
-`loopmem` (LoopMem) is the **managed three-tier memory layer** of the [LoopScale](https://getloopscale.com) ecosystem. **vector-based hybrid architecture** (vector + LLM fact extraction + hybrid retrieval), with three scope tiers (**User / Session / Agent**), shipping in two runtimes (**local** Postgres + pgvector for dev/CI, **LoopScaleCloud-managed** for production). **MIT-licensed.** Native to [LoopZero](../loopzero) by design.
+`loopmem` (LoopMem) is the **managed three-tier memory layer** of the [LoopScale](https://getloopscale.com) ecosystem. **vector-based hybrid architecture** (vector + LLM fact extraction + hybrid retrieval), with three scope tiers (**User / Session / Agent**), shipping in two runtimes (**local** Postgres + pgvector for dev/CI, **LoopScaleCloud-managed** for production). **Apache-2.0-licensed.** Native to [LoopZero](../loopzero) by design.
 
 Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`](../loopzero-sdk) and [`@getloopscale/ui`](../loopscale-ui). **Pre-release** (contract being locked; no package published yet) — single exception to the monorepo's "every product is production-ready" claim (2026-05-15 lock).
 
@@ -117,7 +117,7 @@ Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`
 | Forgetting with long-tail preservation (Ebbinghaus + LRU + LLM importance + isolation guardrail) | `Memory.forget(id, { hard? })` + `EvictionPolicy` DIP | 6 | Demo wiring `createLocalMemory({ eviction })` paused (race-condition `b2909ff` — SDK direct path works) |
 | Distillation (episodic → semantic with LLM-judged conflict resolution) | `ConflictResolutionPolicy` 9th DIP via `reflect({ conflictResolution })` | 9 | LLM-MEASURED p=r=1.000 on 10 hand-authored contradictions; procedural-fixture quality untested |
 | Independent benchmarks (LongMemEval / LoCoMo / DMR fixtures + multi-judge panel) | `benchmarks/` + `BenchmarkAdapter` 10th DIP | 10 | LoopMem smoke-validated only; REDACTED/REDACTED/REDACTED cells DEFERRED per Drift-T6.x-1 |
-| Multi-peer attribution + bi-temporal `asOf` in local OSS tier (MIT, vs REDACTED AGPL / REDACTED) | `RememberOptions.attributedTo` + `RecallOptions.{asOf, attributedTo}` | 12 (v1.1) | EC-9 skill-scope `asOf` deferred to follow-up cycle |
+| Multi-peer attribution + bi-temporal `asOf` in local OSS tier (Apache-2.0, vs REDACTED AGPL / REDACTED) | `RememberOptions.attributedTo` + `RecallOptions.{asOf, attributedTo}` | 12 (v1.1) | EC-9 skill-scope `asOf` deferred to follow-up cycle |
 | Semantic recall cache (13th DIP at the `recall()` layer, query-embedding cosine, write-trigger invalidation, 3 OTel metrics) | `createLocalMemory({ recallCache })` + `loopmem/cache-pg` | 19 (v1.5) | THE GOAL TEST hit rate 0.60 on 10 hand-authored pairs; skill-scope cache wiring deferred to v1.5.x per ADR D10 of fixes-cycle-1 |
 | LoopZero-native binding (auto-scope from `ctx.session.userId`) | `loopmem/loopzero` | 3 (v0.2 PR-A) | PR-B (scaffolded `create-loopscale` templates + E2E) pending in sibling `loopzero` repo |
 | MCP agent tools (stdio + streamable-HTTP transports) | `loopmem/agent-tools` | 4 (v0.3) | None |
@@ -175,7 +175,7 @@ Until BOTH gates close: README Status stays `Pre-release`, no `production-ready`
 | Marketing name | **LoopMem** | strategic |
 | Repository directory | `loopmem` | strategic |
 | Canonical install command | `npm install loopmem` (reserved; not yet published) | strategic |
-| License | **MIT** | strategic — root override 2026-05-21 |
+| License | **Apache-2.0** | strategic — aligned with monorepo standard 2026-06-09 (reverted prior MIT carve-out of 2026-05-21) |
 | Tier | Community auxiliary (OSS) | strategic |
 | Memory tiers | `User` · `Session` · `Agent` (+ `Repo` for skills only, v0.6, [ADR-0010](.claude/knowledge-base/adrs/ADR-0010-repo-scope-fourth-tier.md)) | strategic |
 | API verbs | `remember` / `recall` / `forget` / `reflect` | strategic |
@@ -209,7 +209,7 @@ Until BOTH gates close: README Status stays `Pre-release`, no `production-ready`
 - **Lock-in is a feature, owned explicitly** — not apologized for. The LoopZero-native binding + LoopScaleCloud managed runtime are designed as deep coupling. Local mode stays open for users who want to walk away.
 - **vector-based hybrid architecture** — vector + LLM extraction + hybrid retrieval (semantic + BM25 + entity matching). Two-stage write pipeline. ADD-only.
 - **Three tiers (User / Session / Agent)** — mapped 1:1 onto REDACTED's `user_id` / `agent_id` / `run_id` filter shape internally. Public API uses scoped sub-object form (`memory.user(id).remember(...)`) for type narrowing.
-- **MIT license is intentional** — explicit exception to the monorepo Apache-2.0 standard (locked 2026-05-14). For maximum permissiveness in a memory primitive consumers embed deeply into proprietary systems.
+- **Apache-2.0 licensed** — aligned with the monorepo standard (re-aligned 2026-06-09; prior MIT carve-out locked 2026-05-21 was reverted after weighing patent grant + trademark protection upside against perceived embed friction).
 - **Pre-release is honest** — never claim production-ready until v1.0 with reproduced benchmarks. Breaks the consistency with the other 6 sub-projects' "production" status deliberately.
 - **Cross-Project Rule 9 (Cloud abstraction)** — cloud runtime user-copy says `memory store`, NEVER `REDACTED` / `pgvector` / `vector engine` / `vector store engine` etc.
 
@@ -227,7 +227,7 @@ The strategic review of 2026-05-21 documented three explicit overrides of the ro
 
 - **Cross-Project Rule 6 — vendor lock-in exception.** LoopZero + LoopMem + LoopScaleCloud is a deliberate single-platform consolidation. Walk-away from this specific combination costs a memory migration. Local OSS runtime stays open; the rest of the funnel remains lock-in-free. Source: root `CLAUDE.md` § Cross-Project Rules 6.
 - **Phase 1 scope expansion — LoopScaleCloud completeness.** LoopMem enters Phase 1 as expansion of LoopScaleCloud capacity, NOT as a 7th vertical productization. Classified as "line item on the LoopScaleCloud invoice", analog Vercel KV. Source: root `CLAUDE.md` § Phase (now), "Expanded into scope 2026-05-21".
-- **License standardization exception — MIT instead of Apache-2.0.** The 2026-05-14 license standardization mandates Apache-2.0 for every OSS product. LoopMem is the explicit MIT exception, for maximum permissiveness in proprietary embeds. Source: root `CLAUDE.md` § Product Hierarchy footnote.
+- **License — Apache-2.0, aligned with monorepo standard.** The 2026-05-14 license standardization mandates Apache-2.0 for every OSS product. LoopMem was carved out as an MIT exception on 2026-05-21; the carve-out was reverted on 2026-06-09 — explicit patent grant + trademark protection in Apache-2.0 are net-positive for embeds in proprietary systems, and all direct competitors (REDACTED, REDACTED, REDACTED/REDACTED) are Apache-2.0. Source: root `CLAUDE.md` § Product Hierarchy.
 
 ### Fourth scope tier — RepoScope (2026-05-30, v0.6)
 
@@ -299,7 +299,7 @@ Detailed history of infrastructure cycles. Source-of-truth for "what landed when
 | Artifact | Shipped |
 |---|---|
 | `.claude/knowledge-base/references/` clones (REDACTED + REDACTED + REDACTED, `--depth 1`, gitignored) | 2026-05-21 |
-| `README.md` + strategic placement (Community auxiliary MIT, LoopZero-native, vector-based hybrid, two runtimes) | 2026-05-21 |
+| `README.md` + strategic placement (Community auxiliary Apache-2.0 per 2026-06-09 realignment, LoopZero-native, vector-based hybrid, two runtimes) | 2026-05-21 |
 | This `CLAUDE.md` (3 root overrides + RepoScope ADR-0010 + ADR-0011 supplementary) | 2026-05-21; updated 2026-05-30, 2026-06-03, 2026-06-04 (x3 — PRIORITY 0 lock + p0-api-sdk fix-cycle close) |
 | `examples/chat-with-memory/` Next.js demo (4 tabs over User/Session/Skills/History) | 2026-05-30 (`22f148b`) |
 | `.claude/skills/test-chat-with-memory/` exhaustive E2E skill (30 scenarios via Chrome DevTools MCP) | 2026-05-30 (`069a257`) |
@@ -345,8 +345,8 @@ How each roadmap item maps to a specific competitor weakness.
 |---|---|---|---|
 | **REDACTED** ($24M) | Drop-in simplicity, vector-centric, large provider catalog | Same architecture + reflection + long-tail forgetting + REDACTED skill library + bi-temporal local OSS (v1.1) + multi-region premium cloud (v0.5) + LoopZero-native default-on | 2, 5, 6, 7, 8, 3, 12 |
 | **REDACTED** ($10M) | Function-calling memory + sleep-time agents | Function-calling memory **without** agent-loop lock-in (we are primitive, not framework) | 4, 5 |
-| **REDACTED/REDACTED** (YC W24) | Bi-temporal knowledge graph with audit | Bi-temporal queries (`asOf`) shipped in v1.1 local OSS (MIT) — REDACTED's headline feature now commodity under our license. Multi-region replication + audit-mgmt remain the v0.5 cloud premium. Graph backend separately tracked as Item 14 (v1.3). | 12, 7, 14 |
-| **REDACTED** ($5.35M) | Hypothesis-of-mind / identity modeling | Multi-peer `attributed_to` **without** AGPL restriction (MIT) | 12 |
+| **REDACTED/REDACTED** (YC W24) | Bi-temporal knowledge graph with audit | Bi-temporal queries (`asOf`) shipped in v1.1 local OSS (Apache-2.0) — REDACTED's headline feature now commodity under our license. Multi-region replication + audit-mgmt remain the v0.5 cloud premium. Graph backend separately tracked as Item 14 (v1.3). | 12, 7, 14 |
+| **REDACTED** ($5.35M) | Hypothesis-of-mind / identity modeling | Multi-peer `attributed_to` **without** AGPL restriction (Apache-2.0) | 12 |
 | **REDACTED** | Ontologies + poly-store | Typed domain ontologies without poly-store complexity | 15 |
 | **REDACTED** | Procedural memory via prompt rewriting | Procedural skill library **with** automatic refactoring (, ships executable code not just prompts) | 8 |
 | **All competitors (REDACTED/REDACTED/REDACTED/REDACTED)** | No documented read-side query cache layer | Semantic recall cache via query-embedding cosine — caches `recall()` results without re-running pipeline + LLM rerank on near-duplicate queries. Greenfield surface. | 19 |
@@ -410,9 +410,9 @@ The code and the README are authoritative. If this file disagrees with them, the
 
 **Locked items** require explicit strategic review:
 
-- **Locked names** (npm package, license MIT exception, tier, memory tiers, API verbs, two runtimes, subpath exports) — root-level strategic review.
+- **Locked names** (npm package, license Apache-2.0 aligned with monorepo, tier, memory tiers, API verbs, two runtimes, subpath exports) — root-level strategic review.
 - **Voice and tone** — root-level strategic review per Voice and Tone section.
-- **Three root overrides** (Cross-Project Rule 6 exception, Phase 1 scope, MIT license exception) — root-level strategic review.
+- **Two root overrides** (Cross-Project Rule 6 exception, Phase 1 scope) — root-level strategic review. (Prior MIT license exception reverted 2026-06-09 — see Product Hierarchy footnote.)
 - **ADR-0010 RepoScope 4th tier** + **ADR-0011 bi-temporal runtime lift** — project-owner sign-off required.
 - **PRIORITY 0 directive** (locked 2026-06-04, GO-TO CTO project-owner sign-off) — lifting the freeze on Items 13/14/15 OR introducing new features outside the 3 P0 sub-goals requires project-owner sign-off recorded in CHANGELOG + CLAUDE.md amendment.
 
