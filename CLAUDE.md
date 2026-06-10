@@ -97,7 +97,7 @@ This directive does NOT change the README Status (`Pre-release`), the locked nam
 
 `loopmem` (TheMemory) is the **managed three-tier memory layer** of the [LoopScale](https://getloopscale.com) ecosystem. **vector-based hybrid architecture** (vector + LLM fact extraction + hybrid retrieval), with three scope tiers (**User / Session / Agent**), shipping in two runtimes (**local** Postgres + pgvector for dev/CI, **LoopScaleCloud-managed** for production). **Apache-2.0-licensed.** Native to [LoopZero](../loopzero) by design.
 
-Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`](../loopzero-sdk) and [`@getloopscale/ui`](../loopscale-ui). **Pre-release** (contract being locked; no package published yet) — single exception to the monorepo's "every product is production-ready" claim (2026-05-15 lock).
+Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`](../loopzero-sdk) and [`loopzero-ui`](../loopscale-ui). **Pre-release** (contract being locked; no package published yet) — single exception to the monorepo's "every product is production-ready" claim (2026-05-15 lock).
 
 **Strategic positioning:** the managed memory line item on the LoopScaleCloud invoice. Analog: Vercel KV ↔ Vercel. Lock-in to LoopZero + LoopScaleCloud is a deliberate feature, not an accident — see `## Architectural Decisions Locked` below.
 
@@ -330,7 +330,7 @@ Detailed history of infrastructure cycles. Source-of-truth for "what landed when
 | Apex (runtime) | [LoopScaleCloud](../loopscale) | Cloud runtime depends on LoopScale GA. No code today. v0.5 milestone. |
 | Framework | [LoopZero](../loopzero) | `loopmem/loopzero` subpath ships v0.2 PR-A (PR #11). `memoryFromCtx(ctx, memory)` auto-scopes via structural typing (zero peer-dep, ADR D1). T4.1-T4.4 + T5.1 in sibling `loopzero` repo PR-B pending. |
 | Harness | [`loopscale-sdk`](../loopzero-sdk) | `loopmem/agent-tools` exposes 4 verbs as MCP tools consumable by any MCP-aware agent loop. `loopscale-sdk` already ships its own `MemoryAdapter` interface + 3 adapter packages (2026-05-20) — different surface; TheMemory is the runtime, not the adapter. Future: `loopscale-sdk` may accept TheMemory as a `MemoryAdapter` target. |
-| UI | [`@getloopscale/ui`](../loopscale-ui) | `MemoryEditor` primitive already exists in `@getloopscale/ui` (one of 81 primitives). Natural consumer of TheMemory's API. No wiring today. |
+| UI | [`loopzero-ui`](../loopscale-ui) | `MemoryEditor` primitive already exists in `loopzero-ui` (one of 81 primitives). Natural consumer of TheMemory's API. No wiring today. |
 | Coding assistant | [`loopcode`](../loopcode) | LoopCode has its own memory subsystem (`crates/loopscale-infra-memory/`). Different domain — no shared code planned. |
 
 > "Do not invent integration that does not exist yet." (Root `CLAUDE.md` Cross-Project Rule 2.) Verify the actual import / dependency before claiming wiring exists in copy.

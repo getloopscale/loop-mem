@@ -2,7 +2,7 @@
   "name": "loopmem-demo-chat",
   "version": "0.0.0",
   "private": true,
-  "description": "Professional demo: LoopZero-canonical chat app powered by loopzero-sdk Agent + loopmem (TheMemory) + @getloopscale/ui",
+  "description": "Professional demo: LoopZero-canonical chat app powered by loopzero-sdk Agent + loopmem (TheMemory) + loopzero-ui",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -16,7 +16,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
     "loopzero-sdk": "^1.5.0",
-    "loopzero-ui": "^0.13.0",
+    "loopzero-ui": "^0.14.2",
     "loopmem": "file:../..",
     "better-sqlite3": "^12.10.0",
     "hast-util-from-html": "^2.0.3",

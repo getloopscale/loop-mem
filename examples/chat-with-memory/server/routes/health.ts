@@ -13,6 +13,6 @@ export const GET = defineRoute({
       name: "themory-demo-chat",
       sdk: "loopzero-sdk@^1.5.0",
       memory: "loopmem (local workspace)",
-      ui: "@getloopscale/ui@0.12.0",
+      ui: "loopzero-ui@0.12.0",
     }),
 });
