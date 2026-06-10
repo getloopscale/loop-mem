@@ -65,12 +65,12 @@ const facts = await memory.user('alice').recall('UI preferences');
 ## Quickstart
 
 ```bash
-# 1. Clone and install
-git clone https://github.com/getloopscale/loop-mem.git && cd loopmem
-npm install
+# 1. Install
+npm install loopmem
 
 # 2. Start Postgres + pgvector
-docker compose up -d pgvector
+docker run -d --name pgvector -e POSTGRES_USER=loopmem -e POSTGRES_PASSWORD=loopmem \
+  -e POSTGRES_DB=loopmem -p 5432:5432 ankane/pgvector:v0.5.1
 
 # 3. Configure
 cp .env.example .env
