@@ -19,7 +19,7 @@
  */
 import { Pool } from 'pg';
 
-import { runMigrations } from '../local/index.js';
+import { runMigrations } from 'loopmem';
 
 export async function runMigrate(): Promise<void> {
   const pgUri = process.env['LOOPMEM_PG_URI'];

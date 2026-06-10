@@ -22,7 +22,7 @@
  */
 import { Pool } from 'pg';
 
-import { runMigrations } from '../local/index.js';
+import { runMigrations } from 'loopmem';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
