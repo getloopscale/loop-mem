@@ -1,0 +1,56 @@
+{
+  "name": "loopmem",
+  "version": "0.2.0",
+  "description": "Managed three-tier memory layer for the LoopScale ecosystem. Pre-release.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./contract": {
+      "types": "./src/domain/index.ts",
+      "default": "./src/domain/index.ts"
+    },
+    "./loopzero": {
+      "types": "./src/infrastructure/loopzero/index.ts",
+      "default": "./src/infrastructure/loopzero/index.ts"
+    },
+    "./embedders": {
+      "types": "./src/infrastructure/embedders/index.ts",
+      "default": "./src/infrastructure/embedders/index.ts"
+    },
+    "./embedders/stub": {
+      "types": "./src/infrastructure/embedders/stub.ts",
+      "default": "./src/infrastructure/embedders/stub.ts"
+    },
+    "./embedders/openai": {
+      "types": "./src/infrastructure/embedders/openai.ts",
+      "default": "./src/infrastructure/embedders/openai.ts"
+    },
+    "./embedders/local": {
+      "types": "./src/infrastructure/embedders/local/index.ts",
+      "default": "./src/infrastructure/embedders/local/index.ts"
+    },
+    "./llms": {
+      "types": "./src/infrastructure/llms/index.ts",
+      "default": "./src/infrastructure/llms/index.ts"
+    },
+    "./llms/stub": {
+      "types": "./src/infrastructure/llms/stub.ts",
+      "default": "./src/infrastructure/llms/stub.ts"
+    },
+    "./llms/openai": {
+      "types": "./src/infrastructure/llms/openai.ts",
+      "default": "./src/infrastructure/llms/openai.ts"
+    },
+    "./cache-pg": {
+      "types": "./src/infrastructure/db/recall-cache/index.ts",
+      "default": "./src/infrastructure/db/recall-cache/index.ts"
+    }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
