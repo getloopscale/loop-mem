@@ -38,9 +38,6 @@ vi.mock('loopmem', () => ({
     generateChat = mockGenerateChat;
     generateResponse = vi.fn();
   },
-}));
-
-vi.mock('loopmem', () => ({
   PgvectorStore: class MockPgvectorStore {},
 }));
 

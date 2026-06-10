@@ -39,9 +39,6 @@ vi.mock('loopmem', () => ({
   runMigrations: mockRunMigrations,
   StubEmbedder: class MockStubEmbedder {},
   StubLLM: class MockStubLLM {},
-}));
-
-vi.mock('loopmem', () => ({
   PgvectorStore: class MockPgvectorStore {},
 }));
 
