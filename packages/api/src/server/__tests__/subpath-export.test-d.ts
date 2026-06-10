@@ -8,8 +8,8 @@
  *
  * @see Plan loopmem-standalone-p0 § T1.7 + EC-25
  */
-import { createServer } from 'loopmem/server';
-import type { CreateServerOptions } from 'loopmem/server';
+import { createServer } from 'loopmem-api';
+import type { CreateServerOptions } from 'loopmem-api';
 import { expectTypeOf, test } from 'vitest';
 
 test('25. loopmem/server exports createServer factory', () => {

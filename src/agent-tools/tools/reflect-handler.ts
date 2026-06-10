@@ -14,8 +14,8 @@
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import type { Memory } from '../../core/memory-store.js';
-import { memoryFromCtx } from '../../loopzero/index.js';
+import type { Memory } from 'loopmem/contract';
+import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from '../scope.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './reflect-schema.js';

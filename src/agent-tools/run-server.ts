@@ -28,9 +28,9 @@
 import { serve } from '@hono/node-server';
 import { Pool } from 'pg';
 
-import type { AuthVerifier } from '../core/dip/auth-verifier.js';
-import type { Memory } from '../core/memory-store.js';
-import { runMigrations } from '../local/index.js';
+import type { AuthVerifier } from 'loopmem/contract';
+import type { Memory } from 'loopmem/contract';
+import { runMigrations } from 'loopmem';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';

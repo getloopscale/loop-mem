@@ -25,11 +25,11 @@
  */
 import { Pool } from 'pg';
 
-import type { Memory } from '../core/memory-store.js';
-import { LocalTransformerEmbedder } from '../embedders/local.js';
-import { OpenAILLM } from '../llms/openai.js';
-import { createLocalMemory, runMigrations } from '../local/index.js';
-import { PgvectorStore } from '../local/pgvector-store.js';
+import type { Memory } from 'loopmem/contract';
+import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
+import { OpenAILLM } from 'loopmem/llms/openai';
+import { createLocalMemory, runMigrations } from 'loopmem';
+import { PgvectorStore } from 'loopmem';
 
 /**
  * @internal Embedding dimension produced by `LocalTransformerEmbedder`

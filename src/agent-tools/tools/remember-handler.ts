@@ -12,9 +12,9 @@
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import type { Memory } from '../../core/memory-store.js';
-import type { RememberOptions } from '../../core/options.js';
-import { memoryFromCtx } from '../../loopzero/index.js';
+import type { Memory } from 'loopmem/contract';
+import type { RememberOptions } from 'loopmem/contract';
+import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from '../scope.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './remember-schema.js';
