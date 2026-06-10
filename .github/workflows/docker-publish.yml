@@ -32,8 +32,9 @@ permissions:
   packages: write
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/loopmem
+  GHCR_REGISTRY: ghcr.io
+  GHCR_IMAGE: ${{ github.repository_owner }}/loopmem
+  DOCKERHUB_IMAGE: getloopscale/loopmem
 
 jobs:
   build-and-publish:
@@ -53,21 +54,43 @@ jobs:
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ${{ env.GHCR_REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract image metadata
-        id: meta
+      # EC-1: use secrets.DOCKERHUB_TOKEN (NOT env.) — GH Actions secrets
+      # are not auto-exposed as env vars; using env. silently skips.
+      - name: Log in to Docker Hub
+        if: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract GHCR metadata
+        id: meta-ghcr
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.GHCR_REGISTRY }}/${{ env.GHCR_IMAGE }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
             type=sha,prefix=sha-,format=short
+
+      # Docker Hub: stable tags only (x.y.z + x.y + latest) per ADR D2.
+      # edge tag goes to GHCR only — prevents accidental production use of unstable builds.
+      - name: Extract Docker Hub metadata
+        if: ${{ secrets.DOCKERHUB_TOKEN != '' && startsWith(github.ref, 'refs/tags/v') }}
+        id: meta-dockerhub
+        uses: docker/metadata-action@v5
+        with:
+          images: docker.io/${{ env.DOCKERHUB_IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
 
       - name: Build image (load locally for Trivy scan)
         uses: docker/build-push-action@v6
@@ -89,13 +112,19 @@ jobs:
           ignore-unfixed: true
           trivyignores: .trivyignore
 
-      - name: Push image to GHCR
+      # EC-2: single push step with combined tags from BOTH metadata steps.
+      # Uses the same build cache as the scan step so the pushed image is the
+      # EXACT digest Trivy scanned. A separate build-push would rebuild from
+      # scratch, producing a potentially different image that bypasses the gate.
+      - name: Push image to registries
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: |
+            ${{ steps.meta-ghcr.outputs.tags }}
+            ${{ steps.meta-dockerhub.outputs.tags }}
+          labels: ${{ steps.meta-ghcr.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
