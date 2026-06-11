@@ -10,15 +10,15 @@
  *   (bundle isolation verified by `tests/integration/agent-tools/public-paths.test.ts`).
  */
 
-import { McpServer } from './server.js';
+import { McpServer } from 'loopmem-mcp';
 import type { McpServerOptions } from './types.js';
 
 export type { TransportKind, McpServerOptions } from './types.js';
-export { McpServer } from './server.js';
+export { McpServer } from 'loopmem-mcp';
 export { withScope, getScope } from './scope.js';
-export { connectStdio } from './transports/stdio.js';
-export { connectStreamableHttp } from './transports/streamable-http.js';
-export type { StreamableHttpOptions, StreamableHttpHandle } from './transports/streamable-http.js';
+export { connectStdio } from 'loopmem-mcp';
+export { connectStreamableHttp } from 'loopmem-mcp';
+export type { StreamableHttpOptions, StreamableHttpHandle } from 'loopmem-mcp';
 
 /**
  * Constructs an MCP server bound to a TheMemory runtime.
