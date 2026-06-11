@@ -6,13 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **loopscalecloud-release-and-docker-rebuild** T2.2 — CI workflow dual-publishes Docker images to Docker Hub (`getloopscale/themory`) and GHCR (`ghcr.io/getloopscale/themory`) on tag push. Stable tags (x.y.z + x.y + latest) go to both registries; `edge` tag goes to GHCR only per ADR D2. Single combined push step ensures both registries receive the exact image digest Trivy scanned (EC-2).
+- **loopscalecloud-release-and-docker-rebuild** T3.1 — API key rotation procedure documented in README: zero-downtime create-then-revoke pattern + atomic `themory keys rotate <id>`.
+
 ### Changed
+
+- **standardize-project-structure** T3.1 — Package manager migrated from npm to pnpm 10.34.1. `pnpm-workspace.yaml` created, `packageManager` field added to package.json, Dockerfile updated to use `corepack enable && pnpm install --frozen-lockfile`.
+- **standardize-project-structure** T3.2 — REST API server extracted from `src/server/` to `packages/api/` as `loopmem-api` workspace package. Server-specific deps (Hono, @hono/zod-openapi) scoped to api package. Subpath export `./server` removed; consumers import from `loopmem-api`.
+- **code-review-fixes-v0-2-1** T1.2 — BREAKING: `createApp()` throws when `NODE_ENV=production` and `THEMORY_CORS_ORIGIN` is unset. Previously defaulted to wildcard `*` with a stderr warning. Development/test mode unchanged (OWASP A01:2021, ADR D2, EC-2).
+- **loopscalecloud-release-and-docker-rebuild** T2.1 — `docker-compose.prod.yaml` default image updated from `ghcr.io/getloopscale/themory:0.1.0-alpha` to `getloopscale/themory:0.2.0` (Docker Hub primary per ADR D1 + EC-3 alignment).
+- **loopscalecloud-release-and-docker-rebuild** T3.2 — README Docker section leads with Docker Hub (`docker pull getloopscale/themory:0.2.0`); GHCR noted as alternative. All `0.1.0-alpha` references removed from README and Dockerfile.
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- **code-review-fixes-v0-2-1** — 15 fixes from FAANG-style code review: defense-in-depth guard on `applyDimChange` DDL (CWE-89), rate limiter SHA-256 token hashing (CWE-200), streamable HTTP error sanitization (CWE-209), LLM network vs parse error differentiation in extraction pipeline, zero-dim vector OTel event, history persist failure logging, admin-keys `pool.connect()` transaction safety (ADR D1/EC-3), OIDC cache LRU eviction, atomic `bumpReflectionCounter` upsert (ADR D5), rate limiter bucket eviction, reflection policies re-exported from root barrel, bearer auth verifier hoisted to construction time, 3 new OTel events (`extraction_parse_failure`, `embed_zero_dim_skipped`, `history_persist_failed`)
 
 ### Security
 

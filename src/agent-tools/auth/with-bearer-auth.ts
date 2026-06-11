@@ -24,7 +24,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import type { AuthVerifier } from '../../core/dip/auth-verifier.js';
+import type { AuthVerifier } from 'loopmem/contract';
 
 /** EC-1 — shape regex: prefix + at least 40 base64url chars (loopscale_live_* canonical 43). */
 const LOOPSCALE_LIVE_SHAPE = /^loopscale_live_[A-Za-z0-9_-]{40,}$/;
