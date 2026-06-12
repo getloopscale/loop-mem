@@ -23,7 +23,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { MemoryNotFound } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
-import { getScope } from '../scope.js';
+import { getScope } from 'loopmem/agent-tools';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './forget-schema.js';
 

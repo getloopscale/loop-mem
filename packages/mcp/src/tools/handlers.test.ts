@@ -21,7 +21,7 @@ import { mock } from 'vitest-mock-extended';
 import { MemoryNotFound, MemoryStoreError, MissingScopeError } from 'loopmem/contract';
 import type { Memory, ScopedMemory } from 'loopmem/contract';
 import type { MemoryItem, MemoryItemWithScore } from 'loopmem/contract';
-import { withScope } from '../scope.js';
+import { withScope } from 'loopmem/agent-tools';
 import { dispatch } from './dispatch.js';
 
 const FIXED_DATE = new Date('2026-05-24T12:00:00.000Z');
