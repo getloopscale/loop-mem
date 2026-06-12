@@ -342,6 +342,19 @@ export type {
 export type { AuthVerifier } from './dip/auth-verifier.js';
 
 /**
+ * OIDC authentication contracts — domain-level type definitions for the
+ * OAuth2/OIDC bridge (Camada 3). Consumed by `loopmem-api` and
+ * `loopmem-mcp` via `loopmem/contract`.
+ *
+ * @see .claude/knowledge-base/adrs/ADR-0013-oidc-bridge.md
+ */
+export type {
+  IntrospectFn,
+  IntrospectionResult,
+  OidcDiscoveryConfig,
+} from './dip/oidc-contracts.js';
+
+/**
  * `hashFact(text)` — MD5 dedup hash over normalized text. Pure function;
  * Princípio 1 confirmação composite UNIQUE relies on this.
  *
