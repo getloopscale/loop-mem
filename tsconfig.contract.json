@@ -25,7 +25,8 @@
       "loopmem/embedders/*": ["./packages/core/src/infrastructure/embedders/*"],
       "loopmem/llms/*": ["./packages/core/src/infrastructure/llms/*"],
       "loopmem-api": ["./packages/api/src/server/index.ts"],
-      "loopmem-mcp": ["./packages/mcp/src/index.ts"]
+      "loopmem-mcp": ["./packages/mcp/src/index.ts"],
+      "loopmem/agent-tools": ["./src/agent-tools/index.ts"]
     }
   },
   "include": ["packages/core/src/**/*.ts", "packages/api/src/**/*.ts", "packages/mcp/src/**/*.ts", "src/agent-tools/**/*.ts", "benchmarks/scripts/**/*.ts"],
