@@ -37,7 +37,7 @@
  */
 import { createHash } from 'node:crypto';
 
-import type { AuthVerifier, IntrospectFn, IntrospectionResult } from 'loopmem/contract';
+import type { AuthVerifier, IntrospectFn } from 'loopmem/contract';
 
 // Re-export for backward compatibility — consumers importing from
 // `loopmem-api` continue to resolve these types.

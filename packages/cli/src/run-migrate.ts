@@ -17,9 +17,9 @@
  *
  * @see Plan loopmem-standalone-p0 § T2.4 + EC-35 + EC-36
  */
+import { runMigrations } from 'loopmem';
 import { Pool } from 'pg';
 
-import { runMigrations } from 'loopmem';
 
 export async function runMigrate(): Promise<void> {
   const pgUri = process.env['LOOPMEM_PG_URI'];
