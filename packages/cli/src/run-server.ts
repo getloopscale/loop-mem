@@ -26,16 +26,15 @@
  * @see Plan loopmem-standalone-p0 § T2.3 + ADR D8 + EC-31/32/33 + EC-47
  */
 import { serve } from '@hono/node-server';
-import { Pool } from 'pg';
-
+import { runMigrations } from 'loopmem';
 import type { AuthVerifier } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
-import { runMigrations } from 'loopmem';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
 import { createServer } from 'loopmem-api';
+import { Pool } from 'pg';
 
 import {
   assertEnvOrExit,

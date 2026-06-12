@@ -16,11 +16,11 @@
  */
 import { Buffer } from 'node:buffer';
 
+import type { MemoryItem } from 'loopmem/contract';
+import type { Memory, ScopedMemory } from 'loopmem/contract';
 import type { Context } from 'hono';
 import { z } from 'zod';
 
-import type { MemoryItem } from 'loopmem/contract';
-import type { Memory, ScopedMemory } from 'loopmem/contract';
 
 const SCOPE_TYPES = ['user', 'session', 'agent', 'skill'] as const;
 type ScopeType = (typeof SCOPE_TYPES)[number];

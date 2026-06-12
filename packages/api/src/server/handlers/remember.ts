@@ -6,9 +6,9 @@
  * @see Plan loopmem-standalone-p0-fixes-cycle-1 § T1.2 (shared body-parsing
  *      utilities extracted to ./_body-parsing.js per SRP discipline)
  */
+import type { Memory } from 'loopmem/contract';
 import type { Context } from 'hono';
 
-import type { Memory } from 'loopmem/contract';
 import { RememberBody, resolveScope } from '../schemas.js';
 
 import { EMPTY_BODY, MALFORMED_BODY, safeJson, scopeOrValidationError } from './_body-parsing.js';

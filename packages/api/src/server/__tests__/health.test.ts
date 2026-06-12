@@ -9,9 +9,9 @@
  *
  * @see Plan loopmem-standalone-p0 § T1.3
  */
+import type { Memory } from 'loopmem/contract';
 import { describe, expect, test, vi } from 'vitest';
 
-import type { Memory } from 'loopmem/contract';
 import { createServer } from '../index.js';
 
 function noopMemory(): Memory {
