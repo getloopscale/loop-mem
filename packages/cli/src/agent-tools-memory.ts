@@ -23,13 +23,13 @@
  *
  * @see .claude/knowledge-base/plans/verbs-as-cli-fixes-cycle-2-plan.md § T3.1 + ADRs D3 + D4
  */
-import { Pool } from 'pg';
 
+import { createLocalMemory, runMigrations } from 'loopmem';
+import { PgvectorStore } from 'loopmem';
 import type { Memory } from 'loopmem/contract';
 import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
 import { OpenAILLM } from 'loopmem/llms/openai';
-import { createLocalMemory, runMigrations } from 'loopmem';
-import { PgvectorStore } from 'loopmem';
+import { Pool } from 'pg';
 
 /**
  * @internal Embedding dimension produced by `LocalTransformerEmbedder`

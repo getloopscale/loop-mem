@@ -17,9 +17,9 @@
  * @see .claude/knowledge-base/plans/loopmem-faang-auth-lifecycle-plan.md § T3.1
  * @see .claude/knowledge-base/reviews/loopmem-faang-auth-lifecycle-edge-cases-2026-06-07.md § EC-1
  */
+import type { AuthVerifier } from 'loopmem/contract';
 import type { MiddlewareHandler } from 'hono';
 
-import type { AuthVerifier } from 'loopmem/contract';
 
 /** EC-1 — shape regex: prefix + at least 40 base64url chars (loopscale_live_* canonical 43). */
 const LOOPSCALE_LIVE_SHAPE = /^loopscale_live_[A-Za-z0-9_-]{40,}$/;
