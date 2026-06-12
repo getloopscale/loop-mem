@@ -3,11 +3,10 @@
  *
  * Plan: `loopmem-faang-auth-lifecycle` § T3.1 + ADR D1 + EC-1.
  */
-/* eslint-disable @typescript-eslint/unbound-method -- vi.fn() spies are closures; passing them to expect.toHaveBeenCalledWith is the canonical vitest pattern */
+import type { AuthVerifier } from 'loopmem/contract';
 import { Hono } from 'hono';
 import { describe, expect, test, vi } from 'vitest';
 
-import type { AuthVerifier } from 'loopmem/contract';
 import { dualValidationAuth } from '../dual-validation.js';
 
 const VALID_LOOPSCALE_LIVE = `loopscale_live_${'a'.repeat(40)}`;
