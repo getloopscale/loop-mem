@@ -15,7 +15,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { Memory } from 'loopmem/contract';
 import type { RememberOptions } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
-import { getScope } from '../scope.js';
+import { getScope } from 'loopmem/agent-tools';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './remember-schema.js';
 
