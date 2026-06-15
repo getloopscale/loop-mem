@@ -22,8 +22,14 @@ import { MCPUnreachable, bridgeRecall, bridgeRemember } from '../../../scripts/d
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const TEST_DB = 'loopmem_t2_1_bridge_roundtrip';
 const CLI_PATH = resolve(process.cwd(), 'dist', 'agent-tools', 'cli.js');
+// Real-LLM E2E: the spawned `loopmem mcp` boots OpenAILLM and performs a live
+// extraction call, so a working LLM key is required. Gate on OPENROUTER_KEY
+// (the project's real-LLM marker) so a keyless CI run skips cleanly instead of
+// 401-failing against an absent/expired key.
+const HAS_LLM_KEY =
+  (process.env['OPENROUTER_KEY'] ?? process.env['OPENROUTER_API_KEY'] ?? '') !== '';
 
-describe.skipIf(ROOT_PG_URI === '' || !existsSync(CLI_PATH))(
+describe.skipIf(ROOT_PG_URI === '' || !existsSync(CLI_PATH) || !HAS_LLM_KEY)(
   'T2.1 — claude-code-bridge round-trip (integration; real loopmem mcp + pgvector)',
   () => {
     const adminUri = ROOT_PG_URI.replace(/\/[^/]*$/, '/postgres');
