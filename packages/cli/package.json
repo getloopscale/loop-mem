@@ -2,5 +2,8 @@
   "name": "loopmem-cli",
   "private": true,
   "version": "0.0.0",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "loopmem-agent-core": "workspace:*"
+  }
 }

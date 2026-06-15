@@ -14,7 +14,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { MemoryItemWithScore } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
-import { getScope } from 'loopmem/agent-tools';
+import { getScope } from 'loopmem-agent-core';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './recall-schema.js';
 
