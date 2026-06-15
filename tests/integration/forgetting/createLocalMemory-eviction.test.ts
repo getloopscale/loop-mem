@@ -5,7 +5,7 @@ import {
   PgEvictor,
   TimeBasedTrigger,
   TriadicScoringPolicy,
-} from '../../../src/local/eviction/index.js';
+} from 'loopmem';
 import {
   createLocalMemory,
   EvictionNotSupported,
@@ -13,8 +13,8 @@ import {
   PgvectorStore,
   StubEmbedder,
   StubLLM,
-} from '../../../src/local/index.js';
-import type { Scope } from '../../../src/core/scope.js';
+} from 'loopmem';
+import type { Scope } from 'loopmem';
 
 /**
  * T4.1 RED tests #3-#6 + sentinel: `createLocalMemory({ eviction: {...} })`

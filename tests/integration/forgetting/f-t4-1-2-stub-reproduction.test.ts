@@ -30,9 +30,9 @@ import {
   createLocalMemory,
   PgvectorStore,
   runMigrations,
-} from '../../../src/local/index.js';
-import { DeterministicStubEmbedder } from '../../../src/embedders/stub.js';
-import { DeterministicStubLLM } from '../../../src/llms/stub.js';
+} from 'loopmem';
+import { DeterministicStubEmbedder } from 'loopmem/embedders/stub';
+import { DeterministicStubLLM } from 'loopmem/llms/stub';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const TRIALS = 20;
