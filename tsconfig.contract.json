@@ -26,9 +26,10 @@
       "loopmem/llms/*": ["./packages/core/src/infrastructure/llms/*"],
       "loopmem-api": ["./packages/api/src/server/index.ts"],
       "loopmem-mcp": ["./packages/mcp/src/index.ts"],
-      "loopmem/agent-tools": ["./packages/cli/src/index.ts"]
+      "loopmem-cli": ["./packages/cli/src/index.ts"],
+      "loopmem-agent-core": ["./packages/agent-core/src/index.ts"]
     }
   },
-  "include": ["packages/core/src/**/*.ts", "packages/api/src/**/*.ts", "packages/mcp/src/**/*.ts", "packages/cli/src/**/*.ts", "benchmarks/scripts/**/*.ts"],
+  "include": ["packages/core/src/**/*.ts", "packages/api/src/**/*.ts", "packages/mcp/src/**/*.ts", "packages/cli/src/**/*.ts", "packages/agent-core/src/**/*.ts", "benchmarks/scripts/**/*.ts"],
   "exclude": ["node_modules", "referencia", "dist", ".claude"]
 }

@@ -29,6 +29,14 @@ import { serve } from '@hono/node-server';
 import { runMigrations } from 'loopmem';
 import type { AuthVerifier } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
+import {
+  assertEnvOrExit,
+  LOCAL_EMBEDDER_DIM,
+  OPENAI_API_KEY_ENV_SPEC,
+  PG_URI_ENV_SPEC,
+  wireMemoryFromPool,
+} from 'loopmem-agent-core';
+import { resolveBootstrapToken, resolveOidcConfig } from 'loopmem-agent-core';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
@@ -36,14 +44,6 @@ import { OidcAuthVerifier } from 'loopmem-api';
 import { createServer } from 'loopmem-api';
 import { Pool } from 'pg';
 
-import {
-  assertEnvOrExit,
-  LOCAL_EMBEDDER_DIM,
-  OPENAI_API_KEY_ENV_SPEC,
-  PG_URI_ENV_SPEC,
-  wireMemoryFromPool,
-} from './agent-tools-memory.js';
-import { resolveBootstrapToken, resolveOidcConfig } from './oidc-cli-resolver.js';
 
 
 // fix-cycle-2 hotfix M2: LOCAL_EMBEDDER_DIM imported from agent-tools-memory.ts

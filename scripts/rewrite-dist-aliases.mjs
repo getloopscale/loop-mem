@@ -34,7 +34,8 @@ const EXACT = {
   'loopmem': 'core/src/index.js',
   'loopmem/contract': 'core/src/domain/index.js',
   'loopmem/loopzero': 'core/src/infrastructure/loopzero/index.js',
-  'loopmem/agent-tools': 'agent-tools/index.js',
+  'loopmem-cli': 'agent-tools/index.js',
+  'loopmem-agent-core': 'agent-core/src/index.js',
   'loopmem-api': 'api/src/server/index.js',
   'loopmem-mcp': 'mcp/src/index.js',
 };
