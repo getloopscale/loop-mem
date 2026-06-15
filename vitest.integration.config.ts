@@ -26,7 +26,7 @@ export default defineConfig({
       // Post-workspace-restructure: the loopmem/agent-tools subpath
       // was extracted to loopmem-cli. The MCP package still imports
       // from the old subpath; this alias bridges the gap at test time.
-      'loopmem/agent-tools': new URL('./packages/cli/src/index.ts', import.meta.url).pathname,
+      'loopmem-agent-core': new URL('./packages/agent-core/src/index.ts', import.meta.url).pathname,
       // MCP package barrel — vitest uses node ESM resolution which does NOT
       // auto-map .js → .ts. This alias lets `import('loopmem-mcp')`
       // and transitive imports from packages/mcp/ resolve correctly.

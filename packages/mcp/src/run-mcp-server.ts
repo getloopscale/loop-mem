@@ -34,7 +34,7 @@ import {
   PG_URI_ENV_SPEC,
   wireMemoryFromPool,
   resolveOidcConfig,
-} from 'loopmem/agent-tools';
+} from 'loopmem-agent-core';
 import type { BearerAuthOptions } from './auth/with-bearer-auth.js';
 import { McpServer } from './server.js';
 import { connectStdio } from './transports/stdio.js';

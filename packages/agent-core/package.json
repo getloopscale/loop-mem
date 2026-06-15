@@ -1,0 +1,17 @@
+{
+  "name": "loopmem-agent-core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "loopmem": "workspace:*",
+    "pg": "^8.13.0",
+    "zod": "^3.25.0"
+  }
+}
