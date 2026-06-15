@@ -28,10 +28,10 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 
-import { MAX_EMBEDDING_DIM } from '../../src/core/constants.js';
-import type { Embedder } from '../../src/core/dip/embedder.js';
-import type { LLM } from '../../src/core/dip/llm.js';
-import { createLocalMemory, DrizzleHistoryManager, PgvectorStore } from '../../src/index.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import type { Embedder } from 'loopmem';
+import type { LLM } from 'loopmem';
+import { createLocalMemory, DrizzleHistoryManager, PgvectorStore } from 'loopmem';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 

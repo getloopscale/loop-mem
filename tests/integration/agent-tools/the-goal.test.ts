@@ -20,12 +20,12 @@
 import pg from 'pg';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { dispatch } from '../../../src/agent-tools/tools/dispatch.js';
-import { withScope } from '../../../src/agent-tools/scope.js';
-import { MAX_EMBEDDING_DIM } from '../../../src/core/constants.js';
-import type { Embedder } from '../../../src/core/dip/embedder.js';
-import type { LLM } from '../../../src/core/dip/llm.js';
-import { createLocalMemory, PgvectorStore } from '../../../src/index.js';
+import { dispatch } from '../../../packages/mcp/src/tools/dispatch.js';
+import { withScope } from '../../../packages/cli/src/scope.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import type { Embedder } from 'loopmem';
+import type { LLM } from 'loopmem';
+import { createLocalMemory, PgvectorStore } from 'loopmem';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 

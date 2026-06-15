@@ -15,12 +15,12 @@
 import pg from 'pg';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MAX_EMBEDDING_DIM } from '../../src/core/constants.js';
-import type { Embedder } from '../../src/core/dip/embedder.js';
-import type { LLM } from '../../src/core/dip/llm.js';
-import { createLocalMemory, MissingScopeError, PgvectorStore } from '../../src/index.js';
-import { memoryFromCtx } from '../../src/loopzero/index.js';
-import type { ScopedContext } from '../../src/loopzero/types.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import type { Embedder } from 'loopmem';
+import type { LLM } from 'loopmem';
+import { createLocalMemory, MissingScopeError, PgvectorStore } from 'loopmem';
+import { memoryFromCtx } from 'loopmem/loopzero';
+import type { ScopedContext } from '../../packages/core/src/infrastructure/loopzero/types.js';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 

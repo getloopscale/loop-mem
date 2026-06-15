@@ -23,10 +23,10 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 
-import type { LLM } from '../../src/core/dip/llm.js';
-import { createLocalMemory, PgvectorStore, runMigrations } from '../../src/index.js';
-import { LocalTransformerEmbedder } from '../../src/embedders/local.js';
-import { DeterministicStubLLM } from '../../src/llms/stub.js';
+import type { LLM } from 'loopmem';
+import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
+import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
+import { DeterministicStubLLM } from 'loopmem/llms/stub';
 import { distinctFacts, nearParaphrases } from '../fixtures/principles/near-paraphrases.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
