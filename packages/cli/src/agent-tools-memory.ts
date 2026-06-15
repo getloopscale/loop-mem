@@ -27,8 +27,12 @@
 import { createLocalMemory, runMigrations } from 'loopmem';
 import { PgvectorStore } from 'loopmem';
 import type { Memory } from 'loopmem/contract';
-import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
-import { OpenAILLM } from 'loopmem/llms/openai';
+// NOTE: `LocalTransformerEmbedder` (@xenova/transformers) and `OpenAILLM` (openai)
+// are backed by OPTIONAL dependencies. They are dynamically imported inside
+// `wireMemoryFromPool` (the single construction site) so that merely importing
+// this module — e.g. when `themory --help` loads the CLI router — does NOT pull
+// the heavy optional-dep graph. The deps load only when a Memory is actually
+// built (mcp / server / verb handlers at runtime).
 import { Pool } from 'pg';
 
 /**
@@ -114,6 +118,13 @@ export const OPENAI_API_KEY_ENV_SPEC = {
  * @see plan verbs-as-cli-fixes-cycle-2 § ADR D4 — extract rationale
  */
 export async function wireMemoryFromPool(pool: Pool): Promise<Memory> {
+  // Lazy-load the optional-dependency-backed adapters at the single construction
+  // site (see import-section note). Keeps CLI module-load (and `--help`) free of
+  // the @xenova/transformers + openai graph.
+  const [{ LocalTransformerEmbedder }, { OpenAILLM }] = await Promise.all([
+    import('loopmem/embedders/local'),
+    import('loopmem/llms/openai'),
+  ]);
   return createLocalMemory({
     vectorStore: new PgvectorStore(pool, { embeddingDim: LOCAL_EMBEDDER_DIM }),
     embedder: new LocalTransformerEmbedder(),
