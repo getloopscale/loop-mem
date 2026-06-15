@@ -10,13 +10,13 @@
  *   (bundle isolation verified by `tests/integration/agent-tools/public-paths.test.ts`).
  */
 
+import type { McpServerOptions } from 'loopmem-agent-core';
 import { McpServer } from 'loopmem-mcp';
 
-import type { McpServerOptions } from './types.js';
 
-export type { TransportKind, McpServerOptions } from './types.js';
+export type { TransportKind, McpServerOptions } from 'loopmem-agent-core';
 export { McpServer } from 'loopmem-mcp';
-export { withScope, getScope } from './scope.js';
+export { withScope, getScope } from 'loopmem-agent-core';
 export { connectStdio } from 'loopmem-mcp';
 export { connectStreamableHttp } from 'loopmem-mcp';
 export type { StreamableHttpOptions, StreamableHttpHandle } from 'loopmem-mcp';
@@ -29,25 +29,25 @@ export {
   OPENAI_API_KEY_ENV_SPEC,
   PG_URI_ENV_SPEC,
   wireMemoryFromPool,
-} from './agent-tools-memory.js';
+} from 'loopmem-agent-core';
 export {
   classifyError,
   EXPECTED_DOMAIN_ERRORS,
   UnknownToolError,
-} from './error-classifier.js';
+} from 'loopmem-agent-core';
 export type {
   ClassifiedError,
   ProtocolErrorPayload,
   ToolExecutionErrorPayload,
-} from './error-classifier.js';
+} from 'loopmem-agent-core';
 export {
   resolveBootstrapToken,
   resolveOidcConfig,
-} from './oidc-cli-resolver.js';
+} from 'loopmem-agent-core';
 export type {
   ResolveOidcConfigInput,
   ResolvedOidcConfig,
-} from './oidc-cli-resolver.js';
+} from 'loopmem-agent-core';
 
 /**
  * Constructs an MCP server bound to a LoopMem runtime.
