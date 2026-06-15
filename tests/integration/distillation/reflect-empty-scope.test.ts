@@ -8,8 +8,8 @@ import {
   StubLLM,
   LlmJudgedMergeConflictPolicy,
 
-} from '../../../src/local/index.js';
-import type { LLM, LLMResponse, Message } from '../../../src/core/dip/llm.js';
+} from 'loopmem';
+import type { LLM, LLMResponse, Message } from 'loopmem';
 
 /**
  * T2.1 / EC-7 — `reflect({ conflictResolution })` with empty scope

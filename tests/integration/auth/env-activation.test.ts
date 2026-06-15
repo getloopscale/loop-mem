@@ -12,22 +12,22 @@
  */
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
-import type { Embedder } from '../../../src/core/dip/embedder.js';
-import { DeterministicStubLLM } from '../../../src/llms/stub.js';
-import { createLocalMemory } from '../../../src/local/index.js';
-import { InMemoryVectorStore } from '../../../src/local/in-memory-store.js';
-import { createServer } from '../../../src/server/index.js';
+import type { Embedder } from 'loopmem';
+import { DeterministicStubLLM } from 'loopmem/llms/stub';
+import { createLocalMemory } from 'loopmem';
+import { InMemoryVectorStore } from 'loopmem';
+import { createServer } from 'loopmem-api';
 
 const TEST_API_KEY = 'test-secret-key-for-auth-activation';
 
-const Constant384Embedder: Embedder = {
+const StubEmbedder: Embedder = {
   embed: async () => {
-    const v = new Array<number>(384).fill(0);
+    const v = new Array<number>(1536).fill(0);
     v[0] = 1;
     return v;
   },
   embedBatch: async (texts) => texts.map(() => {
-    const v = new Array<number>(384).fill(0);
+    const v = new Array<number>(1536).fill(0);
     v[0] = 1;
     return v;
   }),
@@ -45,9 +45,8 @@ describe('T1.1 — THEMEMORY_API_KEY env activation enforces bearer auth', () =>
     const store = new InMemoryVectorStore();
     const memory = await createLocalMemory({
       vectorStore: store,
-      embedder: Constant384Embedder,
+      embedder: StubEmbedder,
       llm: new DeterministicStubLLM(),
-      embeddingDim: 384,
     });
     app = createServer({ memory });
   });
