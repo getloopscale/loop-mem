@@ -19,11 +19,11 @@ import {
   type MeterProvider,
 } from '@opentelemetry/api';
 
-import { MAX_EMBEDDING_DIM } from '../../../src/core/constants.js';
-import type { Embedder } from '../../../src/core/dip/embedder.js';
-import type { LLM } from '../../../src/core/dip/llm.js';
-import { createLocalMemory, PgvectorStore, runMigrations } from '../../../src/index.js';
-import { __resetRecallCacheMetricsForTesting } from '../../../src/local/recall-cache/recall-cache-metrics.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import type { Embedder } from 'loopmem';
+import type { LLM } from 'loopmem';
+import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
+import { __resetRecallCacheMetricsForTesting } from '../../../packages/core/src/infrastructure/db/recall-cache/recall-cache-metrics.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const TEST_DB = 'loopmem_t3_1_otel_metrics';

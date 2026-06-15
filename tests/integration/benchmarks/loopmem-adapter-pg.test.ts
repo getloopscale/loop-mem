@@ -15,11 +15,17 @@
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { mockEmbedding } from '../../../src/__tests__/_helpers/mock-embedding.js';
-import type { LLM, LLMResponse, Message } from '../../../src/core/dip/llm.js';
-import { createLocalMemory, PgvectorStore } from '../../../src/local/index.js';
-import type { Tokenizer } from '../../../src/core/dip/tokenizer.js';
-import { LoopMemBenchmarkAdapter } from '../../../src/benchmarks/loopmem/adapter.js';
+import type { LLM, LLMResponse, Message } from 'loopmem';
+import { createLocalMemory, MAX_EMBEDDING_DIM, PgvectorStore } from 'loopmem';
+import type { Tokenizer } from 'loopmem';
+
+/** Deterministic embedding stub: returns a zero vector with a small value at index 0. */
+function mockEmbedding(_text: string): readonly number[] {
+  const v = new Array<number>(MAX_EMBEDDING_DIM).fill(0);
+  v[0] = 0.1;
+  return v;
+}
+import { LoopMemBenchmarkAdapter } from '../../../packages/core/src/domain/benchmarks/loopmem/adapter.js';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 

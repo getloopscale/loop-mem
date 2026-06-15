@@ -7,9 +7,9 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import pg from 'pg';
-import type { MemoryItemWithScore } from '../../../src/core/memory-item.js';
-import type { Scope } from '../../../src/core/scope.js';
-import { PgvectorRecallCacheStore } from '../../../src/local/recall-cache/pgvector-recall-cache-store.js';
+import type { MemoryItemWithScore } from 'loopmem';
+import type { Scope } from 'loopmem';
+import { PgvectorRecallCacheStore } from '../../../packages/core/src/infrastructure/db/recall-cache/pgvector-recall-cache-store.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const TEST_DB = 'loopmem_t1_2_lru_eviction';
@@ -54,7 +54,7 @@ describe.skipIf(ROOT_PG_URI === '')(
       await adminPool.end();
 
       pool = new pg.Pool({ connectionString: testUri });
-      const m = await import('../../../src/local/index.js');
+      const m = await import('loopmem');
       await m.runMigrations(pool);
       store = new PgvectorRecallCacheStore(pool, { maxSizePerScope: SMALL_CAP });
     }, 60_000);

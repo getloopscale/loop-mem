@@ -33,13 +33,13 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import pg from 'pg';
 
-import { PgvectorStore } from '../../src/local/pgvector-store.js';
-import { vectorLiteral } from '../../src/local/pgvector-vector-literal.js';
+import { PgvectorStore } from 'loopmem';
+import { vectorLiteral } from '../../packages/core/src/infrastructure/db/pgvector-vector-literal.js';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 
-/** Schema declares `vector(384)` (local-transformer dim). */
-const EMBEDDING_DIM = 384;
+/** Schema declares `vector(1536)` (default StubEmbedder dim for shared DB). */
+const EMBEDDING_DIM = 1536;
 
 function makeVec(seed = 0.1): readonly number[] {
   const v = new Array<number>(EMBEDDING_DIM).fill(0);

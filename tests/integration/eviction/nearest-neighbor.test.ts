@@ -17,9 +17,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import pg from 'pg';
 
-import { MAX_EMBEDDING_DIM } from '../../../src/core/constants.js';
-import { PgNearestNeighborProvider } from '../../../src/local/eviction/pg-nearest-neighbor-provider.js';
-import { TriadicScoringPolicy } from '../../../src/local/eviction/triadic-scoring-policy.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import { PgNearestNeighborProvider } from 'loopmem';
+import { TriadicScoringPolicy } from 'loopmem';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 

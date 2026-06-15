@@ -15,13 +15,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import pg from 'pg';
 
-import { MAX_EMBEDDING_DIM } from '../../../src/core/constants.js';
-import type { Embedder } from '../../../src/core/dip/embedder.js';
-import type { LLM } from '../../../src/core/dip/llm.js';
-import type { LLMResponse, Message } from '../../../src/core/message.js';
-import { createLocalMemory } from '../../../src/local/index.js';
-import { PgvectorStore } from '../../../src/local/pgvector-store.js';
-import { ThresholdReflectionPolicy } from '../../../src/local/reflection/threshold-reflection-policy.js';
+import { MAX_EMBEDDING_DIM } from 'loopmem';
+import type { Embedder } from 'loopmem';
+import type { LLM } from 'loopmem';
+import type { LLMResponse, Message } from 'loopmem';
+import { createLocalMemory } from 'loopmem';
+import { PgvectorStore } from 'loopmem';
+import { ThresholdReflectionPolicy } from 'loopmem';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 
