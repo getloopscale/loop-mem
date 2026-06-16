@@ -31,10 +31,31 @@ export default defineConfig({
       // auto-map .js → .ts. This alias lets `import('loopmem-mcp')`
       // and transitive imports from packages/mcp/ resolve correctly.
       'loopmem-mcp': new URL('./packages/mcp/src/index.ts', import.meta.url).pathname,
+      // Consumer-DX fix: packages/core#exports now point at the built dist JS so
+      // Node-SSR consumers (LoopZero/Next/Vite-SSR) can load the published
+      // package. For the integration suite we want the LIVE src, not a stale
+      // dist, so map every loopmem subpath back to its src entry.
+      // Subpaths are listed BEFORE the base specifier so the exact subpath
+      // match wins over the base prefix match.
+      'loopmem/contract': new URL('./packages/core/src/domain/index.ts', import.meta.url).pathname,
+      'loopmem/loopzero': new URL('./packages/core/src/infrastructure/loopzero/index.ts', import.meta.url).pathname,
+      'loopmem/embedders/stub': new URL('./packages/core/src/infrastructure/embedders/stub.ts', import.meta.url).pathname,
+      'loopmem/embedders/openai': new URL('./packages/core/src/infrastructure/embedders/openai.ts', import.meta.url).pathname,
+      'loopmem/embedders/local': new URL('./packages/core/src/infrastructure/embedders/local.ts', import.meta.url).pathname,
+      'loopmem/embedders': new URL('./packages/core/src/infrastructure/embedders/index.ts', import.meta.url).pathname,
+      'loopmem/llms/stub': new URL('./packages/core/src/infrastructure/llms/stub.ts', import.meta.url).pathname,
+      'loopmem/llms/openai': new URL('./packages/core/src/infrastructure/llms/openai.ts', import.meta.url).pathname,
+      'loopmem/llms': new URL('./packages/core/src/infrastructure/llms/index.ts', import.meta.url).pathname,
+      'loopmem/cache-pg': new URL('./packages/core/src/infrastructure/db/recall-cache/index.ts', import.meta.url).pathname,
+      'loopmem': new URL('./packages/core/src/index.ts', import.meta.url).pathname,
     },
   },
   test: {
     globalSetup: ['tests/integration/global-setup.ts'],
+    // Resets the shared LOOPMEM_PG_URI database to a clean template clone before
+    // EACH test file, so a CLI boot that migrates the dim to 384 (or a
+    // destructive test) cannot leak state into the next file.
+    setupFiles: ['tests/integration/_helpers/reset-shared-db.ts'],
     include: ['tests/integration/**/*.test.ts'],
     passWithNoTests: true,
     testTimeout: 30_000,
