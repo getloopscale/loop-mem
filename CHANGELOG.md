@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Workspace isolation foundation (multi-tenant-workspace-isolation T0.1): new `Principal { workspaceId, scopes }` + `Workspace { id, name, createdAt }` domain types and a `WorkspaceMismatch` error (maps to 404), exported from `loopmem/contract`. The `AuthVerifier` DIP gains an optional `resolvePrincipal(token): Promise<Principal | null>` alongside the existing boolean `verify` (ADR D2 additive-then-breaking; becomes required and replaces `verify` in a later phase).
+
 ### Changed
 
 - PRIORITY 0 scope amendment (project-owner sign-off 2026-06-17): multi-tenant-flat workspace isolation — a `workspaces` tenant boundary resolved from the API-key credential, with `AuthVerifier` evolving from a boolean check to resolving a `Principal { workspaceId }` and every query scoped by the Principal's workspace — is re-classified as IN-SCOPE under P0 as CORE to the system (foundation of the v0.5 LoopScaleCloud runtime). The three memory tiers (User/Session/Agent) remain as within-workspace partitions; `workspace_id` is the new outer anchor. Implementation tracked under slug `multi-tenant-workspace-isolation`. See CLAUDE.md § PRIORITY 0 Amendment 2026-06-17.
