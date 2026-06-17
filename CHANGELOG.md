@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Workspace isolation foundation (multi-tenant-workspace-isolation T0.1): new `Principal { workspaceId, scopes }` + `Workspace { id, name, createdAt }` domain types and a `WorkspaceMismatch` error (maps to 404), exported from `loopmem/contract`. The `AuthVerifier` DIP gains an optional `resolvePrincipal(token): Promise<Principal | null>` alongside the existing boolean `verify` (ADR D2 additive-then-breaking; becomes required and replaces `verify` in a later phase).
+- Workspace isolation schema (multi-tenant-workspace-isolation T0.2): migration `0016_workspaces.sql` adds a `workspaces` tenant table (seeded with a stable-id `default` workspace) and a denormalized `workspace_id text NOT NULL DEFAULT 'default'` column on all 6 directly-queried tables (`memories`/`entities`/`history`/`consolidation_history`/`reflection_counters`/`recall_cache`) plus a `workspace_id` FK on `loopscale_api_keys`. Non-destructive (existing rows backfill to `default` automatically); `(workspace_id, scope)` hot-path indexes added.
 
 ### Changed
 
