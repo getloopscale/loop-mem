@@ -20,7 +20,8 @@
 import { Buffer } from 'node:buffer';
 import { timingSafeEqual } from 'node:crypto';
 
-import type { AuthVerifier } from 'loopmem/contract';
+import type { AuthVerifier, Principal } from 'loopmem/contract';
+import { DEFAULT_OWNER_USER_ID, DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 
 const THEMEMORY_API_KEY_ENV = 'THEMEMORY_API_KEY';
 
@@ -64,5 +65,23 @@ export class BearerAuthVerifier implements AuthVerifier {
     const a = Buffer.from(token, 'utf8');
     const b = Buffer.from(this.#expectedToken, 'utf8');
     return timingSafeEqual(a, b);
+  }
+
+  /**
+   * multi-tenant-workspace-isolation T2.1 (ADR D2 + D7) + RBAC T1.1: the legacy
+   * env-key credential bridges to the `default` workspace, acting as the seeded
+   * `default-owner` member with the `owner` role (so single-tenant OSS
+   * deployments retain full management capability unchanged); a non-match
+   * resolves to `null` → 401.
+   */
+  async resolvePrincipal(token: string): Promise<Principal | null> {
+    const ok = await this.verify(token);
+    if (!ok) return null;
+    return {
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      userId: DEFAULT_OWNER_USER_ID,
+      role: 'owner',
+      scopes: ['memory:read', 'memory:write', 'memory:delete'],
+    };
   }
 }

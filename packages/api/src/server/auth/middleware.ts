@@ -10,13 +10,74 @@
  *      this middleware accepts an optional `AuthVerifier` override for
  *      future OAuth/JWT swap without surface change.
  */
-import type { AuthVerifier } from 'loopmem/contract';
-import type { MiddlewareHandler } from 'hono';
+import type { AuthVerifier, Principal, WorkspaceRole } from 'loopmem/contract';
+import { DEFAULT_OWNER_USER_ID, DEFAULT_WORKSPACE_ID, roleSatisfies } from 'loopmem/contract';
+import type { Context, MiddlewareHandler } from 'hono';
 
 
 import { BearerAuthVerifier, readApiKey } from './bearer-verifier.js';
 
 const BEARER_SCHEME_RE = /^bearer\s+(.+)$/i;
+
+/**
+ * multi-tenant-workspace-isolation T2.1 + RBAC T1.1: the `default`-workspace
+ * Principal used when no credential is configured (ADR D7 — single-tenant dev /
+ * no-key deployments collapse to one workspace, which has no cross-tenant IDOR).
+ * Acts as the seeded `default-owner` member with the `owner` role so management
+ * routes keep working in single-tenant mode.
+ */
+const DEFAULT_PRINCIPAL: Principal = {
+  workspaceId: DEFAULT_WORKSPACE_ID,
+  userId: DEFAULT_OWNER_USER_ID,
+  role: 'owner',
+  scopes: ['memory:read', 'memory:write', 'memory:delete'],
+};
+
+/**
+ * Read the Principal injected by {@link bearerAuth}. Falls back to the
+ * `default`-workspace owner when no Principal is present (auth middleware not
+ * mounted, e.g. a unit test hitting a handler directly).
+ */
+export function getPrincipal(c: Context): Principal {
+  return (c.get('principal') as Principal | undefined) ?? DEFAULT_PRINCIPAL;
+}
+
+/**
+ * RBAC T2.1: gate a route on a minimum workspace role. Mounted AFTER
+ * {@link bearerAuth} so 401 (bad credential) always precedes 403 (insufficient
+ * role). A member hitting a management route gets 403 `INSUFFICIENT_ROLE`.
+ *
+ * @see .claude/knowledge-base/plans/multi-tenant-rbac-and-slice1-completion-plan.md § T2.1
+ */
+export function requireRole(min: WorkspaceRole): MiddlewareHandler {
+  return async (c, next) => {
+    const { role } = getPrincipal(c);
+    if (!roleSatisfies(role, min)) {
+      return c.json(
+        { code: 'INSUFFICIENT_ROLE', message: `Required role "${min}" not held by this credential.`, required: min, actual: role },
+        403,
+      );
+    }
+    await next();
+    return;
+  };
+}
+
+/**
+ * Resolve a Principal from a verifier. Prefers {@link AuthVerifier.resolvePrincipal}
+ * (the credential→workspace path, ADR D2); falls back to the boolean
+ * {@link AuthVerifier.verify} + `default` workspace for impls that only provide
+ * the legacy method during the migration window.
+ */
+async function resolvePrincipalFrom(
+  verifier: AuthVerifier,
+  token: string,
+): Promise<Principal | null> {
+  if (verifier.resolvePrincipal !== undefined) {
+    return verifier.resolvePrincipal(token);
+  }
+  return (await verifier.verify(token)) ? DEFAULT_PRINCIPAL : null;
+}
 
 /**
  * Build the bearer-auth middleware. When `THEMEMORY_API_KEY` is `undefined`
@@ -34,7 +95,12 @@ export function bearerAuth(verifier?: AuthVerifier): MiddlewareHandler {
 
   return async (c, next) => {
     if (hoistedVerifier === null) {
-      // apiKey was undefined at construction time — auth disabled (alpha mode).
+      // multi-tenant-workspace-isolation T2.1 / ADR D7: no credential configured
+      // → collapse to the `default` workspace Principal (NOT the old insecure
+      // "auth disabled pass-through"). With one workspace there is no cross-tenant
+      // IDOR, so single-tenant dev keeps working while every request is still
+      // workspace-bound.
+      c.set('principal', DEFAULT_PRINCIPAL);
       await next();
       return;
     }
@@ -58,14 +124,29 @@ export function bearerAuth(verifier?: AuthVerifier): MiddlewareHandler {
     }
     const token = match[1] ?? '';
 
-    const ok = await hoistedVerifier.verify(token);
-    if (!ok) {
+    // multi-tenant-workspace-isolation T2.1: resolve "whose key?" and inject the
+    // Principal so handlers scope every query by `principal.workspaceId` (ADR D3).
+    // RBAC T1.1 / ADR D5 — FAIL CLOSED: the role resolution now hits the DB
+    // (LEFT JOIN workspace_users). If the auth backend is down, return an
+    // explicit 503; NEVER fall through to a privileged default Principal. The
+    // Principal is set ONLY on a successful, non-null resolution.
+    let principal: Principal | null;
+    try {
+      principal = await resolvePrincipalFrom(hoistedVerifier, token);
+    } catch {
+      return c.json(
+        { code: 'SERVICE_UNAVAILABLE', message: 'Authentication backend unavailable' },
+        503,
+      );
+    }
+    if (principal === null) {
       return c.json(
         { code: 'UNAUTHORIZED', message: 'Invalid bearer token' },
         401,
         { 'WWW-Authenticate': 'Bearer' },
       );
     }
+    c.set('principal', principal);
     await next();
     return;
   };
