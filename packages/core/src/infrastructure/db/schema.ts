@@ -55,6 +55,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   serial,
   text,
@@ -67,6 +68,72 @@ import {
 
 import { MAX_EMBEDDING_DIM } from '../../domain/constants.js';
 
+/**
+ * multi-tenant-workspace-isolation T0.2 — the tenant boundary (ADR D1).
+ *
+ * Every datum belongs to exactly one workspace; a credential (`loopscale_api_keys`)
+ * resolves to exactly one workspace via its `workspace_id` FK. The seeded
+ * `'default'` workspace is the collapse target for legacy / no-credential
+ * deployments (ADR D7) and the backfill value for pre-0016 rows (ADR D5). Its
+ * id is a STABLE literal (`'default'`, not a random UUID) so the env-key bridge
+ * resolves it without a lookup race and the seed is idempotent (EC-6 / EC-7).
+ *
+ * @see .claude/knowledge-base/plans/multi-tenant-workspace-isolation-plan.md § T0.2 + ADR D1/D5/D7
+ */
+export const workspaces = pgTable('workspaces', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * multi-tenant-rbac-and-slice1-completion T0.2 — global user identity (ADR D2).
+ *
+ * A `users` row is identity that spans workspaces; membership + role live in
+ * {@link workspaceUsers}. `email` is the global unique handle (add-by-email).
+ * The seeded `'default-owner'` row is the actor every legacy / no-credential
+ * request acts as (owner of the `'default'` workspace) so single-tenant
+ * deployments keep working after RBAC lands.
+ *
+ * @see .claude/knowledge-base/plans/multi-tenant-rbac-and-slice1-completion-plan.md § T0.2
+ */
+export const users = pgTable('users', {
+  id: text('id').primaryKey(),
+  email: text('email').notNull().unique(),
+  name: text('name'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * multi-tenant-rbac-and-slice1-completion T0.2 — membership + role (ADR D1/D3).
+ *
+ * The M:N join between {@link users} and {@link workspaces}: a user has exactly
+ * ONE role per workspace (composite PK `(workspace_id, user_id)`). `role` is
+ * constrained to the `owner | admin | member` enum at the DB layer (CHECK) so a
+ * bad role never persists. Role resolution LEFT JOINs this table from
+ * `loopscale_api_keys` on `(workspace_id, user_id)`; a key with no membership row
+ * resolves to the least-privileged `member` (default-deny).
+ *
+ * @see .claude/knowledge-base/plans/multi-tenant-rbac-and-slice1-completion-plan.md § T0.2 + ADR D3
+ */
+export const workspaceUsers = pgTable(
+  'workspace_users',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role').notNull().default('member'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.userId] }),
+    check('workspace_users_role_check', sql`${table.role} IN ('owner', 'admin', 'member')`),
+  ],
+);
+
 /** Primary memory store — every remember/recall/forget operation touches this. */
 export const memories = pgTable(
   'memories',
@@ -76,6 +143,11 @@ export const memories = pgTable(
     hash: text('hash').notNull(),
     embedding: vector('embedding', { dimensions: MAX_EMBEDDING_DIM }).notNull(),
     payload: jsonb('payload').$type<Record<string, string | number | boolean | null>>().notNull(),
+    /** multi-tenant-workspace-isolation T0.2: OUTER tenant anchor (ADR D1). Denormalized
+     *  on every directly-queried table (D-LEAF / EC-1). Resolved from the credential's
+     *  Principal, never the request body (ADR D3). Backfilled to 'default' for pre-0016
+     *  rows by the non-destructive migration (ADR D5). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     userId: text('user_id'),
     sessionId: text('session_id'),
     agentId: text('agent_id'),
@@ -143,7 +215,11 @@ export const memories = pgTable(
     // The v0.1 global UNIQUE was a pre-existing cross-scope dedup defect — see
     // EC-1 absorption in the principles-alignment-hardening edge-case review.
     // @see .claude/knowledge-base/plans/principles-alignment-hardening-plan.md § ADR D5
+    // multi-tenant-workspace-isolation T1.1 / EC-12: workspace_id leads the dedup
+    // key so the same fact under the same user in two workspaces is two rows, not
+    // a cross-workspace confirmation_count bump. workspace_id is NOT NULL (no COALESCE).
     uniqueIndex('memories_hash_scope_unique_idx').on(
+      table.workspaceId,
       table.hash,
       sql`COALESCE(${table.userId}, '')`,
       sql`COALESCE(${table.sessionId}, '')`,
@@ -223,6 +299,8 @@ export const reflectionCounters = pgTable(
   'reflection_counters',
   {
     id: bigserial('id', { mode: 'bigint' }).primaryKey(),
+    /** multi-tenant-workspace-isolation T0.2 (D-LEAF / EC-1). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     scopeUserId: text('scope_user_id'),
     scopeSessionId: text('scope_session_id'),
     scopeAgentId: text('scope_agent_id'),
@@ -248,6 +326,9 @@ export const entities = pgTable(
   'entities',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    /** multi-tenant-workspace-isolation T0.2 (D-LEAF / EC-1 — entities are queried
+     *  by name/embedding BEFORE any join, so they MUST carry their own column). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     name: text('name').notNull(),
     embedding: vector('embedding', { dimensions: MAX_EMBEDDING_DIM }).notNull(),
     payload: jsonb('payload').$type<Record<string, string | number | boolean | null>>().notNull(),
@@ -264,6 +345,8 @@ export const history = pgTable(
   'history',
   {
     id: bigserial('id', { mode: 'bigint' }).primaryKey(),
+    /** multi-tenant-workspace-isolation T0.2 (D-LEAF / EC-1). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     memoryId: uuid('memory_id').notNull().references(() => memories.id, { onDelete: 'cascade' }),
     event: text('event').notNull(), // 'ADD' | 'FORGET' | 'REFLECT_MERGE' | 'REFLECT_SPLIT'
     prevText: text('prev_text'),
@@ -294,6 +377,8 @@ export const consolidationHistory = pgTable(
   'consolidation_history',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    /** multi-tenant-workspace-isolation T0.2 (D-LEAF / EC-1). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     keptMemoryId: uuid('kept_memory_id').references(() => memories.id, { onDelete: 'set null' }),
     rejectedMemoryIds: jsonb('rejected_memory_ids').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
     reason: text('reason').notNull(),
@@ -332,6 +417,10 @@ export const recallCache = pgTable(
   'recall_cache',
   {
     id: serial('id').primaryKey(),
+    /** multi-tenant-workspace-isolation T0.2 (D-LEAF / EC-1 + EC-8 — the cache is
+     *  looked up by (scope_key, query_embedding) cosine BEFORE any join, so the
+     *  workspace MUST be part of the row to prevent a cross-workspace cache hit). */
+    workspaceId: text('workspace_id').notNull().default('default'),
     scopeKey: text('scope_key').notNull(),
     queryEmbedding: vector('query_embedding', { dimensions: MAX_EMBEDDING_DIM }).notNull(),
     resultSet: jsonb('result_set').notNull(),
@@ -394,8 +483,19 @@ export const loopScaleApiKeys = pgTable(
     // Authenticated user subject (any string — JWT `sub` claim in cloud;
     // bootstrap-token-issued admin keys may use `bootstrap` literal).
     subject: text('subject').notNull(),
-    // Single-tenant constant per ADR D6 — `'self'` always in OSS.
+    // Single-tenant constant per ADR D6 — `'self'` always in OSS. RETAINED for
+    // backward-compat read after multi-tenant-workspace-isolation (Q1).
     tenantId: text('tenant_id').notNull().default('self'),
+    // multi-tenant-workspace-isolation T0.2: the credential→workspace binding.
+    // resolvePrincipal joins on key_hash and returns this workspace_id (ADR D2).
+    // Backfilled to 'default' for pre-0016 keys (ADR D5).
+    workspaceId: text('workspace_id').notNull().default('default').references(() => workspaces.id),
+    // multi-tenant-rbac-and-slice1-completion T0.2 (ADR D2): the membership the
+    // key acts as. Role resolution LEFT JOINs workspace_users on
+    // (workspace_id, user_id). Nullable — legacy keys have no member; backfilled
+    // to 'default-owner' by 0017. ON DELETE SET NULL so deleting a user does not
+    // orphan the key as a dangling FK.
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
     // Human-friendly label shown in the keys list + audit log. Trimmed
     // non-empty per cloud EC-4.
     keyName: varchar('key_name', { length: 64 }).notNull(),
