@@ -260,7 +260,8 @@ docker run --rm --entrypoint /nodejs/bin/node \
 
 ```bash
 loopmem server                      # Start REST API
-loopmem mcp                         # Start MCP server
+loopmem mcp                         # Start MCP server (native verbs)
+loopmem mcp --compat openmemory     # OpenMemory-compatible MCP server over SSE (port 8765)
 loopmem migrate                     # Apply pending migrations
 loopmem health --deep               # Probe embedder + LLM + DB
 
