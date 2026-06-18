@@ -6,17 +6,23 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveCompat } from '../run-mcp-server.js';
+import { resolveCompat, resolveCompatPort } from '../run-mcp-server.js';
 
 const ENV = 'LOOPMEM_MCP_COMPAT';
+const PORT_ENV = 'LOOPMEM_MCP_HTTP_PORT';
 let saved: string | undefined;
+let savedPort: string | undefined;
 beforeEach(() => {
   saved = process.env[ENV];
+  savedPort = process.env[PORT_ENV];
   delete process.env[ENV];
+  delete process.env[PORT_ENV];
 });
 afterEach(() => {
   if (saved === undefined) delete process.env[ENV];
   else process.env[ENV] = saved;
+  if (savedPort === undefined) delete process.env[PORT_ENV];
+  else process.env[PORT_ENV] = savedPort;
 });
 
 describe('resolveCompat', () => {
@@ -33,8 +39,33 @@ describe('resolveCompat', () => {
     expect(resolveCompat(undefined)).toBe('openmemory');
   });
 
+  it('the CLI flag wins over a conflicting env (Tier-1 > Tier-2)', () => {
+    process.env[ENV] = 'REDACTED'; // unknown env
+    expect(resolveCompat('openmemory')).toBe('openmemory');
+  });
+
   it('ignores an unknown env value (native)', () => {
     process.env[ENV] = 'REDACTED';
     expect(resolveCompat(undefined)).toBeUndefined();
+  });
+});
+
+describe('resolveCompatPort', () => {
+  it('defaults to OpenMemory port 8765 when neither flag nor env set', () => {
+    expect(resolveCompatPort(undefined)).toBe(8765);
+  });
+
+  it('uses LOOPMEM_MCP_HTTP_PORT env when set (Tier-2)', () => {
+    process.env[PORT_ENV] = '9999';
+    expect(resolveCompatPort(undefined)).toBe(9999);
+  });
+
+  it('uses the CLI port flag over env (Tier-1 > Tier-2)', () => {
+    process.env[PORT_ENV] = '9999';
+    expect(resolveCompatPort(7000)).toBe(7000);
+  });
+
+  it('rejects an out-of-range port flag', () => {
+    expect(() => resolveCompatPort(70_000)).toThrow(/Invalid port/);
   });
 });
