@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Subject-scoped `GET /v1/scopes/:type/:id/metrics` + `GET /v1/scopes/:type/:id/entities`** (plan `loopmem-dashboard-full-integration` T2.1/T2.2, ADR D2 amendment). `metrics` returns real `{ total_memories, entity_count, add_events, retrieval_api_usage }` (counts from the scope's active rows; `entity_count` = distinct `attributed_to`; `retrieval_api_usage` honest-0 — no persisted recall counter yet). `entities` aggregates the distinct `attributed_to` peers (v1.1 multi-peer attribution) with `memory_count` + `last_seen_at`. **Scope = SUBJECT, not workspace** — the loop-console gateway shares one master key across customers and isolates by subject-in-path, so a workspace aggregate would leak cross-customer totals. No new table/migration/pipeline (the standalone entity-boost table is unpopulated; richer NER extraction is a follow-up). OpenAPI registered. P0 hardening. 5 new tests (#memory-integration).
+- `GET /v1/scopes/:type/:id/memories` now accepts optional `from`/`to` RFC3339 query params filtering by `created_at` (inclusive bounds), so the loop-console dashboard's Memories date-range inputs become a real server-side filter instead of a no-op control (plan `loopmem-dashboard-full-integration` ADR D3 / gap 7). Invalid datetimes are rejected at the boundary (422 `INVALID_QUERY`). OpenAPI registration extended with `from`/`to` (and the previously-undocumented `category`) query params. P0 hardening — honest behavior of an already-shipped surface (Inquebrável Rule 3) (#memory-integration).
 
 ### Changed
 
