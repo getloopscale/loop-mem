@@ -12,6 +12,7 @@ import { ContentTooLargeError } from 'loopmem/contract';
 import type { AuthVerifier } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
 import type { MemoryEntityStore, MemoryGraphStore } from 'loopmem/contract';
+import type { UsageCounterStore } from 'loopmem/contract';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 
@@ -27,8 +28,8 @@ import {
   rotateKeyHandler,
 } from './handlers/admin-keys.js';
 import { entitiesHandler } from './handlers/entities.js';
-import { graphHandler } from './handlers/graph.js';
 import { forgetHandler } from './handlers/forget.js';
+import { graphHandler } from './handlers/graph.js';
 import { healthDbHandler, healthHandler } from './handlers/health.js';
 import {
   addMemberHandler,
@@ -40,6 +41,7 @@ import { metricsHandler } from './handlers/metrics.js';
 import { recallHandler } from './handlers/recall.js';
 import { reflectHandler } from './handlers/reflect.js';
 import { rememberHandler } from './handlers/remember.js';
+import { scopedForgetHandler } from './handlers/scoped-forget.js';
 import { scopesHandler } from './handlers/scopes.js';
 import { deleteSkillHandler, postSkillHandler, skillsHandler } from './handlers/skills.js';
 import {
@@ -144,10 +146,19 @@ export interface CreateServerOptions {
    * The composition root (`loopmem server`) injects `PgMemoryGraphStore` here.
    */
   readonly memoryGraphStore?: MemoryGraphStore;
+  /**
+   * loopmem-scoped-forget-and-retrieval-counter T2.4 (ADR D4 + EC-2) — optional
+   * recall-counter read port. When supplied, `GET /v1/scopes/:type/:id/metrics`
+   * serves the REAL `retrieval_api_usage` from `scope_usage_counters`. When
+   * omitted, the field falls back to 0 (in-memory adapter / tests — no regression).
+   * The composition root (`loopmem server`) injects `PgUsageCounterStore` here,
+   * mirroring the `memoryEntityStore` wiring precedent.
+   */
+  readonly usageCounterStore?: UsageCounterStore;
 }
 
 export function createApp(options: CreateServerOptions): OpenAPIHono {
-  const { memory, authVerifier, dbProbe, tracer, readinessProbe, oidcDiscovery, adminApi, memoryEntityStore, memoryGraphStore } = options;
+  const { memory, authVerifier, dbProbe, tracer, readinessProbe, oidcDiscovery, adminApi, memoryEntityStore, memoryGraphStore, usageCounterStore } = options;
 
   // EC-1 absorption — pool runtime guard. TS allows `adminApi: { pool: undefined as any }`
   // via cast escape OR consumer JS may pass `{ adminApi: {} }` without types. Fail synchronously
@@ -238,6 +249,9 @@ export function createApp(options: CreateServerOptions): OpenAPIHono {
   app.post('/v1/reflect', rateLimitMiddleware('write'));
   app.post('/v1/recall', rateLimitMiddleware('read'));
   app.get('/v1/scopes/*', rateLimitMiddleware('read'));
+  // loopmem-scoped-forget T1.2 — scoped DELETE is a write; method-scoped so it
+  // does NOT disturb the GET read-limiter above.
+  app.delete('/v1/scopes/*', rateLimitMiddleware('write'));
 
   // Health endpoints (T3.5 absorption — surfaced by the docker-compose
   // healthcheck round-trip): orchestrator liveness/readiness probes do not
@@ -324,9 +338,12 @@ export function createApp(options: CreateServerOptions): OpenAPIHono {
   }
 
   app.get('/v1/scopes/:type/:id/memories', (c) => scopesHandler(c, memory));
+  // loopmem-scoped-forget T1.2 — subject-scoped DELETE (drops the gateway's
+  // O(scope) ownership pre-check). 204 / 404 (cross-scope, no leak) / 422 (bad id).
+  app.delete('/v1/scopes/:type/:id/memories/:memId', (c) => scopedForgetHandler(c, memory));
   // loopmem-dashboard-full-integration T2.1/T2.2 — subject-scoped KPIs +
   // entity aggregation (real, derived from getAll(); ADR D2 amendment).
-  app.get('/v1/scopes/:type/:id/metrics', (c) => metricsHandler(c, memory));
+  app.get('/v1/scopes/:type/:id/metrics', (c) => metricsHandler(c, memory, usageCounterStore));
   app.get('/v1/scopes/:type/:id/entities', (c) => entitiesHandler(c, memory, memoryEntityStore));
   // entity-relation-extraction-slice2 T3.1 — {nodes,edges} graph (no graph DB).
   app.get('/v1/scopes/:type/:id/graph', (c) => graphHandler(c, memoryEntityStore, memoryGraphStore));
