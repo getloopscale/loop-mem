@@ -15,6 +15,7 @@ import type { Memory } from 'loopmem/contract';
 import { classifyError, UnknownToolError } from 'loopmem-agent-core';
 
 import { addSkillHandler, TOOL_NAME as ADD_SKILL } from './add-skill-handler.js';
+import { executeSkillHandler, TOOL_NAME as EXECUTE_SKILL } from './execute-skill-handler.js';
 import { forgetHandler, TOOL_NAME as FORGET } from './forget-handler.js';
 import { forgetSkillHandler, TOOL_NAME as FORGET_SKILL } from './forget-skill-handler.js';
 import { recallHandler, TOOL_NAME as RECALL } from './recall-handler.js';
@@ -31,6 +32,8 @@ const HANDLERS = new Map<string, HandlerFn>([
   // skills-write-surface T2.3 (D3) — author + curate skills over MCP.
   [ADD_SKILL, addSkillHandler],
   [FORGET_SKILL, forgetSkillHandler],
+  // agentic-skill-execution-sandbox T2.4 — opt-in skill execution over MCP.
+  [EXECUTE_SKILL, executeSkillHandler],
 ]);
 
 /**
