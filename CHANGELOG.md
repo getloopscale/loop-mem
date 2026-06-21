@@ -5,9 +5,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **Subject-scoped forget** — `ScopedMemory.forget(memoryId, { hard? })` deletes a memory ONLY if it belongs to that scope (+ workspace); a cross-scope / cross-workspace / missing id throws `MemoryNotFound` (→ 404, no existence leak). Backed by a new single-SQL `VectorStore.deleteInScope(id, filters, hard)` (workspace + tier WHERE; soft guards `t_invalid IS NULL` for idempotent-404; hard cascades via the entity-link FKs). Lets a multi-tenant gateway delete-by-id without an O(scope) ownership pre-check. The existing top-level `Memory.forget` is unchanged. (#loopmem-scoped-forget-and-retrieval-counter T1.1)
-- **`DELETE /v1/scopes/:type/:id/memories/:memId`** (`loopmem/server`) — REST surface for subject-scoped forget. `?hard=true` for GDPR erasure (default soft). 204 (deleted) / 404 (cross-scope / cross-workspace / missing — no existence leak) / 422 (memId not a UUID). Write rate-limited; OpenAPI-registered. (#loopmem-scoped-forget-and-retrieval-counter T1.2)
-- **Real per-scope `retrieval_api_usage`** — `GET /v1/scopes/:type/:id/metrics` now reports the cumulative number of `recall()` calls for the scope instead of a hardcoded 0. Each `recall()` increments a persisted per-scope counter (new `scope_usage_counters` table, migration 0020) via the new `UsageCounterStore` DIP + default `PgUsageCounterStore` (atomic `ON CONFLICT` UPSERT). The increment is fail-soft — a counter failure never fails a `recall()`. The metrics response keeps its exact 4-field shape; `retrieval_api_usage` falls back to 0 when no counter store is wired (in-memory adapter). Lets a gateway/dashboard read real recall usage without deriving it. (#loopmem-scoped-forget-and-retrieval-counter T2.1-T2.4)
 
 ### Changed
 
@@ -18,6 +15,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 ### Security
+
+## [0.12.0] - 2026-06-21
+
+### Added
+- **Subject-scoped forget** — `ScopedMemory.forget(memoryId, { hard? })` deletes a memory ONLY if it belongs to that scope (+ workspace); a cross-scope / cross-workspace / missing id throws `MemoryNotFound` (→ 404, no existence leak). Backed by a new single-SQL `VectorStore.deleteInScope(id, filters, hard)` (workspace + tier WHERE; soft guards `t_invalid IS NULL` for idempotent-404; hard cascades via the entity-link FKs). Lets a multi-tenant gateway delete-by-id without an O(scope) ownership pre-check. The existing top-level `Memory.forget` is unchanged. (#loopmem-scoped-forget-and-retrieval-counter T1.1)
+- **`DELETE /v1/scopes/:type/:id/memories/:memId`** (`loopmem/server`) — REST surface for subject-scoped forget. `?hard=true` for GDPR erasure (default soft). 204 (deleted) / 404 (cross-scope / cross-workspace / missing — no existence leak) / 422 (memId not a UUID). Write rate-limited; OpenAPI-registered. (#loopmem-scoped-forget-and-retrieval-counter T1.2)
+- **Real per-scope `retrieval_api_usage`** — `GET /v1/scopes/:type/:id/metrics` now reports the cumulative number of `recall()` calls for the scope instead of a hardcoded 0. Each `recall()` increments a persisted per-scope counter (new `scope_usage_counters` table, migration 0020) via the new `UsageCounterStore` DIP + default `PgUsageCounterStore` (atomic `ON CONFLICT` UPSERT). The increment is fail-soft — a counter failure never fails a `recall()`. The metrics response keeps its exact 4-field shape; `retrieval_api_usage` falls back to 0 when no counter store is wired (in-memory adapter). Lets a gateway/dashboard read real recall usage without deriving it. (#loopmem-scoped-forget-and-retrieval-counter T2.1-T2.4)
 
 ## [0.11.0] - 2026-06-20
 
