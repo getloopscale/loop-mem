@@ -42,6 +42,11 @@ export default defineConfig({
       'loopmem/embedders/stub': new URL('./packages/core/src/infrastructure/embedders/stub.ts', import.meta.url).pathname,
       'loopmem/embedders/openai': new URL('./packages/core/src/infrastructure/embedders/openai.ts', import.meta.url).pathname,
       'loopmem/embedders/local': new URL('./packages/core/src/infrastructure/embedders/local.ts', import.meta.url).pathname,
+      // Item 24 — embedder registry + fetch-based adapters (map subpaths to src for integration tests).
+      'loopmem/embedders/ollama': new URL('./packages/core/src/infrastructure/embedders/ollama.ts', import.meta.url).pathname,
+      'loopmem/embedders/voyage': new URL('./packages/core/src/infrastructure/embedders/voyage.ts', import.meta.url).pathname,
+      'loopmem/embedders/google': new URL('./packages/core/src/infrastructure/embedders/google.ts', import.meta.url).pathname,
+      'loopmem/embedders/registry': new URL('./packages/core/src/infrastructure/embedders/registry.ts', import.meta.url).pathname,
       'loopmem/embedders': new URL('./packages/core/src/infrastructure/embedders/index.ts', import.meta.url).pathname,
       'loopmem/llms/stub': new URL('./packages/core/src/infrastructure/llms/stub.ts', import.meta.url).pathname,
       'loopmem/llms/openai': new URL('./packages/core/src/infrastructure/llms/openai.ts', import.meta.url).pathname,
