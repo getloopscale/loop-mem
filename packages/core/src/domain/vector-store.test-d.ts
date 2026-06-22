@@ -3,7 +3,7 @@ import { expectTypeOf, test } from 'vitest';
 import type { InsertOutcome, VectorStore, VectorStoreResult } from './dip/vector-store.js';
 import type { Filters } from './scope.js';
 
-test('VectorStore has exactly 12 required methods (D8 lock + loopmem-scoped-forget deleteInScope)', () => {
+test('VectorStore has exactly 13 required methods (D8 lock + deleteInScope + first-class-episodes listEpisodes)', () => {
   type Keys = keyof VectorStore;
   expectTypeOf<Keys>().toEqualTypeOf<
     | 'initialize'
@@ -16,6 +16,7 @@ test('VectorStore has exactly 12 required methods (D8 lock + loopmem-scoped-forg
     | 'deleteInScope'
     | 'deleteCol'
     | 'list'
+    | 'listEpisodes'
     | 'getUserId'
     | 'setUserId'
   >();
@@ -105,7 +106,7 @@ test('getUserId() / setUserId() are session-metadata NOT tenant-isolation (EC-6 
   expectTypeOf<VectorStore['setUserId']>().returns.resolves.toEqualTypeOf<void>();
 });
 
-test('synthetic stub class implementing all 11 methods compiles', () => {
+test('synthetic stub class implementing all 13 methods compiles', () => {
   class StubVectorStore implements VectorStore {
     async initialize(): Promise<void> {}
 
@@ -156,6 +157,10 @@ test('synthetic stub class implementing all 11 methods compiles', () => {
       _topK?: number,
     ): Promise<readonly [readonly VectorStoreResult[], number]> {
       return [[], 0];
+    }
+
+    async listEpisodes(): Promise<readonly VectorStoreResult[]> {
+      return [];
     }
 
     async getUserId(): Promise<string> {
