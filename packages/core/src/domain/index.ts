@@ -60,6 +60,13 @@ export type {
  * @see .claude/knowledge-base/plans/first-class-episodes-plan.md
  */
 export type { EpisodeListOptions, EpisodePage, EpisodeCursor } from './episode.js';
+/**
+ * Episode pagination runtime values + cursor codec (M2 / gap G3): the default +
+ * max page-size constants and the opaque `(created_at, id)` cursor encode/decode
+ * used by the episodes read surface.
+ *
+ * @see .claude/knowledge-base/plans/first-class-episodes-plan.md
+ */
 export {
   EPISODE_LIMIT_DEFAULT,
   EPISODE_LIMIT_MAX,
@@ -140,12 +147,19 @@ export {
   MemoryStoreError,
   MissingScopeError,
   ReflectionNotConfigured,
+  RerankerConflict,
   SkillAlreadyExists,
   SkillExecutionNotConfiguredError,
   SkillExecutorUnavailableError,
   ToolInvocationDeniedError,
   WorkspaceMismatch,
 } from './errors.js';
+/**
+ * `ToolInvocationDeniedReason` — the typed literal union carried by
+ * `ToolInvocationDeniedError` (which sandbox guard denied a skill execution).
+ *
+ * @see .claude/knowledge-base/plans/agentic-skill-execution-sandbox-plan.md § T1.2
+ */
 export type { ToolInvocationDeniedReason } from './errors.js';
 
 /**
@@ -184,6 +198,16 @@ export type {
  * @see .claude/knowledge-base/adrs/ADR-0008-dip-method-counts.md
  */
 export type { Embedder } from './dip/embedder.js';
+
+/**
+ * `Reranker` DIP — optional post-threshold relevance re-scoring port (Item 23).
+ * Default adapter: `CrossEncoderReranker` (cross-encoder via `@xenova`),
+ * shipped behind the `loopmem/reranker-local` subpath (bundle-isolated).
+ *
+ * @see .claude/knowledge-base/plans/cross-encoder-reranker-plan.md § ADR D1
+ * @see .claude/knowledge-base/adrs/ADR-0008-dip-method-counts.md
+ */
+export type { Reranker } from './dip/reranker.js';
 
 /**
  * `EntityExtractor` DIP — sync, deterministic node extractor from text.

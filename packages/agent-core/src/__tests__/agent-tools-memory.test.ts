@@ -15,10 +15,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { Pool } from 'pg';
+import type * as MemoryBarrel from 'loopmem';
 
 import {
   wireMemoryFromPool,
   resolveEmbedderKind,
+  resolveSkillExecutionEnabled,
   embeddingDimForKind,
   LOCAL_EMBEDDER_DIM,
   OPENAI_EMBEDDER_DIM,
@@ -29,13 +31,21 @@ import {
 // / PgvectorStore) statically, and `loopmem/embedders/local` +
 // `loopmem/llms/openai` dynamically. Mocking these keeps the test hermetic —
 // it must NOT pull the real @xenova/transformers + openai optional deps.
-vi.mock('loopmem', () => ({
-  createLocalMemory: vi.fn(async () => ({})),
-  runMigrations: vi.fn(async () => undefined),
-  PgvectorStore: class {
-    constructor() {}
-  },
-}));
+// production-runtime-hardening T1.1 — mock ONLY the heavy/IO members; keep the
+// REAL SandboxedSkillExecutor (its constructor is addon-free, EC-1) so the wire
+// test asserts the real wire constructs a REAL executor instance (closes review
+// F-tests-1 + F-tests-3 — the env→real-wire→real-executor seam, not a mock).
+vi.mock('loopmem', async (importActual) => {
+  const actual = await importActual<typeof MemoryBarrel>();
+  return {
+    ...actual,
+    createLocalMemory: vi.fn(async () => ({})),
+    runMigrations: vi.fn(async () => undefined),
+    PgvectorStore: class {
+      constructor() {}
+    },
+  };
+});
 
 vi.mock('loopmem/embedders/local', () => ({
   LocalTransformerEmbedder: class {
@@ -54,6 +64,52 @@ vi.mock('loopmem/embedders/openai', () => ({
     constructor() {}
   },
 }));
+
+describe('production-runtime-hardening T1.1 — skill-execution opt-in (LOOPMEM_SKILL_EXECUTION)', () => {
+  const saved = process.env['LOOPMEM_SKILL_EXECUTION'];
+  afterEach(() => {
+    if (saved === undefined) delete process.env['LOOPMEM_SKILL_EXECUTION'];
+    else process.env['LOOPMEM_SKILL_EXECUTION'] = saved;
+    vi.clearAllMocks();
+  });
+
+  test('disabled by default — env unset → createLocalMemory called WITHOUT skillExecutor', async () => {
+    delete process.env['LOOPMEM_SKILL_EXECUTION'];
+    const memMod = (await import('loopmem')) as unknown as {
+      createLocalMemory: ReturnType<typeof vi.fn>;
+    };
+    memMod.createLocalMemory.mockClear();
+    const fakePool = { end: vi.fn(), query: vi.fn(async () => ({ rows: [] })) } as unknown as Pool;
+    await wireMemoryFromPool(fakePool);
+    const cfg = memMod.createLocalMemory.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect('skillExecutor' in cfg).toBe(false);
+  });
+
+  test('enabled — LOOPMEM_SKILL_EXECUTION=true → config carries a REAL SandboxedSkillExecutor', async () => {
+    process.env['LOOPMEM_SKILL_EXECUTION'] = 'true';
+    const memMod = (await import('loopmem')) as unknown as {
+      createLocalMemory: ReturnType<typeof vi.fn>;
+      SandboxedSkillExecutor: new () => unknown;
+    };
+    memMod.createLocalMemory.mockClear();
+    const fakePool = { end: vi.fn(), query: vi.fn(async () => ({ rows: [] })) } as unknown as Pool;
+    await wireMemoryFromPool(fakePool);
+    const cfg = memMod.createLocalMemory.mock.calls[0]?.[0] as Record<string, unknown>;
+    // F-tests-3: assert it's a REAL SandboxedSkillExecutor instance, not any truthy object.
+    expect(cfg['skillExecutor']).toBeInstanceOf(memMod.SandboxedSkillExecutor);
+  });
+
+  test('EC-2: resolver accepts ONLY exact "true" (1/TRUE/yes/" true " → disabled)', () => {
+    for (const v of ['1', 'TRUE', 'yes', ' true ', 'false', '']) {
+      process.env['LOOPMEM_SKILL_EXECUTION'] = v;
+      expect(resolveSkillExecutionEnabled()).toBe(false);
+    }
+    process.env['LOOPMEM_SKILL_EXECUTION'] = 'true';
+    expect(resolveSkillExecutionEnabled()).toBe(true);
+    delete process.env['LOOPMEM_SKILL_EXECUTION'];
+    expect(resolveSkillExecutionEnabled()).toBe(false);
+  });
+});
 
 describe('T3.1 / EC-3 — wireMemoryFromPool lifecycle invariant', () => {
   test('does NOT call pool.end() (caller owns pool lifecycle)', async () => {
