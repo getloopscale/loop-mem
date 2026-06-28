@@ -44,7 +44,7 @@ export type { OidcDiscoveryConfig } from './handlers/well-known.js';
 // back `/v1/members` without reaching into internal subpaths. The role primitives
 // (`WorkspaceRole`, `roleSatisfies`, `DEFAULT_OWNER_USER_ID`) are convenience
 // re-exports from the core contract barrel (`loopmem/contract`).
-export { requireRole } from './auth/middleware.js';
+export { requireRole, requireScopeOnPrincipal } from './auth/middleware.js';
 export {
   createInMemoryMembersRepository,
   isWorkspaceRole,
