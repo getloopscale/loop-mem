@@ -5,7 +5,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **`loopmem remember --no-infer` verbatim flag (CLI ↔ REST parity).** The CLI `remember` verb now mirrors the REST `POST /v1/remember` `infer: false` option: `--no-infer` stores the text verbatim and skips the two-stage LLM fact-extraction. Previously a CLI write → recall round-trip depended entirely on extraction, which cannot be made deterministic on a no-LLM / mock-LLM backend (the write landed in pg but recall returned nothing, with no way to force a verbatim store). Documented in `loopmem remember --help`. (getloopscale/loop-mem#79)
 
 ### Changed
 
@@ -16,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 ### Security
+
+## [0.24.0] - 2026-06-28
+
+### Added
+- **`loopmem remember --no-infer` verbatim flag (CLI ↔ REST parity).** The CLI `remember` verb now mirrors the REST `POST /v1/remember` `infer: false` option: `--no-infer` stores the text verbatim and skips the two-stage LLM fact-extraction. Previously a CLI write → recall round-trip depended entirely on extraction, which cannot be made deterministic on a no-LLM / mock-LLM backend (the write landed in pg but recall returned nothing, with no way to force a verbatim store). Documented in `loopmem remember --help`. (getloopscale/loop-mem#79)
 
 ## [0.23.0] - 2026-06-28
 
