@@ -42,7 +42,7 @@ import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
-import { createServer } from 'loopmem-api';
+import { createServer, parseRequireCredentialEnv } from 'loopmem-api';
 import { Pool } from 'pg';
 
 
@@ -229,6 +229,10 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
 
   const app = createServer({
     memory: memoryShim,
+    // Model B (ADR D4): fail-closed multi-tenant mode opt-in via env. The LoopScaleCloud
+    // gateway deployment sets LOOPMEM_REQUIRE_CREDENTIAL=true so a misconfigured
+    // (no-credential) boot rejects rather than collapsing to the shared default workspace.
+    requireCredential: parseRequireCredentialEnv(process.env['LOOPMEM_REQUIRE_CREDENTIAL']),
     ...(authVerifier !== undefined ? { authVerifier } : {}),
     ...(oidcDiscovery !== undefined ? { oidcDiscovery } : {}),
     ...(adminApi !== undefined ? { adminApi } : {}),
