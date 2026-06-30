@@ -21,7 +21,7 @@ import { mock } from 'vitest-mock-extended';
 import { MemoryNotFound, MemoryStoreError, MissingScopeError } from 'loopmem/contract';
 import type { Memory, ScopedMemory } from 'loopmem/contract';
 import type { MemoryItem, MemoryItemWithScore } from 'loopmem/contract';
-import { withScope } from 'loopmem-agent-core';
+import { withScope, getScope } from 'loopmem-agent-core';
 import { dispatch } from './dispatch.js';
 
 const FIXED_DATE = new Date('2026-05-24T12:00:00.000Z');
@@ -445,5 +445,53 @@ describe('workspace isolation across all tool verbs (T3.1, #82)', () => {
 
     expect(vi.mocked(root.withWorkspace!)).toHaveBeenCalledWith('tn-A');
     expect(vi.mocked(bound.skills)).toHaveBeenCalledWith('acme'); // skills resolved on the WS-bound memory
+  });
+
+  // F-xval-1 (HIGH) — the plan-mandated ALS concurrency test. Two recall dispatches
+  // interleave inside distinct withScope(tn-A)/(tn-B) blocks; the happens-before
+  // observation is that AFTER the awaited dispatch each async context still observes
+  // its OWN workspace (AsyncLocalStorage.run isolates per-context — no bleed), and
+  // root.withWorkspace was bound once per tenant with the correct id.
+  it('ALS isolation — concurrent test: interleaved tn-A/tn-B dispatches never bleed workspace', async () => {
+    const boundWorkspaces: string[] = [];
+    const root = mock<Memory>();
+    vi.mocked(root.withWorkspace!).mockImplementation((ws: string) => {
+      boundWorkspaces.push(ws);
+      const scoped = mock<ScopedMemory>();
+      vi.mocked(scoped.recall).mockResolvedValue([]);
+      const m = mock<Memory>();
+      vi.mocked(m.user).mockReturnValue(scoped);
+      return m;
+    });
+
+    const observedAfterAwait: Record<string, string | undefined> = {};
+    const probe = (ws: string): Promise<void> =>
+      withScope({ workspaceId: ws, session: { userId: 'u' } }, async () => {
+        await dispatch('recall', { query: 'x' }, { memoryFactory: () => root });
+        // happens-before: after the interleaved await, my ambient scope is STILL mine.
+        observedAfterAwait[ws] = getScope().workspaceId;
+      });
+
+    await Promise.all([probe('tn-A'), probe('tn-B')]);
+
+    expect(observedAfterAwait).toEqual({ 'tn-A': 'tn-A', 'tn-B': 'tn-B' });
+    expect([...boundWorkspaces].sort()).toEqual(['tn-A', 'tn-B']);
+  });
+
+  // F-xval-3 (MEDIUM) — a fail-closed workspace-bind throw (workspace set but the Memory
+  // has no withWorkspace, ADR D3/EC-1) MUST be handled gracefully by the dispatch, NOT
+  // left as an unhandled rejection that wedges the singleton transport. Per the error
+  // classifier (ADR D6), an unexpected throw surfaces as a thrown `McpError` (-32603
+  // Internal error) which the SDK serializes to a clean JSON-RPC error{} — a handled
+  // error response, never a transport wedge. (No `isError:true` here because the throw is
+  // a generic Error, not a typed domain/execution error.)
+  it('dispatch handles the fail-closed workspace-bind throw gracefully (McpError, not a wedge)', async () => {
+    const { McpError } = await import('@modelcontextprotocol/sdk/types.js');
+    const memory = { user: vi.fn(), forget: vi.fn() } as unknown as Memory; // no withWorkspace
+    await expect(
+      withScope({ workspaceId: 'tn-A', session: { userId: 'u' } }, () =>
+        dispatch('recall', { query: 'x' }, { memoryFactory: () => memory }),
+      ),
+    ).rejects.toBeInstanceOf(McpError);
   });
 });
