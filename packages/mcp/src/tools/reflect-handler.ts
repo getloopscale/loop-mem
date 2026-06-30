@@ -17,6 +17,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { Memory } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from 'loopmem-agent-core';
+import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './reflect-schema.js';
 
@@ -27,7 +28,7 @@ export async function reflectHandler(
   deps: { memoryFactory: () => Memory },
 ): Promise<CallToolResult> {
   INPUT_SCHEMA.parse(args); // strict empty object validation (EC-11)
-  const scoped = memoryFromCtx(getScope(), deps.memoryFactory());
+  const scoped = memoryFromCtx(getScope(), workspaceScopedMemory(deps.memoryFactory()));
   const result = await scoped.reflect();
   return {
     content: [
