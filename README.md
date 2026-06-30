@@ -294,18 +294,18 @@ docker run --rm --entrypoint /nodejs/bin/node \
 
 ## CI/CD
 
-A single workflow, `docker-publish.yml`, runs on a **self-hosted runner** — the `getloopscale` org's
-GitHub-hosted minutes are currently billing-blocked, so the build executes on a DigitalOcean droplet
-(runner `loopscale-ci-loopmem`; cross-repo runbook in the `loopscale-data` workspace).
+`publish.yml` — a thin caller of the shared reusable `loopscale/build-publish.yml` — runs on a
+**self-hosted runner** (the `getloopscale` org's GitHub-hosted minutes are currently billing-blocked;
+runner `loopscale-ci-loopmem`, cross-repo runbook in the `loopscale-data` workspace).
 
 | Trigger | Channel | Result |
 |---|---|---|
-| push to `main` | preview | `ghcr.io/getloopscale/loopmem:edge` (+ `sha-<short>`) |
-| semver tag `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` (+ Docker Hub `getloopscale/loopmem` when `DOCKERHUB_TOKEN` is set) |
-| manual dispatch | smoke | both image sets, unsigned |
+| push to `develop` | preview | `ghcr.io/getloopscale/loopmem:develop` (+ `:develop-<short>`) |
+| semver tag `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **cosign-signed + identity-pinned verify** + SBOM/SLSA (+ Docker Hub `getloopscale/loopmem` when `DOCKERHUB_TOKEN` is set) |
+| manual dispatch | smoke | unsigned build |
 
-Every build runs a **Trivy gate** (`aquasecurity/trivy-action`, `severity: CRITICAL,HIGH`,
-`ignore-unfixed`, `exit-code: 1`): the job fails on any fixable CRITICAL/HIGH CVE in the image, so a
+Every build runs a **Trivy gate** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
+SHA-pinned in the reusable): the job fails on any fixable CRITICAL/HIGH CVE in the image, so a
 vulnerable image is never published. Exemptions go through [`.trivyignore`](./.trivyignore) with a
 **mandatory sunset date** and justification — never a blanket ignore.
 
