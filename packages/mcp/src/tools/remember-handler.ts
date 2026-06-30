@@ -16,6 +16,7 @@ import type { Memory } from 'loopmem/contract';
 import type { RememberOptions } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from 'loopmem-agent-core';
+import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './remember-schema.js';
 
@@ -36,7 +37,7 @@ export async function rememberHandler(
   deps: { memoryFactory: () => Memory },
 ): Promise<CallToolResult> {
   const parsed = INPUT_SCHEMA.parse(args);
-  const scoped = memoryFromCtx(getScope(), deps.memoryFactory());
+  const scoped = memoryFromCtx(getScope(), workspaceScopedMemory(deps.memoryFactory()));
 
   const finalOptions = buildRememberOptions(parsed.metadata, parsed.infer);
 

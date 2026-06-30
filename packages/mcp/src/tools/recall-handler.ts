@@ -15,6 +15,7 @@ import type { MemoryItemWithScore } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from 'loopmem-agent-core';
+import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './recall-schema.js';
 
@@ -36,7 +37,7 @@ export async function recallHandler(
   deps: { memoryFactory: () => Memory },
 ): Promise<CallToolResult> {
   const parsed = INPUT_SCHEMA.parse(args);
-  const scoped = memoryFromCtx(getScope(), deps.memoryFactory());
+  const scoped = memoryFromCtx(getScope(), workspaceScopedMemory(deps.memoryFactory()));
   const hits = await scoped.recall(parsed.query, {
     topK: parsed.topK,
     threshold: parsed.threshold,
