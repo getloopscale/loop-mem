@@ -5,9 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- `loopmem` extraction `taxonomy.ts` — `DEFAULT_CATEGORY_TAXONOMY` + `classifyCategorySource` + `AutoCategorizeConfig` for hybrid default-on auto-categorization (auto-categorization-write-pipeline T1.2).
 - `category_auto_assigned` OTel event literal — observability for model-derived category assignment in the write pipeline (auto-categorization-write-pipeline T1.1).
 
 ### Changed
+- Supersede the category-filter operator-only-inference JSDoc on `RememberOptions.category` — an operator category is now an override; auto-categorization is default-on (auto-categorization-write-pipeline T1.2).
 - Amend the LOCKED `dogfood-golden-rule.md` into a runner+gate — every journey is anchor (100%-functional gate), `oracle_result` required for a `pass` (no hallucinated green), plus secret-redaction and no-anchor hard caps; authorized by ADR-0019 (dogfood-unified-journey-suite T0.1).
 
 ### Deprecated
