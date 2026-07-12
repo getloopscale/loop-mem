@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Extraction prompt + schema now carry an optional per-fact `category`; `renderCategoryDirective` builds the hybrid-taxonomy instruction (auto-categorization-write-pipeline T2.1).
 - `loopmem` extraction `taxonomy.ts` — `DEFAULT_CATEGORY_TAXONOMY` + `classifyCategorySource` + `AutoCategorizeConfig` for hybrid default-on auto-categorization (auto-categorization-write-pipeline T1.2).
 - `category_auto_assigned` OTel event literal — observability for model-derived category assignment in the write pipeline (auto-categorization-write-pipeline T1.1).
 
