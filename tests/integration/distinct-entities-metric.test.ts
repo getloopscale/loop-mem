@@ -12,7 +12,6 @@
  *
  * Skipped when LOOPMEM_PG_URI is missing (no flaky CI).
  *
- * @see .claude/knowledge-base/plans/distinct-entities-metric-fix-plan.md § T2.1
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';

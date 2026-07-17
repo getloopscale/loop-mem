@@ -15,7 +15,6 @@
  *
  * Skipped when LOOPMEM_PG_URI is missing (no flaky CI).
  *
- * @see .claude/knowledge-base/plans/entity-extraction-noise-filter-plan.md § T3.1
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';

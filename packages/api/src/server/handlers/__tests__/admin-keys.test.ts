@@ -16,7 +16,6 @@
  * collapse "doesn't exist" + "exists under different tenant" + "already
  * revoked" into a single 404 NOT_FOUND.
  *
- * @see .claude/knowledge-base/plans/loopmem-faang-auth-lifecycle-plan.md § T2.1
  * @see <HOME>/Projetos/getloopscale/loop-console/loopscale/cloud/internal/routes/api_keys.go
  */
 import { Hono } from 'hono';
