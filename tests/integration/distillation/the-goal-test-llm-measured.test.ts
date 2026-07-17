@@ -48,7 +48,7 @@
  * to upgrade to gpt-4o on the consolidation hot path.
  *
  * Numbers reported via console.log so the next maintainer can paste them
- * into `docs/distillation-evaluation.md` § v0.7.1 LLM-measured row.
+ * into `tests/eval/distillation.md` § v0.7.1 LLM-measured row.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import pg from 'pg';
@@ -67,7 +67,7 @@ import {
   precision,
   recall,
   type ConflictResolutionDecision,
-} from '../../../docs/distillation-evaluation/metrics.js';
+} from '../../eval/distillation/metrics.js';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const OPENROUTER_KEY =
