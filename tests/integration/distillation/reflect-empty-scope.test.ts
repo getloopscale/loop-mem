@@ -18,7 +18,6 @@ import type { LLM, LLMResponse, Message } from 'loopmem';
  *   - 0 rows inserted into `consolidation_history`
  *   - no exceptions
  *
- * @see .claude/knowledge-base/plans/v0-7-distillation-pipeline-plan.md § T2.1 + EC-7
  */
 
 const PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';

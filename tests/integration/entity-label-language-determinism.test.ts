@@ -9,7 +9,6 @@
  *
  * Skipped when OPENAI_API_KEY or LOOPMEM_PG_URI is missing (no flaky/keyless CI).
  *
- * @see .claude/knowledge-base/plans/entity-label-language-determinism-plan.md § T3.1
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';

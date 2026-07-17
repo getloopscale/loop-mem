@@ -12,7 +12,6 @@
  *
  * Skipped when LOOPMEM_PG_URI is missing (no flaky CI).
  *
- * @see .claude/knowledge-base/plans/recall-scoped-exact-search-plan.md § T2.1
  */
 import { randomUUID } from 'node:crypto';
 

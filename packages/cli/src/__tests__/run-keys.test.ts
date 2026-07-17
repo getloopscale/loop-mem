@@ -3,7 +3,6 @@
  *
  * Plan: `loopmem-faang-auth-lifecycle` § T2.3.
  *
- * @see .claude/knowledge-base/plans/loopmem-faang-auth-lifecycle-plan.md § T2.3
  */
 import { describe, expect, test, vi } from 'vitest';
 
