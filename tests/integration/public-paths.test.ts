@@ -63,7 +63,7 @@ describe('loopmem — main barrel isolation from loopzero', () => {
     // Belt-and-braces: if a future refactor accidentally adds an
     // `export * from './loopzero/...'` to src/index.ts, this assertion catches
     // it BEFORE the runtime check fires (and BEFORE bundlers pick it up).
-    const source = readFileSync(join(REPO_ROOT, 'src', 'index.ts'), 'utf-8');
+    const source = readFileSync(join(REPO_ROOT, 'packages', 'core', 'src', 'index.ts'), 'utf-8');
     expect(source).not.toContain('loopzero');
   });
 });
@@ -115,8 +115,8 @@ void ctx;
             esModuleInterop: true,
             verbatimModuleSyntax: true,
             paths: {
-              'loopmem/loopzero': [join(REPO_ROOT, 'src', 'loopzero', 'index.ts')],
-              'loopmem/contract': [join(REPO_ROOT, 'src', 'core', 'index.ts')],
+              'loopmem/loopzero': [join(REPO_ROOT, 'packages', 'core', 'src', 'infrastructure', 'loopzero', 'index.ts')],
+              'loopmem/contract': [join(REPO_ROOT, 'packages', 'core', 'src', 'domain', 'index.ts')],
             },
             baseUrl: '.',
           },

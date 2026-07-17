@@ -5,7 +5,7 @@ import {
   PgEvictor,
   TimeBasedTrigger,
   TriadicScoringPolicy,
-} from '../../../src/local/eviction/index.js';
+} from 'loopmem';
 import {
   createLocalMemory,
   EvictionNotSupported,
@@ -13,8 +13,8 @@ import {
   PgvectorStore,
   StubEmbedder,
   StubLLM,
-} from '../../../src/local/index.js';
-import type { Scope } from '../../../src/core/scope.js';
+} from 'loopmem';
+import type { Scope } from 'loopmem';
 
 /**
  * T4.1 RED tests #3-#6 + sentinel: `createLocalMemory({ eviction: {...} })`
@@ -26,7 +26,6 @@ import type { Scope } from '../../../src/core/scope.js';
  * (`eviction_${kind}_${scopeKey}`) holds via the public factory path the
  * same way it holds via direct trigger construction.
  *
- * @see .claude/knowledge-base/plans/v0-4b-fixes-cycle-plan.md § T4.1
  */
 
 const PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';

@@ -55,7 +55,9 @@ describe.skipIf(!hasDockerCompose() || !existsSync(COMPOSE_FILE))(
       });
       expect(result.status).toBe(0);
       // Default version interpolation must surface in resolved output.
-      expect(result.stdout).toMatch(/ghcr\.io\/getloopscale\/loopmem:\S+/);
+      // Docker Hub is now the primary registry (LOOPMEM_IMAGE default
+      // `getloopscale/loopmem:<version>`); GHCR is the documented alternative.
+      expect(result.stdout).toMatch(/getloopscale\/loopmem:\S+/);
     }, 15_000);
 
     test('44. compose declares pgvector + loopmem services with healthchecks', () => {

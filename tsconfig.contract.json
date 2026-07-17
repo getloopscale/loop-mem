@@ -20,9 +20,16 @@
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "paths": {
-      "loopmem/contract": ["./src/core/index.ts"]
+      "loopmem": ["./packages/core/src/index.ts"],
+      "loopmem/contract": ["./packages/core/src/domain/index.ts"],
+      "loopmem/embedders/*": ["./packages/core/src/infrastructure/embedders/*"],
+      "loopmem/llms/*": ["./packages/core/src/infrastructure/llms/*"],
+      "loopmem-api": ["./packages/api/src/server/index.ts"],
+      "loopmem-mcp": ["./packages/mcp/src/index.ts"],
+      "loopmem-cli": ["./packages/cli/src/index.ts"],
+      "loopmem-agent-core": ["./packages/agent-core/src/index.ts"]
     }
   },
-  "include": ["src/core/**/*.ts", "src/loopzero/**/*.ts", "src/agent-tools/**/*.ts", "src/embedders/**/*.ts", "src/llms/**/*.ts", "src/benchmarks/**/*.ts", "src/server/**/*.ts", "src/__tests__/**/*.ts", "benchmarks/scripts/**/*.ts"],
+  "include": ["packages/core/src/**/*.ts", "packages/api/src/**/*.ts", "packages/mcp/src/**/*.ts", "packages/cli/src/**/*.ts", "packages/agent-core/src/**/*.ts", "benchmarks/scripts/**/*.ts"],
   "exclude": ["node_modules", "referencia", "dist", ".claude"]
 }
