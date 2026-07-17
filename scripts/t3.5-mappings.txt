@@ -1,8 +1,0 @@
-# T3.5 directory mappings: old -> new
-src/core -> packages/core/src/domain
-src/local -> packages/core/src/infrastructure/db
-src/embedders -> packages/core/src/infrastructure/embedders
-src/llms -> packages/core/src/infrastructure/llms
-src/loopzero -> packages/core/src/infrastructure/loopzero
-src/benchmarks -> packages/core/src/domain/benchmarks
-src/__tests__ -> packages/core/src/__tests__
