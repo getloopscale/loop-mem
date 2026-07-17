@@ -7,8 +7,6 @@
  * Moved to domain/dip/ so both `loopmem-api` and `loopmem-mcp`
  * can depend on `loopmem/contract` without cross-package coupling.
  *
- * @see .claude/knowledge-base/adrs/ADR-0013-oidc-bridge.md
- * @see .claude/knowledge-base/plans/loopmem-faang-auth-lifecycle-plan.md § T3.1
  * @see https://datatracker.ietf.org/doc/html/rfc7662
  * @see https://datatracker.ietf.org/doc/html/rfc9728
  */
