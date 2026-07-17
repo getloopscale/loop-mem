@@ -16,7 +16,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
     "loopzero-sdk": "^1.5.0",
-    "loopzero-ui": "^1.3.1",
+    "loopzero-ui": "^1.3.2",
     "loopmem": "file:../../packages/core",
     "better-sqlite3": "^12.10.0",
     "hast-util-from-html": "^2.0.3",
