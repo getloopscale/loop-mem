@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **M4 T4.1 — MCP `explain_recall` tool.** An agent can query WHY a recall dropped candidates (by recall_id), workspace-scoped (from the auth-trusted scope, never the args), reusing the S2 `getByRecallId` read; opt-in via `LOOPMEM_RECALL_TRACE`. Returns the projected drop breakdown; honest "not enabled" when tracing is off (recall-trace-retention-and-mcp).
 - **M4 T2.1 — per-workspace fail-closed opt-out for recall tracing.** `RecallTraceStoreConfig.disabledWorkspaces` — a listed workspace writes 0 trace rows even when tracing is deployment-enabled; checked in-memory at the write gate (no per-recall DB read) (recall-trace-retention-and-mcp).
 - **M4 accountable-forgetting governance — `RecallTraceRetentionPolicy` retention sweep (T1.1).** Age-based, race-safe (`withSerializableTransactionAndRetry`) `DELETE` that bounds the `recall_traces` audit log; `PgRecallTraceRetention.sweep(olderThanSeconds)` via `loopmem/recall-trace-pg` (recall-trace-retention-and-mcp).
 - Roadmap amended: added M4 Accountable-forgetting governance + surfaces (retention · MCP · dashboard) (`/roadmap-feature accountable-forgetting-governance`)
