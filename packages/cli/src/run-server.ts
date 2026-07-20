@@ -29,7 +29,11 @@ import { serve } from '@hono/node-server';
 import { runMigrations, PgMemoryEntityStore, PgMemoryGraphStore, PgUsageCounterStore } from 'loopmem';
 import type { AuthVerifier } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
-import { PgRecallTraceStore } from 'loopmem/recall-trace-pg';
+import {
+  PgRecallTraceStore,
+  PgRecallTraceRetention,
+  startRecallTraceRetentionCron,
+} from 'loopmem/recall-trace-pg';
 import {
   assertEnvOrExit,
   embeddingDimForKind,
@@ -257,6 +261,14 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     ...(resolveRecallTraceEnabled() ? { recallTraceStore: new PgRecallTraceStore(pool) } : {}),
   });
 
+  // M4 T3.1 — start the recall-trace retention cron under the same opt-in flag.
+  // maxAge from LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS (default 30 days).
+  const retentionCron = resolveRecallTraceEnabled()
+    ? startRecallTraceRetentionCron(new PgRecallTraceRetention(pool), {
+        maxAgeSeconds: Number(process.env['LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS'] ?? 2_592_000),
+      })
+    : undefined;
+
   const listener = serve({ fetch: app.fetch, port, hostname: host }, (info: { port: number }) => {
     process.stdout.write(`loopmem server: listening on ${host}:${String(info.port)}\n`);
   }) as unknown as HttpListener;
@@ -286,6 +298,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
           }),
           new Promise<void>((resolve) => setTimeout(resolve, SHUTDOWN_TIMEOUT_MS)),
         ]);
+        retentionCron?.stop(); // M4 — stop the retention cron before closing the pool
         await pool.end();
       } finally {
         process.exit(0);
