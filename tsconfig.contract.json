@@ -22,6 +22,7 @@
     "paths": {
       "loopmem": ["./packages/core/src/index.ts"],
       "loopmem/contract": ["./packages/core/src/domain/index.ts"],
+      "loopmem/recall-trace-pg": ["./packages/core/src/infrastructure/db/recall-trace/index.ts"],
       "loopmem/embedders/*": ["./packages/core/src/infrastructure/embedders/*"],
       "loopmem/llms/*": ["./packages/core/src/infrastructure/llms/*"],
       "loopmem-api": ["./packages/api/src/server/index.ts"],
