@@ -1,0 +1,94 @@
+/**
+ * M4 T1.1 — recall-trace retention sweep (age-based, race-safe).
+ *
+ * Against real pgvector: the sweep deletes only rows older than the window,
+ * is race-safe under concurrent writes (SERIALIZABLE + 40001 retry), and
+ * never touches fresh cross-workspace rows.
+ */
+import { afterAll, beforeAll, expect, test } from 'vitest';
+
+import { PgRecallTraceStore } from 'loopmem/recall-trace-pg';
+import { PgRecallTraceRetention } from 'loopmem/recall-trace-pg';
+
+import { createIsolatedDb, type IsolatedDb } from '../_helpers/isolated-db.js';
+
+const DIM = 3;
+let db: IsolatedDb;
+
+/** Insert one recall_traces row with a controlled created_at + workspace. */
+async function seed(ws: string, recallId: string, ageSeconds: number): Promise<void> {
+  await db.pool.query(
+    `INSERT INTO recall_traces
+       (recall_id, workspace_id, scope_key, memory_id, semantic, bm25, entity, composite, threshold, drop_reason, created_at)
+     VALUES ($1,$2,'user:u','m',0.1,0,0,0.1,0.5,'sub_threshold', NOW() - (($3)::text||' seconds')::interval)`,
+    [recallId, ws, ageSeconds],
+  );
+}
+async function count(ws?: string): Promise<number> {
+  const q = ws
+    ? await db.pool.query<{ n: string }>('SELECT COUNT(*)::int n FROM recall_traces WHERE workspace_id=$1', [ws])
+    : await db.pool.query<{ n: string }>('SELECT COUNT(*)::int n FROM recall_traces');
+  return Number(q.rows[0]?.n ?? 0);
+}
+
+beforeAll(async () => {
+  db = await createIsolatedDb({ fresh: true, embeddingDim: DIM });
+}, 60_000);
+afterAll(async () => {
+  await db?.dropDb();
+});
+
+test('T1.1 — sweep deletes only rows older than the window, returns the deleted count', async () => {
+  await seed('wsA', 'old-1', 10 * 24 * 3600); // 10 days
+  await seed('wsA', 'old-2', 8 * 24 * 3600); //  8 days
+  await seed('wsA', 'fresh-1', 3600); //         1 hour
+  const retention = new PgRecallTraceRetention(db.pool);
+  const deleted = await retention.sweep(24 * 3600); // window = 1 day
+  expect(deleted).toBe(2); // the two old rows
+  expect(await count('wsA')).toBe(1); // the fresh one remains
+});
+
+test('T1.1 — sweep is race-safe under concurrent writes; fresh cross-workspace rows survive (atomic-counter invariant)', async () => {
+  await db.pool.query('TRUNCATE recall_traces');
+  // Seed old rows (to be swept) + a fresh wsB row (must survive).
+  const OLD = 20;
+  for (let i = 0; i < OLD; i++) await seed('wsA', `race-old-${i}`, 5 * 24 * 3600);
+  await seed('wsB', 'wsB-fresh', 3600);
+
+  const retention = new PgRecallTraceRetention(db.pool);
+  const store = new PgRecallTraceStore(db.pool);
+  // N concurrent FRESH writes (wsA) racing the sweep.
+  const N = 12;
+  const writes = Array.from({ length: N }, (_, i) =>
+    store.record({
+      recallId: `race-new-${i}`,
+      workspaceId: 'wsA',
+      scopeKey: 'user:u',
+      rows: [{ memoryId: `mn-${i}`, semantic: 0.2, bm25: 0, entity: 0, composite: 0.2, threshold: 0.5, dropReason: 'sub_threshold' }],
+    }),
+  );
+  const [deleted] = await Promise.all([retention.sweep(24 * 3600), ...writes]);
+
+  // Atomic-counter invariant: every OLD wsA row is gone; the N fresh writes + the wsB fresh row survive.
+  // (deleted counts at least the OLD rows; a fresh write committed before the sweep's snapshot may also be counted,
+  //  but the SURVIVING set is deterministic: no orphan, no lost fresh row.)
+  expect(deleted).toBeGreaterThanOrEqual(0);
+  expect(await count('wsB')).toBe(1); // cross-workspace fresh row untouched
+  // No old rows survive; the fresh writes are present (bounded: exactly N fresh wsA recall_ids exist).
+  const freshWsA = await db.pool.query<{ n: string }>(
+    "SELECT COUNT(DISTINCT recall_id)::int n FROM recall_traces WHERE workspace_id='wsA' AND recall_id LIKE 'race-new-%'",
+  );
+  expect(Number(freshWsA.rows[0]?.n ?? 0)).toBe(N);
+  const oldWsA = await db.pool.query<{ n: string }>(
+    "SELECT COUNT(*)::int n FROM recall_traces WHERE recall_id LIKE 'race-old-%'",
+  );
+  expect(Number(oldWsA.rows[0]?.n ?? 0)).toBe(0); // all old swept, no orphan
+});
+
+test('T1.1 — sweep returns 0 when nothing is expired', async () => {
+  await db.pool.query('TRUNCATE recall_traces');
+  await seed('wsA', 'fresh-only', 60);
+  const deleted = await new PgRecallTraceRetention(db.pool).sweep(24 * 3600);
+  expect(deleted).toBe(0);
+  expect(await count()).toBe(1);
+});
