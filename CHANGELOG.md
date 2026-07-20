@@ -5,11 +5,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **M4 T3.1 — recall-trace retention cron.** A `croner`-driven periodic sweep (opt-in under `LOOPMEM_RECALL_TRACE`, `LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS` default 30d) wired at the server composition root; emits the `recall_trace_swept` OTel counter. Bounds the audit log automatically in production (recall-trace-retention-and-mcp).
-- **M4 T4.1 — MCP `explain_recall` tool.** An agent can query WHY a recall dropped candidates (by recall_id), workspace-scoped (from the auth-trusted scope, never the args), reusing the S2 `getByRecallId` read; opt-in via `LOOPMEM_RECALL_TRACE`. Returns the projected drop breakdown; honest "not enabled" when tracing is off (recall-trace-retention-and-mcp).
-- **M4 T2.1 — per-workspace fail-closed opt-out for recall tracing.** `RecallTraceStoreConfig.disabledWorkspaces` — a listed workspace writes 0 trace rows even when tracing is deployment-enabled; checked in-memory at the write gate (no per-recall DB read) (recall-trace-retention-and-mcp).
-- **M4 accountable-forgetting governance — `RecallTraceRetentionPolicy` retention sweep (T1.1).** Age-based, race-safe (`withSerializableTransactionAndRetry`) `DELETE` that bounds the `recall_traces` audit log; `PgRecallTraceRetention.sweep(olderThanSeconds)` via `loopmem/recall-trace-pg` (recall-trace-retention-and-mcp).
-- Roadmap amended: added M4 Accountable-forgetting governance + surfaces (retention · MCP · dashboard) (`/roadmap-feature accountable-forgetting-governance`)
 
 ### Changed
 
@@ -18,9 +13,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 ### Fixed
-- **M4 governance hardening (`/review` fix-cycle).** Closes 5 findings from the adversarial review of the M4 recall-trace work (tenant-isolation core was already clean): (M4-R1) the per-workspace opt-out is now **operator-reachable** in the deployed artifact via `LOOPMEM_RECALL_TRACE_DISABLED_WORKSPACES` (CSV) — previously only settable through SDK config; (M4-R2) the retention window is now **validated fail-fast** — a non-positive/non-finite `LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS` (and `PgRecallTraceRetention.sweep`) throws a typed error instead of the former footgun where `-1` flipped the predicate to `NOW() + interval` and wiped every tenant's audit log; (M4-R3) the retention race test now exercises the **real 40001 retry** (two concurrent sweeps over the same rows) rather than disjoint fresh-writes that never conflict; (M4-R5) `themory server` shutdown now **drains the in-flight sweep** before closing the pool. Extracted `recall-trace-env.ts` + `server-lifecycle.ts` (SRP) to keep both touched files under the module-size budget (recall-trace-retention-and-mcp).
 
 ### Security
+
+## [0.36.0] - 2026-07-20
+
+### Added
+- **M4 T3.1 — recall-trace retention cron.** A `croner`-driven periodic sweep (opt-in under `LOOPMEM_RECALL_TRACE`, `LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS` default 30d) wired at the server composition root; emits the `recall_trace_swept` OTel counter. Bounds the audit log automatically in production (recall-trace-retention-and-mcp).
+- **M4 T4.1 — MCP `explain_recall` tool.** An agent can query WHY a recall dropped candidates (by recall_id), workspace-scoped (from the auth-trusted scope, never the args), reusing the S2 `getByRecallId` read; opt-in via `LOOPMEM_RECALL_TRACE`. Returns the projected drop breakdown; honest "not enabled" when tracing is off (recall-trace-retention-and-mcp).
+- **M4 T2.1 — per-workspace fail-closed opt-out for recall tracing.** `RecallTraceStoreConfig.disabledWorkspaces` — a listed workspace writes 0 trace rows even when tracing is deployment-enabled; checked in-memory at the write gate (no per-recall DB read) (recall-trace-retention-and-mcp).
+- **M4 accountable-forgetting governance — `RecallTraceRetentionPolicy` retention sweep (T1.1).** Age-based, race-safe (`withSerializableTransactionAndRetry`) `DELETE` that bounds the `recall_traces` audit log; `PgRecallTraceRetention.sweep(olderThanSeconds)` via `loopmem/recall-trace-pg` (recall-trace-retention-and-mcp).
+- Roadmap amended: added M4 Accountable-forgetting governance + surfaces (retention · MCP · dashboard) (`/roadmap-feature accountable-forgetting-governance`)
+
+
+### Fixed
+- **M4 governance hardening (`/review` fix-cycle).** Closes 5 findings from the adversarial review of the M4 recall-trace work (tenant-isolation core was already clean): (M4-R1) the per-workspace opt-out is now **operator-reachable** in the deployed artifact via `LOOPMEM_RECALL_TRACE_DISABLED_WORKSPACES` (CSV) — previously only settable through SDK config; (M4-R2) the retention window is now **validated fail-fast** — a non-positive/non-finite `LOOPMEM_RECALL_TRACE_MAX_AGE_SECONDS` (and `PgRecallTraceRetention.sweep`) throws a typed error instead of the former footgun where `-1` flipped the predicate to `NOW() + interval` and wiped every tenant's audit log; (M4-R3) the retention race test now exercises the **real 40001 retry** (two concurrent sweeps over the same rows) rather than disjoint fresh-writes that never conflict; (M4-R5) `themory server` shutdown now **drains the in-flight sweep** before closing the pool. Extracted `recall-trace-env.ts` + `server-lifecycle.ts` (SRP) to keep both touched files under the module-size budget (recall-trace-retention-and-mcp).
 
 ## [0.35.0] - 2026-07-20
 
