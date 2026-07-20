@@ -52,6 +52,7 @@ export default defineConfig({
       'loopmem/llms/openai': new URL('./packages/core/src/infrastructure/llms/openai.ts', import.meta.url).pathname,
       'loopmem/llms': new URL('./packages/core/src/infrastructure/llms/index.ts', import.meta.url).pathname,
       'loopmem/cache-pg': new URL('./packages/core/src/infrastructure/db/recall-cache/index.ts', import.meta.url).pathname,
+      'loopmem/recall-trace-pg': new URL('./packages/core/src/infrastructure/db/recall-trace/index.ts', import.meta.url).pathname,
       'loopmem/reranker-local': new URL('./packages/core/src/infrastructure/rerankers/index.ts', import.meta.url).pathname,
       'loopmem/adaptive-local': new URL('./packages/core/src/infrastructure/adaptive/index.ts', import.meta.url).pathname,
       'loopmem': new URL('./packages/core/src/index.ts', import.meta.url).pathname,
