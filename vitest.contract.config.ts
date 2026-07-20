@@ -28,6 +28,7 @@ export default defineConfig({
       // the exact subpath match wins over the base prefix match (rollup-alias
       // matches the first entry whose find equals or prefixes the importee).
       'loopmem/contract': new URL('./packages/core/src/domain/index.ts', import.meta.url).pathname,
+      'loopmem/recall-trace-pg': new URL('./packages/core/src/infrastructure/db/recall-trace/index.ts', import.meta.url).pathname,
       'loopmem/loopzero': new URL('./packages/core/src/infrastructure/loopzero/index.ts', import.meta.url).pathname,
       'loopmem/embedders/stub': new URL('./packages/core/src/infrastructure/embedders/stub.ts', import.meta.url).pathname,
       'loopmem/embedders/openai': new URL('./packages/core/src/infrastructure/embedders/openai.ts', import.meta.url).pathname,
