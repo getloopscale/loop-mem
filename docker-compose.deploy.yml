@@ -20,7 +20,12 @@ services:
       LOOPMEM_PG_URI: postgres://${POSTGRES_USER:-loopmem}:${POSTGRES_PASSWORD:-loopmem}@pgvector:5432/${POSTGRES_DB:-loopmem}
       PORT: "8080"
       HOST: "0.0.0.0"
-      # Real OpenAI key (extraction/embedding) — written into .env by the deploy job.
+      # Embedder MUST match the shared loopmem_pgvector's stored dimension. That DB was
+      # provisioned by the platform local-env at dim 1536 (OpenAI); the local embedder
+      # (Xenova, 384) would trip the destructive-dim-change migration guard and crash-loop.
+      # So the CD deploy uses OpenAI (needs OPENAI_API_KEY, provided below).
+      LOOPMEM_EMBEDDER: ${LOOPMEM_EMBEDDER:-openai}
+      # Real OpenAI key (extraction + embedding) — written into .env by the deploy job.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # Build-info (forward-compat for a future GET /v1/version) — written into .env too.
       LOOPMEM_GIT_SHA: ${LOOPMEM_GIT_SHA:-unknown}
