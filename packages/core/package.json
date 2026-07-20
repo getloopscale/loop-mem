@@ -1,9 +1,36 @@
 {
   "name": "loopmem",
   "version": "0.2.0",
-  "description": "Managed three-tier memory layer for the LoopScale ecosystem. Pre-release.",
+  "description": "The open-source memory layer for AI agents — persistent, multi-tenant memory (facts, conversations & executable skills) on your own Postgres. TypeScript SDK, REST & MCP. Pre-release.",
   "type": "module",
   "license": "Apache-2.0",
+  "homepage": "https://getloopscale.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/getloopscale/loop-mem.git"
+  },
+  "bugs": {
+    "url": "https://github.com/getloopscale/loop-mem/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-memory",
+    "long-term-memory",
+    "llm",
+    "memory",
+    "typescript",
+    "postgres",
+    "pgvector",
+    "mcp",
+    "model-context-protocol",
+    "rag",
+    "vector-search",
+    "embeddings",
+    "semantic-search",
+    "openai",
+    "self-hosted",
+    "multi-tenant"
+  ],
   "files": [
     "dist/**/*.js",
     "dist/**/*.d.ts",
@@ -81,6 +108,10 @@
     "./cache-pg": {
       "types": "./dist/infrastructure/db/recall-cache/index.d.ts",
       "default": "./dist/infrastructure/db/recall-cache/index.js"
+    },
+    "./recall-trace-pg": {
+      "types": "./dist/infrastructure/db/recall-trace/index.d.ts",
+      "default": "./dist/infrastructure/db/recall-trace/index.js"
     },
     "./reranker-local": {
       "types": "./dist/infrastructure/rerankers/index.d.ts",
