@@ -68,6 +68,7 @@ jobs:
           LOOPMEM_VERSION=develop-${SHA:0:7}
           LOOPMEM_BUILD_TIME=${BUILT}
           LOOPMEM_ADMIN_BOOTSTRAP_TOKEN=${{ secrets.LOOPMEM_ADMIN_BOOTSTRAP_TOKEN }}
+          LOOPMEM_MCP_TLS_DIR=${{ vars.LOOPMEM_MCP_TLS_DIR }}
           EOF
 
       - name: Sync the deploy mirror, log into GHCR, and deploy

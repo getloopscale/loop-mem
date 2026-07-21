@@ -116,7 +116,22 @@ services:
       LOOPMEM_GIT_SHA: ${LOOPMEM_GIT_SHA:-unknown}
       LOOPMEM_VERSION: ${LOOPMEM_VERSION:-dev}
     volumes:
-      - ${LOOPMEM_MCP_TLS_DIR:-<HOME>/loop-console/loopscale-workspace/dev/tls}:/etc/loopscale/tls:ro
+      - ${LOOPMEM_MCP_TLS_DIR:?set LOOPMEM_MCP_TLS_DIR to the dir holding loopmem-mcp.crt/.key}:/etc/loopscale/tls:ro
+    healthcheck:
+      # Without this the deploy could report success over a crash-looping MCP upstream:
+      # the version gate compares image labels, which a container that dies on startup
+      # still satisfies. Probing TLS proves the cert/key actually loaded — the most
+      # likely boot failure here. A 4xx from the auth layer is a HEALTHY answer: it
+      # means the listener is up and fail-closed, which is the contract.
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "const t=require('node:tls').connect({host:'127.0.0.1',port:18091,rejectUnauthorized:false},()=>process.exit(0));t.on('error',()=>process.exit(1));t.setTimeout(3000,()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
     networks:
       - default
       - loopscale_edge
