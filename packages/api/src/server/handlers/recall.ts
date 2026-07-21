@@ -11,6 +11,7 @@ import type { Context } from 'hono';
 import { RecallBody, resolveScope } from '../schemas.js';
 
 import {
+  applyHeaderUserScope,
   EMPTY_BODY,
   MALFORMED_BODY,
   safeJson,
@@ -29,7 +30,13 @@ export async function recallHandler(c: Context, memory: Memory): Promise<Respons
       422,
     );
   }
-  const parsed = RecallBody.safeParse(json);
+  // MCP parity: no body tier → fall back to the edge-injected X-LoopScale-User-Id, so a
+  // gateway-fronted recall (the kit hooks) reads the credential's user space.
+  const withScope =
+    typeof json === 'object' && json !== null
+      ? applyHeaderUserScope(c, json as Record<string, unknown>)
+      : json;
+  const parsed = RecallBody.safeParse(withScope);
   if (!parsed.success) {
     return scopeOrValidationError(parsed.error, c);
   }
