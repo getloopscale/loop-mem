@@ -52,8 +52,18 @@ export function loadEnv() {
     process.env.LOOPMEM_MEMORY_URL || parsed.LOOPMEM_MEMORY_URL || DEFAULT_URL;
   const token =
     process.env.LOOPMEM_MEMORY_TOKEN || parsed.LOOPMEM_MEMORY_TOKEN || null;
+  // Same precedence as url/token: env wins, then the file. Reading this ONLY from
+  // process.env made the documented gateway setup a silent no-op — the key was
+  // parsed out of the env file and then dropped, so requests kept going to the raw
+  // REST path and failed soft (post() returns null on any error).
+  const pathPrefix =
+    process.env.LOOPMEM_MEMORY_PATH_PREFIX || parsed.LOOPMEM_MEMORY_PATH_PREFIX || '';
 
-  return { url: url.replace(/\/+$/, ''), token: token || null };
+  return {
+    url: url.replace(/\/+$/, ''),
+    token: token || null,
+    pathPrefix: pathPrefix.replace(/\/+$/, ''),
+  };
 }
 
 /**
@@ -106,12 +116,11 @@ export function projectOf(cwd) {
  * @returns {Promise<object|null>}
  */
 export async function post(path, body, opts = {}) {
-  const { url, token } = loadEnv();
+  const { url, token, pathPrefix } = loadEnv();
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   // '/v1/recall' + prefix '/v1/memory' → '/v1/memory/recall'. An unset prefix keeps
   // the path verbatim, so existing raw-REST setups are unaffected.
-  const prefix = (process.env.LOOPMEM_MEMORY_PATH_PREFIX ?? '').replace(/\/+$/, '');
-  const target = prefix ? `${prefix}/${path.replace(/^\/v1\//, '')}` : path;
+  const target = pathPrefix ? `${pathPrefix}/${path.replace(/^\/v1\//, '')}` : path;
   try {
     const headers = { 'content-type': 'application/json' };
     if (token) headers.authorization = `Bearer ${token}`;
