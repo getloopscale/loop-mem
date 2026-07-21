@@ -16,6 +16,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security
 
+## [0.38.0] - 2026-07-21
+
+### Added
+- Claude Code kit can target the LoopScale gateway via `LOOPMEM_MEMORY_PATH_PREFIX`, instead of hardcoding loopmem's own REST paths (M7)
+- Edge-contract regression suite for the MCP gateway: fail-closed without/with a forged credential, gateway-not-static-file-server, handshake, tools exposure, concurrent clients, unknown-session rejection, body-claimed-tenant, cross-tenant isolation (M7)
+- MCP upstream service (`loopmem mcp`, streamable-http + TLS + `--auth api-keys`) in the dev deploy, so the LoopScale MCP Gateway has something to front at `/mcp/memory` (M7)
+- Roadmap amended: added M7 Claude Code ⇄ loopmem via the LoopScale MCP Gateway (dev, SOTA-level) (`/roadmap-feature claude-code-mcp-gateway-dev`) — corrects the integration architecture M6 shipped, after M6's own risk #1 ("production edge host unconfirmed → silent 404") materialized: the MCP had been registered as stdio (DB + LLM credentials on every client) and the hooks pointed at an unauthenticated public endpoint.
+
+
+### Fixed
+- `/release` derived the next version with `git describe --tags`, which returns the nearest tag by ancestry; since release tags live on `main`, it read v0.10.0 while the latest release was v0.37.0 and would have cut a version backwards (M7)
+- MCP session eviction hung on `finish`, which never fires when a client aborts mid-flight, so an aborted handshake still leaked its server until shutdown; it now evicts on `close`, which covers both endings (M7)
+- Claude Code kit ignored `LOOPMEM_MEMORY_PATH_PREFIX` when set in `~/.claude/loopmem.env` — the documented gateway setup was a silent no-op that kept sending the client credential straight to the service (M7)
+- MCP sessions that never completed a handshake were only released at shutdown, so every sessionless request pinned a server for the process lifetime; they are now evicted when their response ends (M7)
+- MCP concurrency tests ran sequentially despite their name, so they never exercised two sessions opening at once; they are now genuinely parallel and a ten-client fan-out case was added (M7)
+- Edge cross-tenant test reported a false isolation failure when both credentials belonged to the same workspace; it now separates that misconfiguration from a real leak (M7)
+- Claude Code kit documented the gateway as a URL suffix, which produced `/v1/memory/v1/recall`; and the dev deploy could report success over a crash-looping MCP upstream (M7)
+- MCP graceful shutdown was a no-op over HTTP: the listener handle was discarded and SIGTERM stopped a detached server, so every container recreate cut in-flight requests (M7)
+- MCP sessions created before `initialize` completed were unreachable by teardown, leaking one server per abandoned handshake (M7)
+- MCP shutdown closed the HTTP listener before its sessions, which could hang forever on a live SSE stream (M7)
+- Entity labels could come back half-translated (a Portuguese input yielded `engineer mecânico`), breaking the source-language guarantee; the extraction prompt now forbids mixing languages inside a compound label (#103)
+- The dev deploy only redeployed the REST API, leaving the MCP upstream on an older build of the same image; both are now pulled, recreated, and version-gated together (M7)
+- `/code-quality` wrote its audit to a hardcoded knowledge-base root and reported `report_path: null` (it was set after the JSON was serialized); the audit now lands beside the plan it audited and the path is present in the summary (M7)
+- `/code-quality` could not run on this repo: its languages config was written in a one-per-line format no consumer reads, and plan resolution only looked under `.claude/knowledge-base/` while this repo keeps `knowledge-base/` at the root (M7)
+- MCP streamable-http accepted only ONE client: a singleton transport made every client after the first fail with `-32600 "Server already initialized"`. Sessions are now per-client (transport + server per `Mcp-Session-Id`), so every Claude Code instance can connect (M7)
+- **M7 Phase 1 — Claude Code ⇄ loopmem auth + MCP routing unblocked on dev.** Fixed a split-brain credential store (the dashboard minted into the k3d Postgres while the ForwardAuth validator read an empty compose database, so every `loopscale_live_*` returned 401) and exposed the LoopScale MCP Gateway at the public edge (`/mcp/*` had no Caddy `handle` block and fell through to the SPA file_server). A valid key now authenticates, and `POST /mcp/memory` without a credential returns a gated `401 application/json` instead of HTML. Remaining: loopmem's admin API was unmounted (closed since — see Security), so Model B per-tenant minting 404s — deliberately deferred behind closing issue #101 (that service is publicly unauthenticated; mounting key minting on it first would be worse). (claude-code-mcp-gateway-dev)
+- **`flip_milestone_checkbox.py` never flipped a milestone.** Its header regex required `###`, while the format documented in `cycle-release.md` / `cycle-roadmap.md` (and emitted by `/roadmap-init`) is `## M<N> — [ ] <name>`. Every release against a spec-conformant `ROADMAP.md` therefore hit the "milestone not found" WARN path and skipped the flip silently — the checkbox never moved and the roadmap-runs audit file was never written. The pattern now accepts `#{2,3}`. Found while closing M5 + M6 for v0.37.0 (the first release where the flip was actually exercised).
+
+
+### Security
+- loopmem accepted unauthenticated reads AND writes from any internet host on the dev deploy; the service now fails closed on a missing credential and the key-lifecycle API is mounted only behind an explicit bootstrap token (#101)
+- MCP tool calls dropped the auth-trusted workspace: `withScope` replaces the ambient context, so binding the user tier discarded the `workspaceId` resolved from the Principal. With a default user id configured (as the deployed MCP service has), every tenant's tool calls ran unbound against shared rows (M7)
+
 ## [0.37.0] - 2026-07-21
 
 ### Added
