@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Edge-contract regression suite for the MCP gateway: fail-closed without/with a forged credential, gateway-not-static-file-server, handshake, tools exposure, concurrent clients, unknown-session rejection, body-claimed-tenant, cross-tenant isolation (#103)
 - MCP upstream service (`themory mcp`, streamable-http + TLS + `--auth api-keys`) in the dev deploy, so the LoopScale MCP Gateway has something to front at `/mcp/memory` (#103)
 - Roadmap amended: added M7 Claude Code ⇄ loopmem via the LoopScale MCP Gateway (dev, SOTA-level) (`/roadmap-feature claude-code-mcp-gateway-dev`) — corrects the integration architecture M6 shipped, after M6's own risk #1 ("production edge host unconfirmed → silent 404") materialized: the MCP had been registered as stdio (DB + LLM credentials on every client) and the hooks pointed at an unauthenticated public endpoint.
 
