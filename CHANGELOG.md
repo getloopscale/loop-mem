@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - REST `remember`/`recall` now resolve the user tier from the edge-injected `X-LoopScale-User-Id` when the body names none, matching the MCP surface — so gateway-fronted callers (the Claude Code kit hooks) land under the credential's user, unifying REST and MCP memory in the space the dashboard reads (loop-console#249)
 
 ### Changed
+- Claude Code kit `remember`/`precompact` hooks now write in a DETACHED background worker (`postDetached`) instead of a blocking `await`: server-side LLM fact-extraction takes ~8s through the gateway, so the previous 3s-timeout `await` silently dropped every write while still risking an 8s session stall — the hook now returns in ~0.03s and the write lands under the unified user subject once extraction completes (loop-console#249)
+- Claude Code kit `recall` hook omits `userId` by default so the gateway's edge-injected `X-LoopScale-User-Id` drives the tier, reading the account's one unified memory space (the space the dashboard shows) instead of a per-project pseudo-user (loop-console#249)
 
 ### Deprecated
 

@@ -7,7 +7,7 @@
 //
 // Exit 0 regardless — a memory outage never blocks the session (plan T3.1).
 
-import { readInput, projectOf, post } from './loopscale-lib.mjs';
+import { readInput, projectOf, postDetached, loadEnv } from './loopscale-lib.mjs';
 import { scrubText } from './loopscale-scrub.mjs';
 
 const SALIENCE_MIN_CHARS = 40;
@@ -15,6 +15,7 @@ const SALIENCE_MIN_CHARS = 40;
 async function main() {
   const input = await readInput();
   const project = projectOf(input.cwd);
+  const { userId } = loadEnv();
   // M6-SEC-01: scrub secrets BEFORE the write. The server stores infer=false
   // verbatim, so this client scrub is the only chance to keep a secret (an env
   // dump, a pasted key, a token in tool output) out of the store.
@@ -23,8 +24,16 @@ async function main() {
   // Salience floor — a short turn is rarely a durable fact worth a write.
   if (text.length < SALIENCE_MIN_CHARS) return;
 
-  await post('/v1/remember', {
-    userId: project,
+  // Omit userId by default so the gateway's injected X-LoopScale-User-Id drives the tier
+  // (unified per-account memory). An explicit LOOPMEM_MEMORY_USER_ID pins it for raw
+  // REST. `project` stays in metadata either way — for context, not for scoping.
+  //
+  // DETACHED: server-side LLM extraction takes ~8s through the gateway; a blocking
+  // await would either stall the session that long OR (at the 3s default timeout)
+  // abort and silently drop the write. postDetached hands it to a background worker
+  // and returns immediately — the write lands, the session is never held.
+  postDetached('/v1/remember', {
+    ...(userId ? { userId } : {}),
     text,
     metadata: { source: 'claude-code', project },
   });
