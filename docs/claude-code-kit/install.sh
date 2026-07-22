@@ -30,11 +30,22 @@ echo "  target     : ${CLAUDE_DIR}"
 mkdir -p "${HOOKS_DIR}"
 # loopscale-scrub.mjs is REQUIRED — loopscale-remember/loopscale-precompact import it for the
 # pre-write secret scrub (M6-SEC-01). Omitting it breaks the hooks at runtime.
-for f in loopscale-lib.mjs loopscale-scrub.mjs merge-settings.mjs loopscale-recall.mjs loopscale-remember.mjs loopscale-precompact.mjs; do
+for f in loopscale-lib.mjs loopscale-scrub.mjs migrate-claude-code.mjs merge-settings.mjs loopscale-recall.mjs loopscale-remember.mjs loopscale-precompact.mjs; do
   cp "${KIT_DIR}/hooks/${f}" "${HOOKS_DIR}/${f}"
 done
 chmod +x "${HOOKS_DIR}/loopscale-recall.mjs" "${HOOKS_DIR}/loopscale-remember.mjs" "${HOOKS_DIR}/loopscale-precompact.mjs"
-echo "  copied 6 hook files → ${HOOKS_DIR}"
+echo "  copied 7 hook files → ${HOOKS_DIR}"
+
+# --- 1b. copy the kit skills (M12) -------------------------------------------
+# /migrate-loopmem — orchestrates `loopmem import claude-code` (dry-run →
+# report → confirm → commit → recall verification). Mirrors the hooks copy
+# semantics; user-level skills dir is Claude Code's standard discovery path.
+if [[ -d "${KIT_DIR}/skills" ]]; then
+  SKILLS_DIR="${CLAUDE_DIR}/skills"
+  mkdir -p "${SKILLS_DIR}"
+  cp -R "${KIT_DIR}/skills/." "${SKILLS_DIR}/"
+  echo "  copied kit skills → ${SKILLS_DIR}"
+fi
 
 # --- 2. seed the env file if absent ------------------------------------------
 if [[ -f "${ENV_FILE}" ]]; then
