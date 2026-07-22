@@ -232,7 +232,7 @@ M0 (recall `graphExpand`/`asOf` in the playground) is already done.
 
 ---
 
-## M7 — [ ] Claude Code ⇄ loopmem via the LoopScale MCP Gateway (dev, SOTA-level)
+## M7 — [x] Claude Code ⇄ loopmem via the LoopScale MCP Gateway (dev, SOTA-level)
 
 > Added 2026-07-21 by `/roadmap-feature` (slug: `claude-code-mcp-gateway-dev`). Grill: `knowledge-base/grills/claude-code-mcp-gateway-dev-feature-grill.md`. **Corrects the integration architecture M6 shipped** — M6's own risk #1 ("Production edge host unconfirmed … wrong host → silent 404") materialized.
 
@@ -259,6 +259,115 @@ M0 (recall `graphExpand`/`asOf` in the playground) is already done.
 
 ---
 
+## M8 — [ ] `(workspace, user)` isolation model + agent-chosen session↔global routing
+
+> Added 2026-07-21 by `/roadmap-feature` (slug: `intelligent-memory-routing`). Grill: `knowledge-base/grills/intelligent-memory-routing-feature-grill.md`. First of the 4-milestone **agent-driven memory placement & lifecycle** initiative (M8–M11). Revised 2026-07-21 to the owner-corrected isolation model (see § shared model below).
+
+**Shared isolation model (applies to M8–M11 — the load-bearing contract):**
+
+- Memory is isolated by a hierarchy of composite keys, ALL rooted at `(workspace, user)`:
+  - **global** = `(workspace_id, user_id)` — the user's durable memory, spanning ALL their sessions.
+  - **session** = `(workspace_id, user_id, session_id)` — one conversation, ephemeral.
+- **Every key includes `user_id`. There is NO `(workspace)`-only scope.** Sharing memory across users in a tenant is FORBIDDEN — user A must never read user B's memory (cross-user leak is a security defect, not a feature).
+- **Attribution is orthogonal:** within any scope a memory records `attributed_to` = `user` (the human) OR `agent` (Claude Code). User-memory and agent-memory coexist in the same session and in global (reuses the existing `attributed_to` column).
+- **Routing authority = the agent.** Claude Code chooses per fact whether it is `session` (ephemeral) or `global` (durable). Auto-hooks default to `session`; an explicit agent choice writes to `global`.
+
+**Objective:** harden `(workspace, user)` into a REAL isolation boundary by making `user_id` mandatory across the session/agent scopes (today `SessionScope.userId?` / `AgentScope.userId?` are optional — a latent cross-user exposure), and add a `MemoryRoutingPolicy` DIP where the agent (Claude Code) routes each fact to `global` `(workspace, user)` or `session` `(workspace, user, session)`, attribution preserved; the default policy preserves today's behavior for backward-compat.
+
+**Definition of done:**
+
+- [ ] `user_id` is MANDATORY on the session (and agent) scopes: `session` = `(workspace_id, user_id, session_id)`. The current optional `SessionScope.userId?` / `AgentScope.userId?` become required; every store/recall query filters by the FULL composite key of the resolved Principal `{workspaceId, userId}`.
+- [ ] **Cross-user isolation invariant PROVEN (hard gate).** Integration test against real `ankane/pgvector:v0.5.1`: within ONE workspace, user B cannot read user A's `global` OR `session` memory. No `(workspace)`-only shared scope exists in the schema or the query layer.
+- [ ] `MemoryRoutingPolicy` DIP (within ADR-0008 method-count discipline) + default `LegacyRoutingPolicy` (backward-compat: preserves current placement). The agent decides `global` vs `session`: an explicit MCP `remember` durable choice → `global`; a Claude Code auto-hook write → `session`.
+- [ ] Attribution recorded per memory: `attributed_to` = `user` | `agent`, coexisting in the same scope (reuse the shipped column — Rule 9).
+- [ ] Every routing decision emits a typed `MEMORY_EVENTS` OTel event (Princípio 3): chosen scope + attribution + who decided (agent-explicit / hook-default).
+- [ ] Integration test (real pgvector): an agent-durable write lands in `global` `(workspace, user)`; a hook write lands in `session` `(workspace, user, session)`; both filtered so another user in the same workspace sees neither.
+
+**Dependencies:** **M6** + **M7** (the Claude Code write paths this routes). Both `[x]`, so M8 is immediately eligible.
+
+**Top risks (new):**
+
+1. **Per-user isolation is a SECURITY hardening of a currently-cosmetic partition (HIGH).** `scope.ts:74-76` documents `user_id` within a workspace as "a partition, NOT the security boundary" today. Promoting it to an enforced boundary + making it mandatory is security-critical: a mistake leaks one user's memory to another (FORBIDDEN). Mitigate: the cross-user isolation test is a hard gate; `user_id` mandatory enforced at BOTH the type layer and every query; fail-closed when the Principal has no `user_id`.
+2. **Contract change to the scope shape (MEDIUM).** Making `SessionScope.userId` mandatory changes a public contract (currently optional) and interacts with the locked scope semantics → owner sign-off + CLAUDE.md amendment. Mitigate: ship behind the backward-compat default policy; migrate existing single-scope callers explicitly.
+
+**Why now:** activating the M6/M7 integration proved every write is dumped into one durable scope while session/agent tiers sit empty AND their `user_id` is optional — so the moment session-tier writes are used as designed in a multi-user tenant, a memory becomes `(workspace, session)` with no user binding, a latent cross-user exposure. The system is multi-tenant AND multi-user-per-tenant; the isolation unit MUST be `(workspace, user)`. This milestone makes that true and lets the agent route durable-vs-ephemeral like the assistant's own memory does.
+
+---
+
+## M9 — [ ] Session → global consolidation (within the same `(workspace, user)`)
+
+> Added 2026-07-21 by `/roadmap-feature` (slug: `intelligent-memory-routing`). Second of the M8–M11 initiative. Uses the § shared isolation model in M8.
+
+**Objective:** at session boundary / `reflect`, promote `session` `(workspace, user, session)` memories that prove durable UP to that same user's `global` `(workspace, user)` scope — never crossing to another user, never to a workspace-shared scope (none exists) — carrying provenance; the rest decay via the existing forgetting pipeline (bounded session growth).
+
+**Definition of done:**
+
+- [ ] A `ConsolidationPolicy` reusing the `reflect` / `ConflictResolutionPolicy` + triadic-eviction machinery (Rule 9) that promotes `session` → `global` **within the same `(workspace, user)`**, with `derivedFrom` provenance.
+- [ ] Promotion rule: `session` → `global` on confirmation_count ≥ N (N ≥ 3) OR LLM-judged durable OR agent-marked-durable. No `global` → anything (global is already the user's top durable scope).
+- [ ] Non-promoted session memories decay via triadic eviction (bounded session growth, proven).
+- [ ] **Isolation preserved (hard gate):** promotion never moves a memory out of its `(workspace, user)` — a test asserts a promoted memory keeps the same `workspace_id` + `user_id` and is invisible to any other user.
+- [ ] Integration test (real pgvector): 3 exact mentions of one fact by user A dedup (composite UPSERT, Princípio 1) to ONE row with `confirmation_count = 3`, which is then promoted to a `global` memory under `(workspace, userA)`; provenance is that row's id + a `consolidation_history` audit row (id-preserving, reversible via `forget`) — NOT 3 distinct source rows (the exact mentions dedup, so provenance resolves to the single promoted row). A one-off session fact is NOT promoted (stays session-scoped, left to the shipped eviction — M9 does not re-prove decay). User B in the same workspace sees none of it. Proven by `tests/integration/consolidation/session-to-global.test.ts` (dedup-chain + isolation) — review-reconciled 2026-07-22.
+
+**Dependencies:** **M8** (routing must place memories in `global`/`session` under `(workspace, user)` before consolidation can move them).
+
+**Top risks (new):**
+
+1. **Wrong promotion pollutes the user's durable scope (HIGH).** A false-positive "durable" judgment permanently pollutes `global` `(workspace, user)`. Mitigate: conservative threshold (confirmation_count ≥ 3) + LLM/agent confirmation + provenance so every promotion is auditable and reversible via `forget`.
+2. **Consolidation cost at scale (MEDIUM).** Scanning session scope per boundary is O(session). Mitigate: scoped to the single `(workspace, user)`, incremental (only new-since-last-consolidation), reuse the recall-cache SERIALIZABLE-retry helper.
+
+**Why now:** routing (M8) fills the ephemeral `session` scope; without promotion, a durable fact captured mid-conversation would decay with the noise. This is the ai-memory "session observations consolidate at session-end" pattern, grounded in loopmem Princípio 1 (confirmation_count) + the shipped eviction/reflect machinery — and it stays strictly inside the user's isolation.
+
+---
+
+## M10 — [ ] Scope-aware recall (global + current session union, filtered by `(workspace, user)`)
+
+> Added 2026-07-21 by `/roadmap-feature` (slug: `intelligent-memory-routing`). Third of the M8–M11 initiative. Uses the § shared isolation model in M8.
+
+**Objective:** recall unions the user's `global` `(workspace, user)` with the current `session` `(workspace, user, session)` under a scope-aware ranking (session recency-boosted, global stability-boosted), opt-in via `RecallOptions.scopes`, ALWAYS filtered by `(workspace, user)`; the default preserves today's single-scope behavior (backward-compat).
+
+**Definition of done:**
+
+- [ ] `RecallOptions.scopes` opt-in that unions `global` + current `session` (both under one `(workspace, user)`); default keeps today's single-scope recall.
+- [ ] Scope-aware ranking: `session` boosted by recency, `global` boosted by stability/confirmation — documented and deterministic given inputs. Attribution (`user`/`agent`) surfaced on each result.
+- [ ] **Cross-user isolation invariant PROVEN (hard gate).** The union query filters by the FULL `(workspace_id, user_id)` of the Principal — a test asserts user B's recall NEVER returns user A's `global` or `session` rows.
+- [ ] Integration test (real pgvector): a `session`-only fact surfaces in the current session's recall for its author; a stale/decayed session fact is deprioritized/absent; a `global` fact surfaces across that user's sessions; none of it leaks to another user.
+
+**Dependencies:** **M8** (scopes must be populated under `(workspace, user)`). Independent of M9 — recall works even without auto-promotion.
+
+**Top risks (new):**
+
+1. **Cross-scope union must not break user isolation (HIGH / SECURITY).** Unioning `global` + `session` still has to filter by the FULL `(workspace, user)` key, not just `workspace`. Mitigate: every scope sub-query carries the resolved Principal's `workspace_id` AND `user_id`; the cross-user union test is a hard gate.
+2. **Ranking regression hurts recall quality (MEDIUM).** A bad scope weight buries durable facts under session noise. Mitigate: benchmark recall@k before/after on a fixture set; weights configurable per `(workspace, user)`.
+
+**Why now:** once memories live in `global` vs `session` under `(workspace, user)` (M8), a global-only recall misses the current conversation and a session-only recall misses durable knowledge — the union + ranking is what makes the two-scope model actually useful, exactly as the assistant's own memory blends durable facts with the current thread, and strictly within the user's isolation.
+
+---
+
+## M11 — [ ] Routing governance & observability (per-`(workspace,user)` config + audit + dashboard)
+
+> Added 2026-07-21 by `/roadmap-feature` (slug: `intelligent-memory-routing`). Fourth of the M8–M11 initiative. Uses the § shared isolation model in M8.
+
+**Objective:** make routing operable and auditable — a per-`(workspace, user)` routing policy config, a full audit trail of every routing/promotion decision (Princípio 3), and a dashboard showing the per-scope (global vs session) distribution + attribution (user vs agent) + the "why" behind each placement — with cross-user isolation continuously asserted.
+
+**Definition of done:**
+
+- [ ] Per-`(workspace, user)` routing policy config (thresholds, LLM-on/off, default scope) with fail-closed defaults, `admin`-scoped writes; a user's config never affects another user.
+- [ ] Every routing + promotion decision is a queryable audit record (reuse the M4 recall-trace / governance machinery, Rule 9) naming the chosen scope + attribution + who decided.
+- [ ] Dashboard (loop-console): per-scope distribution (global vs session) + attribution split (user vs agent) + a per-memory "routed to X because Y" explainer. The cross-repo dashboard piece MAY be split like M4 (does not gate this checkbox if the REST/audit surface ships in loopmem).
+- [ ] **Isolation hard gate:** the audit/config surfaces are workspace+user-scoped — a request for another `(workspace, user)`'s routing record or config returns 404 (no cross-user, no cross-tenant read).
+- [ ] Integration test (real pgvector): a routing decision is retrievable via the audit surface for its own `(workspace, user)`; another user's request returns 404.
+
+**Dependencies:** **M8** (routing decisions to govern) + **M9** (promotion decisions to audit). M10 optional.
+
+**Top risks (new):**
+
+1. **Cross-repo dashboard dependency (MEDIUM).** The UI lives in loop-console. Mitigate: ship the self-sufficient REST/audit surface in loopmem first; the dashboard rides M5 CD (as M3/M4 did); split the checkbox per the M4 precedent.
+2. **Config surface = new misconfig/attack surface (MEDIUM).** A per-`(workspace, user)` policy that can disable routing could force everything into one scope, or (if mis-scoped) leak across users. Mitigate: fail-closed defaults, `admin`-scoped config writes bound to the caller's own `(workspace, user)`, audit every config change.
+
+**Why now:** routing decisions that nobody can see or tune are unmaintainable — Princípio 3 (auditability) is a core loopmem contract, operators need to configure and inspect placement to trust it, and the cross-user isolation invariant needs a continuous assertion surface. This is the M8–M11 initiative's operable-in-production capstone.
+
+---
+
 ## State-of-the-art references
 
 Conceptual comparison peers. `` / `` / `` are already cloned under
@@ -271,6 +380,7 @@ milestone needs line-level study.
 |  | Apache-2.0 | Reference temporal context-graph engine — the source of the 3 deltas | M0, M1, M2 |
 | | (managed) | Productized context-graph infra — validates the "graph as augmentation over a memory substrate" framing | M0, M2 |
 | (cloned) | Apache-2.0 | Our architectural base (vector + LLM extraction + hybrid retrieval) | M0 |
+| `akitaonrails/ai-memory` (not cloned) | MIT | Agent-driven memory placement — the agent picks scope on write, hooks auto-route ephemeral observations, session consolidation at session-end. Adapted (NOT copied) to the owner-corrected model: scopes are `(workspace,user)`=global and `(workspace,user,session)`=session — never a workspace-shared scope (cross-user leak forbidden). Mirrors the assistant's own memory (agent chooses durable-vs-ephemeral, per-user, spans sessions). | M8, M9, M10, M11 |
 
 ---
 

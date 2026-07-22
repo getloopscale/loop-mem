@@ -13,15 +13,24 @@ import { mapDomainErrorToResponse } from '../errors.js';
 import { BatchRememberBody, RememberBody, resolveScope } from '../schemas.js';
 
 import {
+  applyHeaderUserScope,
   readJsonBody,
   scopeOrValidationError,
+  principalUserId,
   workspaceBoundMemory,
 } from './_body-parsing.js';
 
 export async function rememberHandler(c: Context, memory: Memory): Promise<Response> {
   const json = await readJsonBody(c);
   if (json instanceof Response) return json;
-  const parsed = RememberBody.safeParse(json);
+  // MCP parity: when the body names no tier, fall back to the auth-trusted
+  // X-LoopScale-User-Id the edge injects, so gateway-fronted callers (the kit hooks)
+  // land under the credential's user — the same space the dashboard + MCP read.
+  const withScope =
+    typeof json === 'object' && json !== null
+      ? applyHeaderUserScope(c, json as Record<string, unknown>)
+      : json;
+  const parsed = RememberBody.safeParse(withScope);
   if (!parsed.success) {
     return scopeOrValidationError(parsed.error, c);
   }
@@ -29,7 +38,7 @@ export async function rememberHandler(c: Context, memory: Memory): Promise<Respo
   // multi-tenant-workspace-isolation T3.1: bind to the Principal's workspace
   // (ADR D3) BEFORE resolving the body's tier — the workspace comes from the
   // credential, the tier from the body.
-  const scoped = resolveScope(workspaceBoundMemory(c, memory), parsed.data);
+  const scoped = resolveScope(workspaceBoundMemory(c, memory), parsed.data, principalUserId(c));
   // loopmem-category-filter-server-side T4.2 — pass category through the SDK
   // boundary. EC-2 length check fires inside runExtractionPipeline at T3.3.
   const items = await scoped.remember(text, { infer, attributedTo, metadata, category });
@@ -64,7 +73,7 @@ export async function batchRememberHandler(c: Context, memory: Memory): Promise<
   for (let i = 0; i < parsed.data.items.length; i++) {
     const item = parsed.data.items[i]!;
     try {
-      const scoped = resolveScope(bound, item);
+      const scoped = resolveScope(bound, item, principalUserId(c));
       // `ScopedMemoryLike.remember` is typed `unknown` at the REST boundary; the
       // runtime shape is the MemoryItem array (with `rejectedAsDuplicate`).
       const written = (await scoped.remember(item.text, {
