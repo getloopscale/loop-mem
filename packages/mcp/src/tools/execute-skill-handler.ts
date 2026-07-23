@@ -13,6 +13,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type { Memory, SkillExecutionOptions } from 'loopmem/contract';
+import { namespacedRepoId } from './namespaced-repo-id.js';
 import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 import {
   MemoryNotFound,
@@ -34,7 +35,7 @@ export async function executeSkillHandler(
   deps: { memoryFactory: () => Memory },
 ): Promise<CallToolResult> {
   const parsed = INPUT_SCHEMA.parse(args);
-  const scoped = workspaceScopedMemory(deps.memoryFactory()).skills(parsed.repoId);
+  const scoped = workspaceScopedMemory(deps.memoryFactory()).skills(namespacedRepoId(parsed.repoId));
 
   try {
     const result = await scoped.execute(
