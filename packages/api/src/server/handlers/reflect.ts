@@ -6,6 +6,7 @@
  * ADR D2.
  */
 import type { Memory } from 'loopmem/contract';
+import { SessionToGlobalConsolidationPolicy } from 'loopmem';
 import type { Context } from 'hono';
 
 import { ReflectBody, resolveScope } from '../schemas.js';
@@ -37,6 +38,15 @@ export async function reflectHandler(c: Context, memory: Memory): Promise<Respon
   const { maxIterations } = parsed.data;
   // multi-tenant-workspace-isolation T3.1: scope reflect by the Principal's workspace (ADR D3).
   const scoped = resolveScope(workspaceBoundMemory(c, memory), parsed.data, principalUserId(c));
-  const result = await scoped.reflect({ maxIterations });
+  // Session-separation fix (2026-07-23): a SESSION-tier reflect threads the M9
+  // SessionToGlobalConsolidationPolicy so durable working memories (default
+  // confirmation_count ≥ 3 — M11 FAILCLOSED_DEFAULT_POLICY threshold) are
+  // PROMOTED to the (workspace, user) global tier. Before this, the policy was
+  // SDK-only — no REST caller ever triggered the shipped M9 promotion.
+  const isSessionTier = typeof (parsed.data as { sessionId?: unknown }).sessionId === 'string';
+  const result = await scoped.reflect({
+    maxIterations,
+    ...(isSessionTier ? { conflictResolution: new SessionToGlobalConsolidationPolicy() } : {}),
+  });
   return c.json(result, 202);
 }
