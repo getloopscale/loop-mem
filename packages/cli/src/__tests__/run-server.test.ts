@@ -42,6 +42,10 @@ vi.mock('loopmem', () => ({
   PgMemoryEntityStore: class MockPgMemoryEntityStore {},
   PgMemoryGraphStore: class MockPgMemoryGraphStore {},
   PgUsageCounterStore: class MockPgUsageCounterStore {},
+  // M11/M13 full-suite fix: run-server.ts also imports these two — the mock
+  // must mirror the import list or vitest fails the whole file at load.
+  PgRoutingPolicyStore: class MockPgRoutingPolicyStore {},
+  PgRoutingAuditStore: class MockPgRoutingAuditStore {},
 }));
 
 vi.mock('loopmem/embedders/stub', () => ({
