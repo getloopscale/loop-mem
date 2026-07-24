@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **M14 T2.3 — update_memory MCP tool (ADD-only via remember+forget).** Expõe "update" com o nome de paridade, mas implementado como remember(newText) ANTES de forget(oldId) — a ordem é a rede de segurança do edge EC-1: se o remember falha, o forget não executa e o dado antigo fica vivo (degrada para no-op, nunca perda). Preserva ADR-0003 (ADD-only) + history; retorna o id NOVO. (M14)
 - **M14 T2.2 — list_entities MCP tool.** O agente lista as próprias entidades (que já escreve via M13) pela superfície MCP, reusando o read port do REST /entities. Scope (workspace,user) do Principal via getScope(), nunca do argumento (ADR-M14-1); schema strict rejeita args de identidade. memoryEntityStore injetado do pool no composition root. (M14)
 - **M14 T1.2/T1.3 — autoria por origem de hook + registro do prompt-recall.** `loopscale-remember.mjs` agora marca `attributed_to: 'assistant'` (o resumo do Stop é do assistente, impede que vire "preferência do usuário"); refatorado para função pura testável. Prompt-recall registrado no `UserPromptSubmit` (loopScaleAdditions idempotente). (M14)
 - **M14 T1.1 — recall por-PROMPT no kit Claude Code (UserPromptSubmit).** Novo hook `loopscale-prompt-recall.mjs` busca pelo prompt do usuário (não pelo nome do projeto), scoped ao Principal `(workspace,user)` server-side; pula prompts < 20 chars; sem token → não busca (defesa da invariante). Fecha o gap medido (79% das memórias nunca lidas). (M14)
