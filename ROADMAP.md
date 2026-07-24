@@ -395,7 +395,7 @@ The 2026-07-22 live test proved the demand: 432 file-based memory nodes across l
 
 ---
 
-## M13 — [ ] Re-extração LLM de entidades com types semânticos (corrige #111)
+## M13 — [x] Re-extração LLM de entidades com types semânticos (corrige #111)
 
 > Added 2026-07-23 by `/roadmap-feature` (slug: `llm-entity-reextraction`). See CHANGELOG `[Unreleased] § Added`.
 
@@ -421,6 +421,38 @@ The 2026-07-22 live test proved the demand: 432 file-based memory nodes across l
 **Why now (from grill Q1):**
 
 A análise da tela Entities (2026-07-23) MEDIU o ruído que a extração heurística deixou: 80 entidades ALL-CAPS (LOW/MEDIUM/HIGH/BLOCKER/UI/API…), 53 nomes ≤3 chars, fragmentos truncados como entidades, e types persistidos que são rótulos do MECANISMO de extração (PROPER 734 / COMPOUND 89 / QUOTED 16) — o ruído domina o ranking do dashboard e bloqueia a coluna TYPE. A Phase A (D1+D6, shipped) estancou a fonte; o M13 limpa o estoque e completa a tipagem semântica. Tracked: loopmem#111.
+
+---
+
+## M14 — [ ] Paridade de recall do kit Claude Code (leitura contínua + autoria), preservando `(workspace, user, session-opcional)`
+
+> Added 2026-07-24 by `/roadmap-feature` (slug: `claude-code-kit-recall-parity`). See CHANGELOG `[Unreleased] § Added`.
+
+**Objective:** Fechar o gap de LEITURA do agente em DUAS superfícies — os lifecycle hooks do kit (`docs/claude-code-kit/`) E as tools MCP. Hoje o kit registra 4 hooks e 3 são ESCRITA — medição live: 1.804 escritas/24h mas **79% das 2.520 memórias vivas nunca foram lidas** (`last_accessed_at IS NULL`). O único hook de leitura busca pelo NOME DO PROJETO (constante), uma vez por sessão, `topK:5`. No MCP, o agente escreve entidades (M13) mas não tem `list_entities` para recuperá-las. Este milestone entrega a experiência de recall contínuo + separação de autoria + as 9 tools MCP do plugin de memória de referência para o Claude Code — mas adaptada ao modelo multi-tenant, NUNCA copiada de um plugin single-tenant, e reconciliando cada tool com nossos contratos locked (ADD-only ADR-0003; guarda fail-closed do #252).
+
+**Definition of done:**
+
+- [ ] Hook `UserPromptSubmit` faz recall pelo **PROMPT** do usuário (não pelo nome do projeto), scoped a `(workspace, user, session-opcional)`; pula prompts curtos por limiar.
+- [ ] `attributed_to` (v1.1) separa autoria por ORIGEM DE HOOK: user-prompt → `user`; resumos de sessão/compactação → `assistant` — nunca inferido. Impede que sugestões do assistente virem "preferência do usuário".
+- [ ] `PreToolUse`/`PostToolUse` trazem memórias contextuais (por arquivo aberto / por erro de comando), no mesmo escopo.
+- [ ] Wizard `/onboard` idempotente (detecta `CLAUDE.md`/`AGENTS.md`) + guarda `PreToolUse` anti-escrita em `MEMORY.md` + distribuição via marketplace de plugin.
+- [ ] **Paridade de superfície MCP — as 9 tools da referência:** o server expõe `list_entities` (reusa o handler REST `/entities`), `get_memory` por ID (reusa `MemoryStore.get(memoryId)`, já shipado), `update_memory` e `delete_entities` — cada um herdando o Principal `(workspace, user)` da credencial/AsyncLocalStorage, JAMAIS aceitando `user_id` do argumento da tool.
+  - `update_memory` preserva o contrato ADD-only (ADR-0003): a tool tem o nome da referência para paridade, mas por baixo é `forget(id) + remember(newText)` — mantém `history(memoryId)` para auditoria; NÃO é UPDATE in-place no banco. Se o supersede por identidade não bastar, é um novo verbo composto, não uma coluna mutável.
+  - `delete_entities` exige um primitivo NOVO de forget-de-entidade no core (hoje só existe `supersedeEntity`, que re-tipa, não deleta). Ship OBRIGATORIAMENTE com **guarda fail-closed de filtro** — a lição do cascade-delete loop-console#252, onde um filtro descartado silenciosamente deletou memórias não relacionadas: a operação ABORTA se o filtro de escopo `(workspace, user)` não for ecoado/confirmado; evento tipado por deleção (Princípio 3 — auditável); soft-delete via `t_invalid`, nunca hard-delete em massa.
+- [ ] **Teste de isolamento cross-tenant E cross-user PASSA** (como o M8 fez): o recall/autoria/`list_entities`/`get_memory`/`update_memory`/`delete_entities` de um `(workspace A, user X)` jamais retorna nem deleta dado de `(workspace B)` nem de `(workspace A, user Y)`. Para `delete_entities`, o teste inclui o cenário do #252: um filtro ausente ou não-confirmado ABORTA em vez de deletar em escopo aberto.
+
+**Dependencies:** M8, M10, M12
+
+> M8 = invariante de isolamento `(workspace,user)`; M10 = scope-aware recall (global ∪ session) que é o motor do recall por prompt; M12 = o kit + skill que este milestone estende. Todos `[x]` → M14 elegível imediatamente.
+
+**Top risks (new — pre-existing risks documented elsewhere in roadmap):**
+
+1. **Vazamento cross-tenant/cross-user** — um recall por prompt que aceite `user_id` do body (como o plugin single-tenant de referência faz) vazaria memória entre tenants/end-users, destruindo a tese do produto. *Mitigação:* `workspace` da credencial + `user` do Principal + `session` opcional do payload, jamais do body; teste de isolamento no DoD (bullet 5).
+2. **Latência por prompt** — 1 recall por mensagem adiciona latência ao turno. *Mitigação:* pular prompts curtos por limiar + timeout não-bloqueante (o kit já escreve destacado via `loopscale-lib postDetached`).
+
+**Why now (from grill Q1):**
+
+O owner enviou a doc do plugin de memória de referência do Claude Code e pediu **a mesma experiência**, no nosso modelo `(workspace, user, session-opcional)`. O diagnóstico live justifica a urgência: o sistema ESCREVE muito e LÊ quase nada — 79% do acervo jamais consultado. Já shipamos a fundação de tenancy/routing (M8–M11) e a migração/kit (M12); o que falta é o agente REALMENTE recuperar a memória do end-user durante o trabalho. Escopo escolhido pelo owner: paridade TOTAL. Interop de SUPERFÍCIE (hooks/tool-shape), NÃO data-adapter de vendor — o cut de 2026-05-21 continua valendo (mesmo raciocínio de M12 e do OpenMemory-compat).
 
 ---
 

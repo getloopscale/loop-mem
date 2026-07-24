@@ -20,9 +20,10 @@
  * @see EC-7 — env-var hard-fail + dual signal handlers
  * @see Plan loopmem-standalone-p0 § T2.1 (extraction motivation)
  */
+import { trace } from '@opentelemetry/api';
 import { Pool } from 'pg';
 
-import { runMigrations } from 'loopmem';
+import { runMigrations, PgMemoryEntityStore } from 'loopmem';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
@@ -342,6 +343,10 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
       // M4 — back explain_recall with the recall-trace store, opt-in under the same
       // LOOPMEM_RECALL_TRACE posture as the SDK write + REST read.
       ...(resolveRecallTraceEnabled() ? { recallTraceStore: new PgRecallTraceStore(pool) } : {}),
+      // M14 T2.2 — back list_entities with the entity read port (pool-backed). The tracer
+      // makes delete_entities' `entity_forgotten` event observable (Princípio 3); it is the
+      // OTel API no-op tracer unless an SDK exporter is configured, so this is always safe.
+      memoryEntityStore: new PgMemoryEntityStore(pool, trace.getTracer('loopmem-memory-entity-store')),
     });
 
   // What SIGTERM must tear down differs per transport, and it is only known after
