@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **M14 T1.1 — recall por-PROMPT no kit Claude Code (UserPromptSubmit).** Novo hook `loopscale-prompt-recall.mjs` busca pelo prompt do usuário (não pelo nome do projeto), scoped ao Principal `(workspace,user)` server-side; pula prompts < 20 chars; sem token → não busca (defesa da invariante). Fecha o gap medido (79% das memórias nunca lidas). (M14)
 - Roadmap amended: added M14 Paridade de recall do kit Claude Code (leitura contínua + autoria) (`/roadmap-feature claude-code-kit-recall-parity`)
 
 ### Fixed
