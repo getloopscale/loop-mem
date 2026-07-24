@@ -13,7 +13,6 @@
 import { rmSync } from 'node:fs';
 
 import { trace } from '@opentelemetry/api';
-
 import { PgMemoryEntityStore, PgMemoryGraphStore } from 'loopmem';
 import type { Embedder, LLM } from 'loopmem';
 import {
