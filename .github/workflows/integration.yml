@@ -120,6 +120,19 @@ jobs:
           done
           echo "::error::could not pre-cache the Xenova model after 6 attempts (HF CDN unreachable)"; exit 1
 
+      - name: Run contract suite + typecheck (#104)
+        # #104 — the contract suite (1353 tests) was NOT run by CI; only test:integration was,
+        # so a contract regression stayed invisible until someone ran `npm test` locally. Run it
+        # HERE, in the integration job, reusing its Postgres + build + embedder cache: a handful
+        # of "contract" tests boot the MCP server, which opens a real Pool — without a DB those
+        # leak ECONNREFUSED as unhandled rejections (the suite is not as pure as its name). Sharing
+        # the existing Postgres service is the parsimonious fix — no second DB, no second job, and
+        # it runs first so a contract regression fails the job fast.
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LOOPMEM_EMBEDDER: openai
+        run: pnpm test
+
       - name: Run integration suite (real Postgres + real OpenAI)
         # LOOPMEM_PG_URI set above; OPENAI_API_KEY from the repo secret (real
         # provider — no stubs in the production path). LOOPMEM_EMBEDDER=openai keeps
@@ -128,31 +141,3 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LOOPMEM_EMBEDDER: openai
         run: pnpm run test:integration
-
-  # #104 — the contract suite (1353 tests) was NOT run by CI: only test:integration was,
-  # so a contract regression was invisible until someone ran it locally. This job runs it.
-  # It needs neither Postgres nor a build — the contract config resolves imports to `src`
-  # via alias — so it is a cheap, fast gate that competes minimally for the shared runner.
-  contract:
-    name: contract (test + typecheck)
-    runs-on: [self-hosted, linux, x64]
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
-
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run contract suite + typecheck
-        # `npm test` = vitest run --config vitest.contract.config.ts; the config carries
-        # its own tsc typecheck. No Postgres, no OPENAI_API_KEY — pure unit/contract.
-        run: pnpm test
