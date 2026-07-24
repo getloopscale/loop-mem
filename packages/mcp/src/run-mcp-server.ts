@@ -27,6 +27,7 @@ import { runMigrations, PgMemoryEntityStore } from 'loopmem';
 import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
+import { parseRequireCredentialEnv } from 'loopmem-api';
 
 import {
   assertEnvOrExit,
@@ -395,7 +396,8 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
  * the resolved issuer/clientId/clientSecret. Hard-fails when mode = `oidc`
  * is selected without --issuer (Inquebrável Rule 8 fail-loud).
  */
-async function resolveBearerAuth(
+/** Exported for M16 (#84) test: proves LOOPMEM_REQUIRE_CREDENTIAL reaches the bearer options. */
+export async function resolveBearerAuth(
   mode: RunMcpServerOptions['auth'],
   pool: Pool,
   oidcInput: { issuer?: string; clientId?: string; host: string; port: number },
@@ -426,8 +428,16 @@ async function resolveBearerAuth(
     oidc = new OidcAuthVerifier({ introspect });
   }
 
+  // M16 (#84): thread the SAME fail-closed signal the REST surface reads
+  // (`run-server.ts` → `parseRequireCredentialEnv`). Without this the OIDC branch's
+  // fail-closed gate is inert in production — an OIDC token that resolves no tenant
+  // would still collapse into the `default` workspace. Reusing the REST env var keeps
+  // one tenancy signal, not two that must agree.
+  const requireCredential = parseRequireCredentialEnv(process.env['LOOPMEM_REQUIRE_CREDENTIAL']);
+
   return {
     ...(apiKey !== undefined ? { apiKey } : {}),
     ...(oidc !== undefined ? { oidc } : {}),
+    ...(requireCredential ? { requireCredential } : {}),
   };
 }
