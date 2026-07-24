@@ -1,0 +1,41 @@
+{
+  "name": "loopmem",
+  "version": "0.1.0",
+  "description": "Persistent, multi-tenant memory for Claude Code, backed by loopmem. Continuous per-prompt recall, auto-remember, error-context, and MCP read/update/delete parity — all scoped to the credential's Principal (workspace, user) server-side.",
+  "author": {
+    "name": "getloopscale",
+    "email": "supportloopscale.dev"
+  },
+  "homepage": "https://getloopscale.com",
+  "repository": "https://github.com/getloopscale/loop-mem",
+  "license": "Apache-2.0",
+  "keywords": ["memory", "personalization", "mcp", "semantic-search", "multi-tenant"],
+  "userConfig": {
+    "memory_url": {
+      "type": "string",
+      "title": "loopmem URL",
+      "description": "Gateway or REST endpoint (e.g. https://app.getloopscale.com/v1/memory). Set LOOPMEM_MEMORY_URL.",
+      "required": true
+    },
+    "memory_token": {
+      "type": "string",
+      "title": "loopmem API token",
+      "description": "Bearer token; the server resolves the Principal (workspace, user) from it. Set LOOPMEM_MEMORY_TOKEN.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "hooks": [
+    { "file": "loopscale-recall.mjs", "event": "SessionStart", "role": "auto-recall on session start" },
+    { "file": "loopscale-prompt-recall.mjs", "event": "UserPromptSubmit", "role": "per-prompt recall scoped to the Principal (M14)" },
+    { "file": "loopscale-tool-context.mjs", "event": "PostToolUse", "matcher": "Bash", "role": "recall the memory of a failing command (M14)" },
+    { "file": "loopscale-block-memory-write.mjs", "event": "PreToolUse", "matcher": "Write|Edit", "role": "block writes to MEMORY.md, redirect to remember (M14)" },
+    { "file": "loopscale-remember.mjs", "event": "Stop", "role": "auto-remember the turn summary" },
+    { "file": "loopscale-precompact.mjs", "event": "PreCompact", "role": "flush working memory before compaction" },
+    { "file": "loopscale-promote.mjs", "event": "SessionEnd", "role": "promote durable session memories to the global tier" },
+    { "file": "loopscale-onboard.mjs", "event": "command", "role": "idempotent import of CLAUDE.md/AGENTS.md as profile memories (M14)" }
+  ],
+  "commands": [
+    { "name": "/onboard", "file": "loopscale-onboard.mjs", "description": "Import this project's CLAUDE.md / AGENTS.md into loopmem once (idempotent by content hash)." }
+  ]
+}
