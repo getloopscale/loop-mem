@@ -107,6 +107,16 @@ export function loopScaleAdditions(nodeBin = 'node', hooksDir = '~/.claude/hooks
         ],
       },
     ],
+    // M14 T3.2 — guarda anti-escrita: bloqueia Write/Edit em MEMORY.md (memória invisível ao
+    // recall) e redireciona ao remember. Exit 2 = block; qualquer falha própria → allow.
+    PreToolUse: [
+      {
+        matcher: 'Write|Edit',
+        hooks: [
+          { type: 'command', command: `${nodeBin} ${hooksDir}/loopscale-block-memory-write.mjs` },
+        ],
+      },
+    ],
     // M14 T3.1 — tool-context: quando um comando Bash falha (Traceback/panic/error), busca a
     // memória desse erro (a última vez que o vimos) e injeta via additionalContext. Só Bash;
     // pula git commit/merge e output curto. Timeout de 8s (post bounded; nunca bloqueia o turno).
