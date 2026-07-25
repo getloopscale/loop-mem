@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.contract.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "noEmit": true,
+    "paths": {
+      "loopmem": ["../core/src/index.ts"],
+      "loopmem/llms": ["../core/src/infrastructure/llms/index.ts"],
+      "loopmem/llms/openai": ["../core/src/infrastructure/llms/openai.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
