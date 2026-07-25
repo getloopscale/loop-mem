@@ -28,8 +28,8 @@ import { appendFileSync, existsSync } from 'node:fs';
 import pg from 'pg';
 import OpenAI from 'openai';
 
-import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
-import type { DisposableMemory } from 'loopmem';
+import { createLocalMemory, LlmJudgedMergeConflictPolicy, PgvectorStore, runMigrations } from 'loopmem';
+import type { ConflictResolutionPolicy, DisposableMemory } from 'loopmem';
 import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
 import { OpenAILLM } from 'loopmem/llms/openai';
 
@@ -131,6 +131,7 @@ async function runExample(
   memory: DisposableMemory,
   client: OpenAI,
   ex: LongMemEvalExample,
+  conflictPolicy: ConflictResolutionPolicy,
 ): Promise<ExampleResult> {
   const scoped = memory.user(`lme_${ex.question_id}`);
   const turns = chronologicalTurns(ex);
@@ -143,6 +144,20 @@ async function runExample(
     } catch {
       ingestErrors += 1;
     }
+  }
+
+  // Phase 1.5 — Consolidate (#144, M23): reflect BEFORE recall so a same-fact update
+  // expressed with different wording ("personal best 27:12" → "PB 25:50") is superseded
+  // (LLM-judged; sets t_invalid) — read-time recencyCollapse cannot bridge cosine-far
+  // paraphrases (blueprint: cos 0.51 ≪ τ). Fails LOUD (never fabricates a supersession):
+  // a reflect error is surfaced + the example proceeds on the un-consolidated state so
+  // the bench measures the honest outcome. NOTE: a >20-extracted-row scope makes
+  // LlmJudgedMerge abstain (clusterCap 20) — the disclosed scaling gap (see
+  // docs/benchmarks/m23-knowledge-update.md); the deterministic fixture is the CI gate.
+  try {
+    await scoped.reflect({ conflictResolution: conflictPolicy });
+  } catch (err) {
+    console.error(`[e2e-qa] reflect failed for ${ex.question_id}:`, err);
   }
 
   // Phase 2 — Search.
@@ -251,12 +266,18 @@ async function main(): Promise<void> {
     embedder: new LocalTransformerEmbedder(),
     llm: new OpenAILLM(),
     embeddingDim: EMBEDDING_DIM,
-    reflectionPolicy: { kind: 'manual' },
+    // reflectionPolicy omitted → factory default `{ kind: 'manual' }` (auto-reflect off);
+    // Phase 1.5 drives reflect() explicitly. #144, M23.
   })) as DisposableMemory;
+
+  // #144 (M23): the LLM-judged supersession policy used by the Phase 1.5 reflect. Reuses
+  // the same OpenAILLM (key-gated at main); the judge picks a keeper + rejects the stale
+  // duplicates → persistConsolidations sets t_invalid → recall stops surfacing them.
+  const conflictPolicy = new LlmJudgedMergeConflictPolicy({ llm: new OpenAILLM() });
 
   const results: ExampleResult[] = [];
   for (const [idx, ex] of subset.entries()) {
-    const r = await runExample(memory, client, ex);
+    const r = await runExample(memory, client, ex, conflictPolicy);
     results.push(r);
     if (OUT_JSONL !== '') appendFileSync(OUT_JSONL, JSON.stringify(r) + '\n');
     console.log(
