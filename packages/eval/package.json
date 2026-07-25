@@ -1,0 +1,24 @@
+{
+  "name": "loopmem-eval",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Private per-stage LLM eval harness for loopmem (extraction + consolidation) with a versioned baseline + regression gate. Never published.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "eval": "tsx --tsconfig tsconfig.json src/run.ts",
+    "eval:consolidation": "tsx --tsconfig tsconfig.json src/stages/consolidation/run.ts",
+    "eval:forgetting": "tsx --tsconfig tsconfig.json src/stages/forgetting/run.ts"
+  },
+  "dependencies": {
+    "loopmem": "workspace:*",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "natural": "^8.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.4.0",
+    "vitest": "^4.0.0"
+  }
+}

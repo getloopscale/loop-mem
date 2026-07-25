@@ -62,3 +62,11 @@ jobs:
               --exclude '*.test.ts' \
               --exclude '*.spec.ts' \
               /src/packages
+      - name: Secret scan (gitleaks — loopscale_live_ keys, #126)
+        # Targeted preventive gate: a hardcoded loopscale_live_ API key added to the production tree
+        # fails CI. Scans the working tree (not git history) with `.gitleaks.toml`, so it does not
+        # re-flag the already-exposed keys #126 tracks for the OWNER to rotate (history rewrite is
+        # forbidden — Rule 4). Rule 9: gitleaks is the standard scanner; not reinvented.
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/gitleaks/gitleaks:latest \
+            dir /src/packages --config /src/.gitleaks.toml --no-banner --exit-code 1
