@@ -21,6 +21,7 @@
     "verbatimModuleSyntax": true,
     "paths": {
       "loopmem": ["./packages/core/src/index.ts"],
+      "loopmem/config": ["./packages/core/src/config-entry.ts"],
       "loopmem/contract": ["./packages/core/src/domain/index.ts"],
       "loopmem/recall-trace-pg": ["./packages/core/src/infrastructure/db/recall-trace/index.ts"],
       "loopmem/embedders/*": ["./packages/core/src/infrastructure/embedders/*"],
