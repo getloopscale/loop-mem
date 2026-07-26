@@ -35,12 +35,13 @@ import { OpenAILLM } from 'loopmem/llms/openai';
 
 import {
   loadOracleDataset,
-  selectDeterministicSubset,
+  selectRunSubset,
   isAbstention,
   type LongMemEvalExample,
 } from './longmemeval-loader.js';
 import { shouldAbstain } from './coverage-gate.js';
 import { abstentionIsMiss } from './scoring.js';
+import { mapWithConcurrency } from './concurrency.js';
 import { buildAnswerPrompt, buildJudgePrompt, parseJudgeVerdict } from './prompts.js';
 import { report, type ExampleResult } from './report.js';
 
@@ -49,7 +50,9 @@ import { report, type ExampleResult } from './report.js';
 const ADMIN_PG_URI =
   process.env['LOOPMEM_PG_URI'] ??
   'postgresql://loopmem:loopmem@localhost:5442/loopmem';
-const ISOLATED_DB = 'loopmem_e2e_qa';
+const ISOLATED_DB = process.env['E2E_QA_DB'] ?? 'loopmem_e2e_qa'; // overridable → distinct DB per run
+// Scope-isolated examples → safe to parallelise (default 1 = serial); >1 makes the full run feasible.
+const CONCURRENCY = Math.max(1, Number.parseInt(process.env['E2E_QA_CONCURRENCY'] ?? '1', 10) || 1);
 const EMBEDDING_DIM = 384; // Xenova/all-MiniLM-L6-v2
 const TURN_CAP = 40; // max turns ingested per example (cost bound)
 const RECALL_TOP_K = 10;
@@ -237,11 +240,12 @@ async function main(): Promise<void> {
   }
 
   const dataset = loadOracleDataset(DATASET_PATH);
-  const subset = selectDeterministicSubset(dataset);
+  const limitEnv = process.env['E2E_QA_LIMIT'] ?? '';
+  const subset = selectRunSubset(dataset, limitEnv);
+  const mode = limitEnv.trim() === '' ? 'subset-12' : limitEnv.trim().toLowerCase();
+  const absN = subset.filter(isAbstention).length;
   console.log(
-    `[e2e-qa] loaded ${String(dataset.length)} oracle examples; selected ${String(
-      subset.length,
-    )} (${String(subset.filter(isAbstention).length)} abstention).`,
+    `[e2e-qa] loaded ${String(dataset.length)} oracle examples; selected ${String(subset.length)} (${String(absN)} abstention) [mode=${mode}].`,
   );
   console.log(
     `[e2e-qa] model=${CHAT_MODEL} embedder=LocalTransformer(${String(
@@ -250,7 +254,7 @@ async function main(): Promise<void> {
   );
 
   await provisionIsolatedDb();
-  const pool = new pg.Pool({ connectionString: isolatedUri() });
+  const pool = new pg.Pool({ connectionString: isolatedUri(), max: CONCURRENCY + 4 });
   await runMigrations(pool, { embeddingDim: EMBEDDING_DIM });
 
   const client = new OpenAI({
@@ -272,18 +276,17 @@ async function main(): Promise<void> {
   // duplicates → persistConsolidations sets t_invalid → recall stops surfacing them.
   const conflictPolicy = new LlmJudgedMergeConflictPolicy({ llm: new OpenAILLM() });
 
-  const results: ExampleResult[] = [];
-  for (const [idx, ex] of subset.entries()) {
+  let done = 0;
+  const results = await mapWithConcurrency(subset, CONCURRENCY, async (ex) => {
     const r = await runExample(memory, client, ex, conflictPolicy);
-    results.push(r);
+    done += 1;
     if (OUT_JSONL !== '') appendFileSync(OUT_JSONL, JSON.stringify(r) + '\n');
+    const errs = r.ingestErrors > 0 ? ` (ingestErrors=${String(r.ingestErrors)})` : '';
     console.log(
-      `[e2e-qa] (${String(idx + 1)}/${String(subset.length)}) ${r.questionId} ` +
-        `type=${r.questionType} turns=${String(r.ingestedTurns)} ` +
-        `recalled=${String(r.recalledCount)} → ${r.correct ? 'YES' : 'no'}` +
-        (r.ingestErrors > 0 ? ` (ingestErrors=${String(r.ingestErrors)})` : ''),
+      `[e2e-qa] (${String(done)}/${String(subset.length)}) ${r.questionId} type=${r.questionType} recalled=${String(r.recalledCount)} → ${r.correct ? 'YES' : 'no'}${errs}`,
     );
-  }
+    return r;
+  });
 
   await memory.dispose();
   await pool.end();
