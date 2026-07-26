@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.50.0] - 2026-07-26
+
+### Added
 - **M25 — layered config resolution + `loopmem config` CLI.** A 5-layer resolver (defaults < `~/.loopmem/config.json` < `./.loopmem.json` < env < CLI flags; later wins) with per-key source-attribution, exposed at the new `loopmem/config` subpath (`resolveConfig`, `loadConfig`, `isSecretKey`, `maskSecret`, `ConfigParseError`). New `loopmem config init|set|get|list`: `set` REFUSES secret keys (env-only), `get`/`list` show the winning source layer and mask secret values. `loopmem server` now resolves `LOOPMEM_PG_URI` through the resolver (env still wins — env-only deployments are unchanged; a `.loopmem.json` value is honored only when env is unset). Malformed config files fail loud with a typed `ConfigParseError` naming the file, never a silent empty. (M25)
 - Roadmap amended: added M25 Config em camadas + `loopmem config` CLI (`/roadmap-feature layered-config-cli`)
 - **Keyless demonstration that multi-session aggregation ("how many") belongs to the agent, not core** (`packages/eval/src/stages/aggregation/agent-count.pg.test.ts`). Resolves the scope question the reverted harness experiment left open: against real pgvector + real `LocalTransformerEmbedder` (no key), LoopMem `recall` SURFACES every relevant memory (the 3 clothing items — the memory layer's job is complete), and counting them is a TRIVIAL agent-side step over `recall()`. So the fix lives in the consumer/agent (LoopZero), NOT LoopMem core, per the locked "memory layer, NOT agent runtime" boundary (like G1/G4). Also aliased `loopmem/embedders/local` in the eval `vitest.config.ts` so keyless embedder tests resolve the subpath under vitest (matching the tsx paths).
