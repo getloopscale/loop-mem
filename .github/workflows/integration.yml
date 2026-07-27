@@ -39,6 +39,8 @@ jobs:
     #
     # Self-hosted (loopscale-ci-loopmem) — GitHub-hosted minutes are billing-blocked for the org.
     runs-on: [self-hosted, linux, x64]
+    # Medido: max 28,8 min (baixa o modelo Xenova ~22 MB com 6 tentativas, aplica schema, roda contract 1353 testes + integration). 60 = ~2x o observado.
+    timeout-minutes: 60
 
     services:
       postgres:
