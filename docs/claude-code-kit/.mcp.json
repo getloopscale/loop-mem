@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "loopmem": {
+      "type": "http",
+      "url": "${LOOPMEM_MEMORY_URL}/mcp/memory",
+      "headers": {
+        "Authorization": "Bearer ${LOOPMEM_MEMORY_TOKEN}"
+      }
+    }
+  }
+}
