@@ -31,34 +31,42 @@ concurrency:
 jobs:
   integration:
     name: integration (pgvector + test:integration)
-    # RUNNER — Blacksmith, 8 vCPU / 32 GB. Terceira tentativa; as duas primeiras falharam por uma
-    # causa que NÃO estava neste arquivo. O registro fica porque a causa não é adivinhável:
+    # RUNNER — Blacksmith, 8 vCPU / 32 GB (#156). Migração levou 4 tentativas em 2026-07-27; as
+    # 3 primeiras morreram IGUAL (`queued`, `runner_name` vazio, zero pickup, nenhum step
+    # executado: 40+ / 9+ / 12+ min). O registro fica porque a causa não é adivinhável pelo YAML.
     #
-    # Tentativas 1 e 2 (2 vCPU só aqui; depois 8 vCPU na frota inteira) ficaram 40+ min e 9+ min em
-    # `queued` com `runner_name` VAZIO. Zero pickup, nenhum step executado.
+    # SÃO DUAS PRÉ-CONDIÇÕES, e cada uma só ficou visível depois de resolver a anterior:
     #
-    # CAUSA RAIZ: o repositório pertencia a `getloopscale`, que é uma conta PESSOAL (`type=User`),
-    # não uma organização. A doc da Blacksmith é explícita: "Blacksmith is limited to GitHub
-    # organizations and not available for personal repositories". Runner nenhum jamais seria
-    # provisionado, com qualquer label, em qualquer tamanho, com ou sem cartão cadastrado.
+    # (1) O REPO PRECISA PERTENCER A UMA ORGANIZAÇÃO. Estava em `getloopscale`, conta PESSOAL
+    #     (`type=User`). A doc é explícita: "Blacksmith is limited to GitHub organizations and
+    #     not available for personal repositories". Resolvido transferindo para a org `getloopscale`
+    #     (secrets e variables sobreviveram). NECESSÁRIO, mas NÃO suficiente — a 3ª tentativa,
+    #     já sob a org, falhou igual.
     #
-    # O que confundiu o diagnóstico por duas rodadas: o GitHub App instala numa conta pessoal e
-    # LÊ o repo normalmente — o Migration Wizard listava estes workflows e respondia "No changes
-    # to migrate". Ler o repo e ser servido por runners são coisas diferentes. A hipótese "faltou
-    # instalar o App" (registrada no #156) era falsa.
+    # (2) O GITHUB APP PRECISA ESTAR INSTALADO NA ORG QUE DONA O REPO. Instalação de App pertence
+    #     à CONTA, não ao repositório: ao transferir, o repo saiu de baixo da instalação que
+    #     existia em `getloopscale` e entrou numa org sem instalação alguma. Resolvido instalando
+    #     em github.com/apps/blacksmith-sh para `getloopscale` (repo_selection=all).
     #
-    # CORREÇÃO: repo transferido para a organização `getloopscale` (2026-07-27). Secrets e variables
-    # foram preservados na transferência.
+    # O QUE DESPISTOU O DIAGNÓSTICO POR TRÊS RODADAS: o Migration Wizard lê os repositórios pela
+    # SESSÃO OAUTH do usuário, não pela instalação do App. Por isso ele sempre listou estes
+    # workflows e respondeu "No changes to migrate" — mesmo com o repo numa conta pessoal e nenhum
+    # runner sendo servido. Ele atesta o `runs-on`, NÃO a integração.
     #
-    # SE VOLTAR A FICAR `queued` COM `runner_name` VAZIO: confira PRIMEIRO se o dono ainda é uma
-    # organização (`gh api repos/<owner>/loopmem --jq .owner.type`). Só depois investigue
-    # plano/billing ou IP allowlist (Settings > Security > IP allow list, IPs em
-    # docs.blacksmith.sh/blacksmith-administration/network-allowlisting).
+    # ORDEM DE VERIFICAÇÃO SE VOLTAR A FICAR `queued` COM `runner_name` VAZIO (barata → cara):
+    #   a) `gh api repos/<owner>/loopmem --jq .owner.type` → tem de ser "Organization"
+    #   b) `gh api orgs/<org>/installations` → tem de listar `blacksmith-sh` (exige admin:org)
+    #   c) Billing/plano ativo PARA ESSA ORG em app.blacksmith.sh (o cartão fica na conta e não
+    #      migra junto com o repo)
+    #   d) IP allow list da org (Settings > Security). Se habilitada, liberar 34.107.78.182,
+    #      63.181.86.27, 63.178.35.73 — causa documentada de "jobs not getting picked up".
+    # A label literal depende de `.github/actionlint.yaml`: sem ele o gate actionlint a rejeita
+    # em TODOS os workflows.
     #
-    # PERGUNTA QUE ESTE JOB RESPONDE: um runner efêmero provisiona `services:`? A doc da Blacksmith
-    # não cobre service containers em lugar nenhum. Os runners são VM-backed com Docker e KVM, então
-    # a expectativa é que sim — mas até este job passar isso é INFERÊNCIA. Se o `postgres` abaixo
-    # não subir, só este workflow volta ao self-hosted; os outros 5 não usam `services:`.
+    # PERGUNTA DO #156, ENFIM RESPONDIDA — SIM, runner efêmero provisiona `services:`. Medido no
+    # run 30306550648: `Initialize containers` OK, o pgvector subiu, `job.services.postgres.ports`
+    # resolveu a porta dinâmica, o schema aplicou e a suíte de contrato (1353 testes) passou.
+    # A doc da Blacksmith não cobre service containers em lugar nenhum — isto aqui é a evidência.
     runs-on: blacksmith-8vcpu-ubuntu-2404
     # Medido: max 28,8 min (baixa o modelo Xenova ~22 MB com 6 tentativas, aplica schema, roda contract 1353 testes + integration). 60 = ~2x o observado.
     timeout-minutes: 60
