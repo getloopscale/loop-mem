@@ -1,5 +1,25 @@
 # Claude Code ⇄ loopmem kit
 
+## Install (first-class Claude Code plugin — parity with REDACTED)
+
+```bash
+claude plugin marketplace add getloopscale/loop-mem
+claude plugin install loopmem@loopmem
+```
+
+On install, set your endpoint (and token if your deployment requires one):
+
+```bash
+claude plugin install loopmem@loopmem \
+  --config LOOPMEM_MEMORY_URL=https://app-dev.getloopscale.com \
+  --config LOOPMEM_MEMORY_PATH_PREFIX=/v1/memory
+```
+
+The plugin bundles the lifecycle hooks (auto-remember on Stop, PreCompact flush, per-prompt
+recall, secret-write block) + the loopmem MCP — the same UX as `REDACTED@REDACTED-plugins`. The legacy
+`install.sh` remains for manual setups; do not run both (double capture).
+
+
 A version-controlled companion kit that makes **Claude Code** use **loopmem** as its
 persistent memory layer, globally, across every project on the machine. Ships a hooks-first
 auto-memory spine plus an explicit MCP complement.
