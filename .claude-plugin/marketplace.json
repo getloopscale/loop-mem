@@ -1,0 +1,18 @@
+{
+  "name": "loopmem",
+  "owner": {
+    "name": "getloopscale",
+    "email": "supportloopscale.dev"
+  },
+  "metadata": {
+    "description": "Official loopmem plugin for Claude Code — managed three-tier memory with auto-capture + recall."
+  },
+  "plugins": [
+    {
+      "name": "loopmem",
+      "source": "./docs/claude-code-kit",
+      "description": "loopmem — the managed three-tier (User/Session/Agent) memory layer for Claude Code. Auto-captures durable facts (Stop summary + PreCompact flush), recalls relevant memory into context (UserPromptSubmit), and blocks secret writes — via lifecycle hooks + the loopmem MCP.",
+      "version": "0.54.0"
+    }
+  ]
+}
