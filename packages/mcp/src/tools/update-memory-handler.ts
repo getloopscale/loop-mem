@@ -13,7 +13,6 @@
  * @see ADR-0003 — ADD-only; @see ADR-M14-1 — Principal scope; edge EC-1 — order matters
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import { MemoryNotFound } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
 import { getScope } from 'loopmem-agent-core';

@@ -6,11 +6,11 @@
  * both keys silently.
  *
  */
+import type { Memory, ScopedMemory, MemoryItemWithScore } from 'loopmem/contract';
+import { withScope } from 'loopmem-agent-core';
 import { describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import type { Memory, ScopedMemory, MemoryItemWithScore } from 'loopmem/contract';
-import { withScope } from 'loopmem-agent-core';
 
 import { dispatch } from './dispatch.js';
 
