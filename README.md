@@ -38,7 +38,7 @@ Works with any LLM. No graph DB. No lock-in. Apache-2.0.
 
 | Document | What it covers |
 |---|---|
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Layer boundaries, the 13 DIP interfaces, write and search pipelines |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Layer boundaries, the DIP ports, write and search pipelines |
 | [`docs/RUNBOOK.md`](./docs/RUNBOOK.md) | Deployment, migrations, key rotation, incident response |
 | [`docs/EVALUATION.md`](./docs/EVALUATION.md) | How retrieval quality is measured, and against what |
 | [`docs/adrs/`](./docs/adrs/) | Architecture decision records |
@@ -90,8 +90,8 @@ const facts = await memory.user('alice').recall('UI preferences');
 - **OpenMemory drop-in** — `loopmem mcp --compat openmemory` serves the OpenMemory tool surface over SSE for Cursor / Claude Desktop / Windsurf / Cline
 - **Selectable embedder** — `LOOPMEM_EMBEDDER=local` (on-device Xenova MiniLM) or `openai` (`text-embedding-3-small`, no on-device model)
 - **Docker-ready** — distroless image < 200 MB with healthcheck
-- **Observable** — 16 OpenTelemetry events + per-handler spans
-- **Tested** — ~970 contract/unit tests + 540+ integration tests against real pgvector, across 270+ test files
+- **Observable** — 56 typed OpenTelemetry events + per-handler spans
+- **Tested** — ~970 contract/unit tests + 540+ integration tests against real pgvector, across 400+ test files
 
 ## Requirements
 
@@ -102,29 +102,30 @@ const facts = await memory.user('alice').recall('UI preferences');
 | An LLM API key | — | Fact extraction and reflection. Any OpenAI-compatible endpoint works via `OPENAI_BASE_URL` |
 | An embedder | — | On-device by default (no key needed); OpenAI embeddings optional — see [Quickstart](#quickstart) |
 
-`pnpm` is required to build from source (this is a pnpm workspace); consuming the published package needs only npm.
+`pnpm` is required to build from source — this is a pnpm workspace, so `npm install` will not wire the packages correctly.
 
 ## Quickstart
 
-```bash
-# 1. Install
-npm install loopmem
+> **How this ships today.** The server, the MCP server and the `loopmem` CLI are distributed as a
+> **Docker image** — they are not an npm binary. The npm package `loopmem` is the
+> **TypeScript SDK**, and it is **not published yet** (see [Status](#status)); until it is, use the
+> SDK by cloning the repo — see [Contributing](#contributing).
 
-# 2. Start Postgres + pgvector
+```bash
+# 1. Start Postgres + pgvector
 docker run -d --name pgvector -e POSTGRES_USER=loopmem -e POSTGRES_PASSWORD=loopmem \
   -e POSTGRES_DB=loopmem -p 5432:5432 ankane/pgvector:v0.5.1
 
-# 3. Configure
-cp .env.example .env
-# Set OPENAI_API_KEY (required) and LOOPMEM_API_KEY (optional, enables auth)
-
-# 4. Apply schema
-export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5432/loopmem
-npm run db:push
-
-# 5. Start
-npx loopmem server
+# 2. Start the server — it applies pending migrations before it binds the port
+docker run -p 8080:8080 \
+  -e LOOPMEM_PG_URI=postgresql://loopmem:loopmem@host.docker.internal:5432/loopmem \
+  -e OPENAI_API_KEY=sk-... \
+  -e LOOPMEM_EMBEDDER=openai \
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
+
+On Linux, replace `host.docker.internal` with the host IP or run both containers on one Docker
+network. From a clone, the equivalent of step 2 is `pnpm run build && node dist/agent-tools/cli.js server`.
 
 **Embedder selection** — set `LOOPMEM_EMBEDDER`:
 
@@ -281,8 +282,8 @@ Add `loopmem` to your project-local `.mcp.json` (Claude Code reads this file fro
 {
   "mcpServers": {
     "loopmem": {
-      "command": "npx",
-      "args": ["loopmem", "mcp"],
+      "command": "node",
+      "args": ["/absolute/path/to/loopmem/dist/agent-tools/cli.js", "mcp"],
       "env": {
         "LOOPMEM_PG_URI": "postgresql://loopmem:loopmem@localhost:5432/loopmem",
         "OPENAI_API_KEY": "sk-..."
@@ -291,6 +292,10 @@ Add `loopmem` to your project-local `.mcp.json` (Claude Code reads this file fro
   }
 }
 ```
+
+The path points at a **build from a clone** (`pnpm install && pnpm run build`). There is no npm
+binary to `npx` — see [Quickstart](#quickstart). To run the MCP server from the Docker image
+instead, use the streamable-HTTP transport below rather than stdio.
 
 `OPENAI_BASE_URL` is honored for OpenAI-compatible gateways — e.g. point at OpenRouter with `OPENAI_BASE_URL=https://openrouter.ai/api/v1` to use the free local-embedder + an OpenRouter chat model.
 
@@ -366,6 +371,10 @@ vulnerable image is never published. Exemptions go through [`.trivyignore`](./.t
 
 ## CLI
 
+`loopmem` ships **inside the Docker image**, not as an npm binary. Run it either from a clone
+(`node dist/agent-tools/cli.js <subcommand>`) or against the image by overriding the entrypoint —
+see [Docker](#docker). The commands below are written as `loopmem <subcommand>` for readability.
+
 ```bash
 loopmem server                      # Start REST API
 loopmem mcp                         # Start MCP server (native verbs)
@@ -409,17 +418,21 @@ Both keys are valid simultaneously between steps 1 and 3 — no downtime window.
 
 ## Architecture
 
+A pnpm workspace. `loopmem` (the SDK) is `packages/core`; everything else is internal.
+
 ```
-src/
-├── core/              Contracts + types (no I/O)
-│   ├── dip/           13 DIP interfaces
-│   ├── extraction/    8-phase write pipeline
-│   └── retrieval/     9-step hybrid search
-├── local/             Postgres + pgvector (15 migrations)
-├── server/            Hono REST + auth + rate-limit + CORS
-├── agent-tools/       MCP server (stdio + HTTP)
-├── embedders/         Local transformer (MiniLM, 384-dim)
-└── llms/              OpenAI-compatible client
+packages/
+├── core/              loopmem — the SDK (the only published package)
+│   └── src/
+│       ├── domain/dip/          23 DIP ports (one module per port)
+│       ├── domain/extraction/   8-phase write pipeline
+│       ├── domain/retrieval/    9-step hybrid search
+│       └── infrastructure/db/   Postgres + pgvector (29 migrations)
+├── api/               Hono REST + auth + rate-limit + CORS
+├── mcp/               MCP server (stdio + HTTP + OpenMemory-compatible SSE)
+├── cli/               loopmem CLI (shipped in the Docker image, not on npm)
+├── agent-core/        Helpers shared by cli and mcp
+└── eval/              Retrieval-quality harness
 ```
 
 **Write path:**
@@ -432,7 +445,7 @@ Text → Context → Retrieve existing → LLM extract → Embed → Dedup → P
 Query → Embed → Semantic ANN → BM25 → Entity boost → Score → Threshold → Format
 ```
 
-Layer boundaries, the 13 DIP interfaces and each pipeline phase are documented in
+Layer boundaries, every DIP port and each pipeline phase are documented in
 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md). Decisions and their rationale live in
 [`docs/adrs/`](./docs/adrs/).
 
@@ -448,11 +461,11 @@ npm run lint                # Zero warnings
 | Metric | Value |
 |---|---|
 | Contract / unit tests | ~970 passing |
-| Test files | 270+ |
+| Test files | 400+ |
 | Integration tests | 540+ (against `ankane/pgvector:v0.5.1`) |
 | Source lines | ~20,000 |
 | DIP interfaces | 13 |
-| Migrations | 18 |
+| Migrations | 29 |
 
 How retrieval quality is measured — datasets, judges, and what the numbers do and do not mean —
 is in [`docs/EVALUATION.md`](./docs/EVALUATION.md). Deployment, migrations, key rotation and
@@ -493,8 +506,8 @@ hosted plan, and a **plain-Postgres** deployment. LoopMem itself is
 | v0.7 | Episodic → semantic distillation | **Shipped** |
 | v1.1 | Multi-peer + bi-temporal | **Shipped** |
 | v1.5 | Semantic recall cache | **Shipped** |
-| v0.5 | OpenMemory MCP-shape compatibility (drop-in over SSE) | **Shipped** |
-| v0.6 | Selectable embedder (`LOOPMEM_EMBEDDER` local / OpenAI) | **Shipped** |
+| — | OpenMemory MCP-shape compatibility (drop-in over SSE) | **Shipped** |
+| — | Selectable embedder (`LOOPMEM_EMBEDDER` local / OpenAI) | **Shipped** |
 | v1.0 | Contract stable / production-ready | In progress |
 | — | Agentic tool-use + injection/command safety sandbox | Planned |
 | — | Layered config + `loopmem config` subcommand | Planned |
@@ -504,7 +517,7 @@ hosted plan, and a **plain-Postgres** deployment. LoopMem itself is
 
 ## Status
 
-> **Pre-release — and honest about it.** Feature-complete for the core use case and validated across 107 end-to-end scenarios (REST, MCP, CLI, browser), plus continuous real-usage evidence: our own team runs on it. Not yet published to npm. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it — we would just rather say that plainly than print a badge we can't defend yet.
+> **Pre-release — and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. Not yet published to npm. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it — we would just rather say that plainly than print a badge we can't defend yet.
 
 ## Support
 
