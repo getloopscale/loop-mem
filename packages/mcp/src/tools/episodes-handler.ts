@@ -11,13 +11,13 @@
  * @see packages/core/src/domain/episode.ts — EpisodeListOptions / EpisodePage
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import type { EpisodeListOptions, Memory, MemoryItem } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from 'loopmem-agent-core';
-import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './episodes-schema.js';
+import { workspaceScopedMemory } from './workspace-scoped-memory.js';
+
 
 export { TOOL_NAME };
 
