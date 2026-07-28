@@ -6,12 +6,12 @@
  * delete tool maps to forget-per-id; return shapes are OpenMemory-parity
  * JSON-string text content.
  */
-import { describe, expect, it, vi } from 'vitest';
-import { mock } from 'vitest-mock-extended';
 
 import type { Memory, ScopedMemory } from 'loopmem/contract';
 import type { MemoryItem, MemoryItemWithScore } from 'loopmem/contract';
 import { withScope } from 'loopmem-agent-core';
+import { describe, expect, it, vi } from 'vitest';
+import { mock } from 'vitest-mock-extended';
 
 import {
   ADD_MEMORIES,
