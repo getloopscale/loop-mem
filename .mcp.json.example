@@ -5,7 +5,7 @@
     "themory": {
       "command": "node",
       "args": [
-        "<HOME>/Projetos/getloopscale/loop-mem/dist/agent-tools/cli.js",
+        "/absolute/path/to/loopmem/dist/agent-tools/cli.js",
         "mcp"
       ],
       "env": {
