@@ -32,8 +32,8 @@ services:
     # THEMORY_IMAGE override exists so the T3.5 GOAL TEST (and any operator
     # running the compose against a locally-built image) can point at
     # `themory:dev` without forking this file. Default keeps the public
-    # Docker Hub coordinate (also available at ghcr.io/getloopscale/themory).
-    image: ${THEMORY_IMAGE:-getloopscale/themory:${VERSION:-0.2.0}}
+    # Docker Hub coordinate (also available at ghcr.io/getloopscale/loop-mem).
+    image: ${THEMORY_IMAGE:-getloopscale/loop-mem:${VERSION:-0.2.0}}
     container_name: themory_app
     restart: unless-stopped
     depends_on:
