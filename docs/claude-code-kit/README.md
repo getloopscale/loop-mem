@@ -1,6 +1,6 @@
 # Claude Code ⇄ loopmem kit
 
-## Install (first-class Claude Code plugin — parity with REDACTED)
+## Install (first-class Claude Code plugin)
 
 ```bash
 claude plugin marketplace add getloopscale/loop-mem
@@ -16,18 +16,13 @@ claude plugin install loopmem@loopmem \
 ```
 
 The plugin bundles the lifecycle hooks (auto-remember on Stop, PreCompact flush, per-prompt
-recall, secret-write block) + the loopmem MCP — the same UX as `REDACTED@REDACTED-plugins`. The legacy
+recall, secret-write block) + the loopmem MCP — the standard plugin UX. The legacy
 `install.sh` remains for manual setups; do not run both (double capture).
 
 
 A version-controlled companion kit that makes **Claude Code** use **loopmem** as its
 persistent memory layer, globally, across every project on the machine. Ships a hooks-first
 auto-memory spine plus an explicit MCP complement.
-
-> Grounded in the M6 blueprint
-> [`knowledge-base/discoveries/blueprints/claude-code-loopmem-integration-blueprint.md`](../../knowledge-base/discoveries/blueprints/claude-code-loopmem-integration-blueprint.md)
-> and the M6 plan
-> [`knowledge-base/plans/claude-code-memory-integration-plan.md`](../../knowledge-base/plans/claude-code-memory-integration-plan.md).
 
 ## Why hooks first (the core finding)
 

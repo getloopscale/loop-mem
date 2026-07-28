@@ -1,8 +1,8 @@
-# M21 e2e-qa — REDACTED LongMemEval methodology on LoopMem (counter-proof)
+# M21 e2e-qa — LongMemEval methodology on LoopMem (counter-proof)
 
-A faithful replica of REDACTED's `memory-benchmarks/benchmarks/longmemeval` end-to-end QA
-eval — ingest → recall → generate → **binary LLM-judge** → accuracy — but wired to
-**LoopMem** instead of the REDACTED SDK. Its purpose is a **counter-proof**: cross-validate
+A faithful replica of the published LongMemEval end-to-end QA
+eval — ingest → recall → generate → **binary LLM-judge** → accuracy — wired to
+**LoopMem**. Its purpose is a **counter-proof**: cross-validate
 LoopMem's per-stage eval (extraction precision/recall ≈ 0.64/0.72) against an
 independent, established end-to-end methodology.
 
@@ -54,18 +54,18 @@ discipline** and **knowledge-update recency** — which only an end-to-end eval 
 
 ## Honest disclosure (REQUIRED READING)
 
-- **Model = `openai/gpt-4o-mini`**, NOT REDACTED's published `gpt-5`. This number is **NOT
-  leaderboard-comparable** to REDACTED's ~91% LOCOMO figure — different model, different dataset
-  (LongMemEval-oracle vs LOCOMO), freshly dim-migrated DB. It measures whether *LoopMem*
-  answers LongMemEval questions, not a REDACTED-vs-LoopMem race.
+- **Model = `openai/gpt-4o-mini`**, a small/cheap model. This number is **NOT
+  leaderboard-comparable** to any published figure — different model, different dataset,
+  freshly dim-migrated DB. It measures whether *LoopMem* answers LongMemEval questions.
+  It is not a comparison against any other system.
 - **Subset N = 12**, deterministic (first-match per bucket: 3 `_abs` + temporal×2 +
   multi-session×2 + knowledge-update×2 + single-session preference/user/assistant×1). Small
   N → single-example per-type cells (e.g. 0/1 preference) are not statistically meaningful
   in isolation.
 - **Ingestion cap = 40 turns/example** (median oracle haystack ≈ 23 turns, so the cap bit
-  only the largest); `temperature=0` for both answerer and judge; judge = REDACTED's binary
+  only the largest); `temperature=0` for both answerer and judge; judge = the standard binary
   rubric with the anti-"no"-bias check.
-- Dataset = the REDACTED reference clone `longmemeval_oracle.json` (gitignored). The harness
+- Dataset = `longmemeval_oracle.json`, supplied out-of-tree (not committed). The harness
   SKIPs cleanly when the dataset or the LLM key is absent.
 
 ## Reproduce
@@ -76,6 +76,6 @@ export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5442/loopmem
 pnpm --filter loopmem-eval eval:e2e-qa      # key-gated; SKIPs cleanly without a key
 ```
 
-Harness: `packages/eval/src/stages/e2e-qa/` (`run.ts` 4-phase, `prompts.ts` REDACTED answer+judge,
+Harness: `packages/eval/src/stages/e2e-qa/` (`run.ts` 4-phase, `prompts.ts` answer+judge,
 `longmemeval-loader.ts` Zod loader + deterministic subset, `report.ts` aggregation).
 Run date: 2026-07-25. Cost: ~US$ few cents (gpt-4o-mini, N=12, oracle haystacks).
