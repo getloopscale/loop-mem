@@ -13,13 +13,13 @@
  * @see ADR D4 — reuse memoryFromCtx
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import type { Memory } from 'loopmem/contract';
 import { memoryFromCtx } from 'loopmem/loopzero';
 import { getScope } from 'loopmem-agent-core';
-import { workspaceScopedMemory } from './workspace-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './reflect-schema.js';
+import { workspaceScopedMemory } from './workspace-scoped-memory.js';
+
 
 export { TOOL_NAME };
 
