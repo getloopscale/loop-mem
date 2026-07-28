@@ -84,6 +84,17 @@ jobs:
   image:
     uses: ./.github/workflows/build-publish.yml
     with:
+      # `loopmem`, nao `loopmem`: e o nome do repositorio, que e o padrao dos
+      # irmaos (looptrace -> looptrace, looprag -> looprag, loopdb -> loopdb).
+      #
+      # O pacote antigo `ghcr.io/getloopscale/loopmem` NAO e apagado — as tags
+      # historicas seguem puxaveis; ele so deixa de receber builds novos.
+      #
+      # ATENCAO AO CONSUMIDOR: o reconciliador do host puxa este nome por default
+      # (dev/loopmem/reconcile.sh). Renomear aqui sem atualizar la nao quebra
+      # nada visivelmente — o host simplesmente para de receber versao nova,
+      # convergindo para sempre na ultima imagem antiga. Falha silenciosa. A troca
+      # do reconciliador vem DEPOIS do primeiro build com o nome novo, nunca antes.
       image: loopmem
       dockerfile: ./Dockerfile
       context: .
@@ -92,7 +103,10 @@ jobs:
       # namespace errado. A imagem passa a ser `ghcr.io/getloopscale/loopmem`.
       registry: ghcr.io/getloopscale
       trivy: true
-      dockerhub_image: getloopscale/loopmem   # pushed only when the DOCKERHUB_TOKEN secret is set
+      # Alinhado ao GHCR pelo mesmo motivo. Dormente hoje: sem DOCKERHUB_TOKEN o
+      # step de login e pulado e nada e empurrado para o Docker Hub — nenhum dos
+      # projetos irmaos publica la.
+      dockerhub_image: getloopscale/loop-mem   # pushed only when the DOCKERHUB_TOKEN secret is set
       # Assinar SEMPRE — inclusive em develop. O reconciliador do host puxa
       # `:develop` a cada 5 min, entao era exatamente o artefato em execucao que
       # nao tinha assinatura: a garantia existia no canal de release, que nao e o
