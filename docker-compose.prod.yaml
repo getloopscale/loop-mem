@@ -31,9 +31,18 @@ services:
   loopmem:
     # LOOPMEM_IMAGE override exists so the T3.5 GOAL TEST (and any operator
     # running the compose against a locally-built image) can point at
-    # `loopmem:dev` without forking this file. Default keeps the public
-    # Docker Hub coordinate (also available at ghcr.io/getloopscale/loop-mem).
-    image: ${LOOPMEM_IMAGE:-getloopscale/loop-mem:${VERSION:-0.2.0}}
+    # `loopmem:dev` without forking this file.
+    #
+    # O default aponta para o GHCR porque e o unico registry para onde publicamos.
+    # Ate 2026-07-28 este default era `getloopscale/loop-mem:0.2.0` — uma coordenada
+    # de Docker Hub que NUNCA existiu: nao ha credencial DOCKERHUB_* configurada,
+    # entao o passo de push era pulado em silencio, e quem seguia este arquivo
+    # recebia `manifest unknown`.
+    #
+    # `latest` como default de VERSION: medido, as tags versionadas ainda nao
+    # existem sob o nome novo (`0.56.0` nao resolve; `latest` e `develop` sim).
+    # Fixe VERSION assim que a primeira release versionada for publicada.
+    image: ${LOOPMEM_IMAGE:-ghcr.io/getloopscale/loop-mem:${VERSION:-latest}}
     container_name: loopmem_app
     restart: unless-stopped
     depends_on:
