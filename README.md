@@ -350,13 +350,13 @@ docker run --rm --entrypoint /nodejs/bin/node \
 
 ## CI/CD
 
-Every release image is **cosign-signed with identity-pinned verification** and ships an **SBOM + SLSA provenance** — so you can verify what you pull. Images publish to GHCR (and Docker Hub) automatically on each version tag.
+Every release image is **cosign-signed with identity-pinned verification** and ships an **SBOM + SLSA provenance** — so you can verify what you pull. Images publish to GHCR automatically on each version tag.
 
 | Trigger | Channel | Result |
 |---|---|---|
-| push to `develop` | preview | `ghcr.io/getloopscale/loop-mem:develop` (+ `:develop-<short>`) |
-| semver tag `v*` | release | `ghcr.io/getloopscale/loop-mem:<version>` — **cosign-signed + identity-pinned verify** + SBOM/SLSA (+ Docker Hub `getloopscale/loop-mem` when `DOCKERHUB_TOKEN` is set) |
-| manual dispatch | smoke | unsigned build |
+| push to `develop` | preview | `ghcr.io/getloopscale/loop-mem:develop` (+ `:develop-<short>`) — **cosign-signed** |
+| semver tag `v*` | release | `ghcr.io/getloopscale/loop-mem:<version>` — **cosign-signed + identity-pinned verify** + SBOM/SLSA attestations |
+| manual dispatch | smoke | same build as `develop`, **cosign-signed** (signing is unconditional) |
 
 > **Image renamed (2026-07-28): `loopmem` → `loopmem`.** The image now carries the repository
 > name, matching every sibling project (`looptrace`, `looprag`, `loopdb`).
