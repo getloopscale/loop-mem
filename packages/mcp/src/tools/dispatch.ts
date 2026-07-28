@@ -10,23 +10,22 @@
  * @see MCP spec 2025-11-25 § Error Handling
  */
 import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import type { Memory, MemoryEntityStore, RecallTraceStore } from 'loopmem/contract';
 import { classifyError, UnknownToolError } from 'loopmem-agent-core';
 
 import { addSkillHandler, TOOL_NAME as ADD_SKILL } from './add-skill-handler.js';
+import { deleteEntitiesHandler, TOOL_NAME as DELETE_ENTITIES } from './delete-entities-handler.js';
 import { episodesHandler, TOOL_NAME as EPISODES } from './episodes-handler.js';
 import { executeSkillHandler, TOOL_NAME as EXECUTE_SKILL } from './execute-skill-handler.js';
+import { explainRecallHandler, TOOL_NAME as EXPLAIN_RECALL } from './explain-recall-handler.js';
 import { forgetHandler, TOOL_NAME as FORGET } from './forget-handler.js';
 import { forgetSkillHandler, TOOL_NAME as FORGET_SKILL } from './forget-skill-handler.js';
-import { recallHandler, TOOL_NAME as RECALL } from './recall-handler.js';
-import { reflectHandler, TOOL_NAME as REFLECT } from './reflect-handler.js';
-import { explainRecallHandler, TOOL_NAME as EXPLAIN_RECALL } from './explain-recall-handler.js';
-import { rememberHandler, TOOL_NAME as REMEMBER } from './remember-handler.js';
 import { getMemoryHandler, TOOL_NAME as GET_MEMORY } from './get-memory-handler.js';
 import { listEntitiesHandler, TOOL_NAME as LIST_ENTITIES } from './list-entities-handler.js';
+import { recallHandler, TOOL_NAME as RECALL } from './recall-handler.js';
+import { reflectHandler, TOOL_NAME as REFLECT } from './reflect-handler.js';
+import { rememberHandler, TOOL_NAME as REMEMBER } from './remember-handler.js';
 import { updateMemoryHandler, TOOL_NAME as UPDATE_MEMORY } from './update-memory-handler.js';
-import { deleteEntitiesHandler, TOOL_NAME as DELETE_ENTITIES } from './delete-entities-handler.js';
 
 type HandlerFn = (
   args: unknown,

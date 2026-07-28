@@ -11,12 +11,12 @@
  * @see ADR D4 — reuse memoryFromCtx
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import type { Memory } from 'loopmem/contract';
 import type { RememberOptions } from 'loopmem/contract';
-import { routeScopedMemory } from './route-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './remember-schema.js';
+import { routeScopedMemory } from './route-scoped-memory.js';
+
 
 export { TOOL_NAME };
 

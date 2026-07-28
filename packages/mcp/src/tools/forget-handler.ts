@@ -22,13 +22,13 @@
  * @see EC-14 — forget unknown-id idempotent
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import { MemoryNotFound } from 'loopmem/contract';
 import type { Memory } from 'loopmem/contract';
 import { getScope } from 'loopmem-agent-core';
-import { routeScopedMemory } from './route-scoped-memory.js';
 
 import { INPUT_SCHEMA, TOOL_NAME } from './forget-schema.js';
+import { routeScopedMemory } from './route-scoped-memory.js';
+
 
 export { TOOL_NAME };
 

@@ -9,7 +9,6 @@
  * @see packages/api/src/server/handlers/recall-traces.ts (S2 REST twin)
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
 import { DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 import type { Memory, RecallTraceStore } from 'loopmem/contract';
 import { getScope } from 'loopmem-agent-core';
