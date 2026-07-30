@@ -1,5 +1,5 @@
 # Image publish.
-#   develop push → build ./Dockerfile → ghcr.io/getloopscale/themory:develop (+ :develop-<sha>)
+#   develop push → build ./Dockerfile → ghcr.io/getloopscale/loop-mem:develop (+ :develop-<sha>)
 #                  atrás do gate Trivy CRITICAL/HIGH.
 #   v* tag       → :X.Y.Z + :X.Y + :latest, SBOM + SLSA + keyless cosign.
 #
@@ -159,7 +159,8 @@ jobs:
       context: .
       # Namespace do NOVO dono. Um run de `getloopscale` recebe GITHUB_TOKEN de outro escopo e não
       # tem push em `ghcr.io/getloopscale` — deixar no default publicaria (ou tentaria publicar) no
-      # namespace errado. A imagem passa a ser `ghcr.io/getloopscale/themory`.
+      # namespace errado. A imagem e `ghcr.io/getloopscale/loop-mem` (nome do repositorio;
+      # `themory` foi o nome ANTIGO e nao resolve mais — medido, nem `:develop` nem tag alguma).
       registry: ghcr.io/getloopscale
       trivy: true
       sign: true
