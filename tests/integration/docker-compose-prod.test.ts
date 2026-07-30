@@ -57,6 +57,9 @@ describe.skipIf(!hasDockerCompose() || !existsSync(COMPOSE_FILE))(
       // Default version interpolation must surface in resolved output.
       // Docker Hub is now the primary registry (LOOPMEM_IMAGE default
       // `getloopscale/loopmem:<version>`); GHCR is the documented alternative.
+      // `ghcr.io/getloopscale/loop-mem` — o nome do repositorio, que e o que o `publish` empurra e o
+      // que o host de fato roda. MEDIDO: `ghcr.io/getloopscale/loopmem:develop` NAO existe. O Docker Hub
+      // (`getloopscale/loopmem`) esta dormente: nenhum irmao publica la, por falta de `DOCKERHUB_TOKEN`.
       expect(result.stdout).toMatch(/getloopscale\/loopmem:\S+/);
     }, 15_000);
 
