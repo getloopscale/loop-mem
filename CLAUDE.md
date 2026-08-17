@@ -41,7 +41,12 @@ Rastreabilidade é parte do contrato, não opcional. Cada decisão de gravar/ign
 
 # CLAUDE.md — TheMemory
 
-Contract between Claude and the **TheMemory / `loopmem`** project (the **managed memory** community auxiliary of [LoopScale](../CLAUDE.md)). Read this file **and** the root `CLAUDE.md` before editing anything here.
+Contract between Claude and the **TheMemory / `loopmem`** project (the **managed memory** community auxiliary of [LoopScale](https://getloopscale.com)). Read this file **and** the global engineering contract (`~/.claude/CLAUDE.md`) before editing anything here.
+
+> **Layout note (polyrepo).** There is no monorepo-root `CLAUDE.md` anymore. This repo lives at
+> `loopscale-platform/loopmem`; sibling groups are `loopscale-platform/*` (engine, cloud, data products),
+> `loopzero-framework/*` (framework, SDK, UI) and `getloopscale-labs/*`. Cross-repo links below are
+> relative to that layout.
 
 This file layers TheMemory-specific rules on top of the workspace-level and global engineering contracts.
 
@@ -179,9 +184,9 @@ Honest classification (Rule 3 + Rule 10):
 
 ## What this project is
 
-`loopmem` (TheMemory) is the **managed three-tier memory layer** of the [LoopScale](https://getloopscale.com) ecosystem. **vector-based hybrid architecture** (vector + LLM fact extraction + hybrid retrieval), with three scope tiers (**User / Session / Agent**), shipping in two runtimes (**local** Postgres + pgvector for dev/CI, **LoopScaleCloud-managed** for production). **Apache-2.0-licensed.** Native to [LoopZero](../loopzero) by design.
+`loopmem` (TheMemory) is the **managed three-tier memory layer** of the [LoopScale](https://getloopscale.com) ecosystem. **vector-based hybrid architecture** (vector + LLM fact extraction + hybrid retrieval), with three scope tiers (**User / Session / Agent**), shipping in two runtimes (**local** Postgres + pgvector for dev/CI, **LoopScaleCloud-managed** for production). **Apache-2.0-licensed.** Native to [LoopZero](../../loopzero-framework/loopzero) by design.
 
-Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`](../loopzero-sdk) and [`loopzero-ui`](../loopscale-ui). **Pre-release** (contract being locked; no package published yet) — single exception to the monorepo's "every product is production-ready" claim (2026-05-15 lock).
+Positioned as a **Community auxiliary** of LoopScale, alongside [`loopscale-sdk`](../../loopzero-framework/loopzero-sdk) and [`loopzero-ui`](../../loopzero-framework/loopzero-ui). **Pre-release** (contract being locked; no package published yet) — single exception to the monorepo's "every product is production-ready" claim (2026-05-15 lock).
 
 **Strategic positioning:** the managed memory line item on the LoopScaleCloud invoice. Analog: Vercel KV ↔ Vercel. Lock-in to LoopZero + LoopScaleCloud is a deliberate feature, not an accident — see `## Architectural Decisions Locked` below.
 
@@ -274,7 +279,7 @@ The `production-ready` token was historically blocked by two hard gates per `dog
 
 ## Voice and Tone
 
-**Locked 2026-05-21** (Option A strategic review — 7th OSS adopter, completing the monorepo's voice contract). TheMemory has adopted the aspirational voice originally scoped to LoopZero. The operational guide — three communication layers (HERO / BODY / DEEP DIVE), vocabulary translation, banned terms list, storytelling rules, before/after examples — lives in [`../loopzero/CLAUDE.md`](../loopzero/CLAUDE.md). Read it before writing any public copy for this project. This file does not duplicate it.
+**Locked 2026-05-21** (Option A strategic review — 7th OSS adopter, completing the monorepo's voice contract). TheMemory has adopted the aspirational voice originally scoped to LoopZero. The operational guide — three communication layers (HERO / BODY / DEEP DIVE), vocabulary translation, banned terms list, storytelling rules, before/after examples — lives in [`../../loopzero-framework/loopzero/CLAUDE.md`](../../loopzero-framework/loopzero/CLAUDE.md). Read it before writing any public copy for this project. This file does not duplicate it.
 
 **Applies to:**
 
@@ -299,7 +304,7 @@ The `production-ready` token was historically blocked by two hard gates per `dog
 - **Pre-release is honest** — never claim production-ready until the owner explicitly declares v1.0 (both technical gates are resolved as of 2026-07-20 per ADR-0020; the label is now an owner call, not a blocker). No comparative "faster-than" claim without satisfying `public-copy.md § 4` in full. Breaks the consistency with the other 6 sub-projects' "production" status deliberately.
 - **Cross-Project Rule 9 (Cloud abstraction)** — cloud runtime user-copy says `memory store`, NEVER a vendor name / `pgvector` / `vector engine` / `vector store engine` etc.
 
-If a piece of TheMemory copy contradicts the locked narrative in [`../CLAUDE.md`](../CLAUDE.md) or the operational rules in [`../loopzero/CLAUDE.md`](../loopzero/CLAUDE.md), the root and LoopZero rules win — surface the conflict before publishing.
+If a piece of TheMemory copy contradicts the operational rules in [`../../loopzero-framework/loopzero/CLAUDE.md`](../../loopzero-framework/loopzero/CLAUDE.md), the LoopZero rules win — surface the conflict before publishing. (The monorepo-root `CLAUDE.md` that used to hold the locked narrative no longer exists after the polyrepo split; LoopZero is the surviving source for voice and narrative.)
 
 ---
 
@@ -458,10 +463,10 @@ Detailed history of infrastructure cycles. Source-of-truth for "what landed when
 | Pillar | Project | Current integration (verify before claiming) |
 | --- | --- | --- |
 | Apex (runtime) | [LoopScaleCloud](../loopscale) | Cloud runtime depends on LoopScale GA. No code today. v0.5 milestone. |
-| Framework | [LoopZero](../loopzero) | `loopmem/loopzero` subpath ships v0.2 PR-A (PR #11). `memoryFromCtx(ctx, memory)` auto-scopes via structural typing (zero peer-dep, ADR D1). T4.1-T4.4 + T5.1 in sibling `loopzero` repo PR-B pending. |
-| Harness | [`loopscale-sdk`](../loopzero-sdk) | `loopmem/agent-tools` exposes 4 verbs as MCP tools consumable by any MCP-aware agent loop. `loopscale-sdk` already ships its own `MemoryAdapter` interface + 3 adapter packages (2026-05-20) — different surface; TheMemory is the runtime, not the adapter. Future: `loopscale-sdk` may accept TheMemory as a `MemoryAdapter` target. |
-| UI | [`loopzero-ui`](../loopscale-ui) | `MemoryEditor` primitive already exists in `loopzero-ui` (one of 81 primitives). Natural consumer of TheMemory's API. No wiring today. |
-| Coding assistant | [`loopcode`](../loopcode) | LoopCode has its own memory subsystem (`crates/loopscale-infra-memory/`). Different domain — no shared code planned. |
+| Framework | [LoopZero](../../loopzero-framework/loopzero) | `loopmem/loopzero` subpath ships v0.2 PR-A (PR #11). `memoryFromCtx(ctx, memory)` auto-scopes via structural typing (zero peer-dep, ADR D1). T4.1-T4.4 + T5.1 in sibling `loopzero` repo PR-B pending. |
+| Harness | [`loopscale-sdk`](../../loopzero-framework/loopzero-sdk) | `loopmem/agent-tools` exposes 4 verbs as MCP tools consumable by any MCP-aware agent loop. `loopscale-sdk` already ships its own `MemoryAdapter` interface + 3 adapter packages (2026-05-20) — different surface; TheMemory is the runtime, not the adapter. Future: `loopscale-sdk` may accept TheMemory as a `MemoryAdapter` target. |
+| UI | [`loopzero-ui`](../../loopzero-framework/loopzero-ui) | `MemoryEditor` primitive already exists in `loopzero-ui` (one of 81 primitives). Natural consumer of TheMemory's API. No wiring today. |
+| Coding assistant | [`loopcode`](../../getloopscale-labs/LoopCode) | LoopCode has its own memory subsystem (`crates/loopscale-infra-memory/`). Different domain — no shared code planned. |
 
 > "Do not invent integration that does not exist yet." (Root `CLAUDE.md` Cross-Project Rule 2.) Verify the actual import / dependency before claiming wiring exists in copy.
 
