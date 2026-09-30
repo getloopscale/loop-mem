@@ -38,6 +38,12 @@ interface Session {
    * set it, so the cycle cannot start from either direction.
    */
   stopping: boolean;
+  /**
+   * The authenticated principal that opened the session, or `undefined` when the
+   * transport runs without auth. A request naming this session under another
+   * principal is answered 404, exactly like an unknown id (getloopscale/loop-runtime#477).
+   */
+  readonly owner: string | undefined;
 }
 
 /** Reads the session header, tolerating node's `string | string[]` typing. */
@@ -70,12 +76,15 @@ export class McpSessionRegistry {
   async resolve(
     req: IncomingMessage,
     res: ServerResponse,
+    owner?: string,
   ): Promise<StreamableHTTPServerTransport | undefined> {
     const sessionId = readSessionId(req);
-    if (sessionId === undefined) return this.open(res);
+    if (sessionId === undefined) return this.open(res, owner);
 
+    // A session belongs to the principal that opened it. Another principal presenting its id
+    // gets the same 404 as an unknown id — never a hint that the session exists.
     const existing = this.sessions.get(sessionId);
-    if (existing !== undefined) return existing.transport;
+    if (existing !== undefined && existing.owner === owner) return existing.transport;
 
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(
@@ -121,12 +130,13 @@ export class McpSessionRegistry {
     void session.server.stop();
   }
 
-  private async open(res: ServerResponse): Promise<StreamableHTTPServerTransport> {
+  private async open(res: ServerResponse, owner: string | undefined): Promise<StreamableHTTPServerTransport> {
     const server = this.createServer();
     const session: Session = {
       transport: undefined as unknown as StreamableHTTPServerTransport,
       server,
       stopping: false,
+      owner,
     };
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => randomUUID(),
