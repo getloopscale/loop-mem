@@ -18,6 +18,7 @@
  * @see Plan loopmem-standalone-p0 § ADR D12
  * @see Plan loopmem-standalone-p0-fixes-cycle-1 § ADR D1 + EC-2
  */
+import { MemoryEvidenceSchema } from 'loopmem/contract';
 import { z } from 'zod';
 
 const SCOPE_KEYS = ['userId', 'sessionId', 'agentId'] as const;
@@ -50,6 +51,10 @@ export const RememberBody = z
     ...ScopeFields,
     text: z.string().min(1),
     infer: z.boolean().optional(),
+    evidence: MemoryEvidenceSchema.optional(),
+    idempotencyKey: z.string().trim().min(1).max(256).optional(),
+    expiresAt: z.string().datetime({offset:true}).optional(),
+    strictExtraction: z.boolean().optional(),
     attributedTo: z.string().min(1).optional(),
     metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
     /**
