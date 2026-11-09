@@ -25,6 +25,7 @@
       "loopmem/contract": ["./packages/core/src/domain/index.ts"],
       "loopmem/recall-trace-pg": ["./packages/core/src/infrastructure/db/recall-trace/index.ts"],
       "loopmem/embedders/*": ["./packages/core/src/infrastructure/embedders/*"],
+      "loopmem/embedders/openai-compatible": ["./packages/core/src/infrastructure/embedders/openai-compatible.ts"],
       "loopmem/llms/*": ["./packages/core/src/infrastructure/llms/*"],
       "loopmem-api": ["./packages/api/src/server/index.ts"],
       "loopmem-mcp": ["./packages/mcp/src/index.ts"],
