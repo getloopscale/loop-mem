@@ -6,9 +6,10 @@
 import { describe, it, expect } from 'vitest';
 
 import { OpenAIEmbedder as FromOpenAI } from './openai.js';
+import { OpenAICompatibleEmbedder as FromCompatible } from './openai-compatible.js';
 import { DeterministicStubEmbedder as FromStub } from './stub.js';
 
-import { DeterministicStubEmbedder, OpenAIEmbedder } from './index.js';
+import { DeterministicStubEmbedder, OpenAICompatibleEmbedder, OpenAIEmbedder } from './index.js';
 
 describe('loopmem/embedders subpath', () => {
   it('barrel re-exports DeterministicStubEmbedder', () => {
@@ -25,5 +26,9 @@ describe('loopmem/embedders subpath', () => {
 
   it('OpenAIEmbedder barrel export equals direct openai import', () => {
     expect(OpenAIEmbedder).toBe(FromOpenAI);
+  });
+
+  it('exports the configurable OpenAI-compatible provider', () => {
+    expect(OpenAICompatibleEmbedder).toBe(FromCompatible);
   });
 });

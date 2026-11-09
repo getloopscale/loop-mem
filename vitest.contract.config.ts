@@ -32,6 +32,7 @@ export default defineConfig({
       'loopmem/recall-trace-pg': new URL('./packages/core/src/infrastructure/db/recall-trace/index.ts', import.meta.url).pathname,
       'loopmem/loopzero': new URL('./packages/core/src/infrastructure/loopzero/index.ts', import.meta.url).pathname,
       'loopmem/embedders/stub': new URL('./packages/core/src/infrastructure/embedders/stub.ts', import.meta.url).pathname,
+      'loopmem/embedders/openai-compatible': new URL('./packages/core/src/infrastructure/embedders/openai-compatible.ts', import.meta.url).pathname,
       'loopmem/embedders/openai': new URL('./packages/core/src/infrastructure/embedders/openai.ts', import.meta.url).pathname,
       'loopmem/embedders/local': new URL('./packages/core/src/infrastructure/embedders/local.ts', import.meta.url).pathname,
       'loopmem/embedders': new URL('./packages/core/src/infrastructure/embedders/index.ts', import.meta.url).pathname,
