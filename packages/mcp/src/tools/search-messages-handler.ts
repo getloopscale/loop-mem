@@ -4,12 +4,22 @@
  * delegates to `ScopedMemory.searchMessages`.
  */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { Memory } from 'loopmem/contract';
+import type { LoggedMessage, Memory } from 'loopmem/contract';
 
 import { routeScopedMemory } from './route-scoped-memory.js';
 import { INPUT_SCHEMA, TOOL_NAME, type SearchMessagesOutput } from './search-messages-schema.js';
 
 export { TOOL_NAME };
+
+function toLoggedJson(m: LoggedMessage) {
+  return {
+    id: m.id,
+    role: m.role,
+    content: m.content,
+    observedAt: m.observedAt === null ? null : m.observedAt.toISOString(),
+    loggedAt: m.loggedAt.toISOString(),
+  };
+}
 
 export async function searchMessagesHandler(
   args: unknown,
@@ -20,19 +30,24 @@ export async function searchMessagesHandler(
   const found = await scoped.searchMessages(parsed.query, {
     ...(parsed.limit !== undefined ? { limit: parsed.limit } : {}),
     ...(parsed.asOf !== undefined ? { asOf: new Date(parsed.asOf) } : {}),
+    ...(parsed.surroundingTurns !== undefined ? { surroundingTurns: parsed.surroundingTurns } : {}),
   });
   const structuredContent: SearchMessagesOutput = {
     messages: found.map((m) => ({
-      id: m.id,
-      role: m.role,
-      content: m.content,
+      ...toLoggedJson(m),
       score: m.score,
-      observedAt: m.observedAt === null ? null : m.observedAt.toISOString(),
-      loggedAt: m.loggedAt.toISOString(),
+      ...(m.surrounding !== undefined
+        ? { surrounding: { before: m.surrounding.before.map(toLoggedJson), after: m.surrounding.after.map(toLoggedJson) } }
+        : {}),
     })),
   };
+  const line = (m: LoggedMessage) => `[${m.role}] ${m.content}`;
   const text = found.length === 0
     ? 'No messages matched the query.'
-    : found.map((m, i) => `${String(i + 1)}. [${m.role}] ${m.content}`).join('\n');
+    : found.map((m, i) => [
+      ...(m.surrounding?.before ?? []).map((n) => `   before: ${line(n)}`),
+      `${String(i + 1)}. ${line(m)}`,
+      ...(m.surrounding?.after ?? []).map((n) => `   after: ${line(n)}`),
+    ].join('\n')).join('\n');
   return { content: [{ type: 'text', text }], structuredContent, isError: false };
 }
