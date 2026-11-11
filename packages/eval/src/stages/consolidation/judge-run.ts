@@ -17,8 +17,7 @@ import { dirname } from 'node:path';
 import pg from 'pg';
 import { z } from 'zod';
 
-import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
-import { LlmJudgedMergeConflictPolicy } from 'loopmem/contract';
+import { createLocalMemory, LlmJudgedMergeConflictPolicy, PgvectorStore, runMigrations } from 'loopmem';
 import { OpenAICompatibleEmbedder } from 'loopmem/embedders/openai-compatible';
 import { OpenAILLM } from 'loopmem/llms/openai';
 
