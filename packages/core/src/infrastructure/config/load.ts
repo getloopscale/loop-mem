@@ -34,6 +34,8 @@ const PROJECT_FILE = '.loopmem.json';
 export const KNOWN_CONFIG_KEYS: readonly string[] = [
   // non-secret
   'LOOPMEM_PG_URI',
+  'LOOPMEM_WORKER_PG_URI',
+  'LOOPMEM_MEMORY_JOBS',
   'OPENAI_CHAT_MODEL',
   'OPENAI_BASE_URL',
   'LOOPMEM_BASE_URL',

@@ -10,9 +10,12 @@ import type { RecallTraceStore } from '../../domain/dip/recall-trace-store.js';
 import type { ReflectionPolicy } from '../../domain/dip/reflection-policy.js';
 import { MemoryNotFound, WorkspaceMismatch } from '../../domain/errors.js';
 import type { HistoryEntry } from '../../domain/history-entry.js';
+import { emitEvent } from '../../domain/memory-event.js';
+import { evidenceFromPayload } from '../../domain/memory-evidence.js';
 import type { MemoryItem } from '../../domain/memory-item.js';
 import type { Memory, ScopedMemory } from '../../domain/memory-store.js';
 import type { ForgetOptions } from '../../domain/options.js';
+import type { Filters } from '../../domain/scope.js';
 import type { Scope } from '../../domain/scope.js';
 import type {
   ScopedSkillMemory,
@@ -24,6 +27,7 @@ import type { LocalMemoryConfig } from './config.js';
 import { PgEvictor } from './eviction/index.js';
 import { listSkillsBySubjectImpl, makeScopedSkillMemory } from './local-skill-factory.js';
 import { PgvectorStore as PgvectorStoreClass } from './pgvector-store.js';
+import { resetScope } from './scope-reset.js';
 import {
   assertScopeIsNonEmpty,
   deriveScopeFromPayload,
@@ -144,6 +148,19 @@ export class LocalMemory implements Memory {
     if (hardDelete || !isPgStore) {
       // GDPR-style physical delete OR non-Pg adapter fallback (no t_invalid concept).
       await this.config.vectorStore.delete(memoryId);
+      // ADR-0027 — a physical delete erases the memory's source messages. Postgres does it in
+      // the delete's transaction (trigger); this covers adapters without one.
+      const log = this.config.messageLog;
+      if (log !== undefined && log !== false) {
+        const p = existing.payload;
+        const text = (key: string): string | undefined => (typeof p[key] === 'string' ? (p[key]) : undefined);
+        const filters = Object.fromEntries(
+          (['workspace_id', 'user_id', 'session_id', 'agent_id'] as const)
+            .map((key) => [key, text(key)])
+            .filter(([, value]) => value !== undefined),
+        ) as Filters;
+        await log.eraseSourcesOf(filters, memoryId);
+      }
     } else {
       // Default soft-delete via PgEvictor — idempotent on an already-invalid row.
       const evictor = new PgEvictor(this.config.vectorStore.poolForEviction);
@@ -162,7 +179,8 @@ export class LocalMemory implements Memory {
         console.error('[loopmem] edge invalidateEdgesByMemory (forget) failed:', err);
       }
     }
-    if (this.config.historyManager !== undefined) {
+    // A hard forget erases the memory's history by cascade, so it records none (#236).
+    if (this.config.historyManager !== undefined && !hardDelete) {
       try {
         await this.config.historyManager.addHistory(
           memoryId,
@@ -171,8 +189,9 @@ export class LocalMemory implements Memory {
           'forget',
           new Date(),
         );
-      } catch {
-        // Silent swallow — history persistence failure must not block forget
+      } catch (err) {
+        // The forget already happened; a missing audit row must be visible, not silent.
+        emitEvent(this.config.tracer, 'history_persist_failed', { error: err instanceof Error ? err.message : String(err) });
       }
     }
     // Item 19 AC#3 cache invalidation post-success. EC-11: sequentially awaited.
@@ -201,6 +220,8 @@ export class LocalMemory implements Memory {
     if (result.payload['t_invalid'] !== undefined && result.payload['t_invalid'] !== null) {
       return null;
     }
+    const expiry = result.payload['expires_at'];
+    if (typeof expiry === 'string' && Date.parse(expiry) <= Date.now()) return null;
     // Workspace isolation (mirrors `forget` EC-5, loopmem#82): a workspace-bound Memory
     // NEVER reads another tenant's row. The raw `vectorStore.get(id)` is unscoped (WHERE id=$1);
     // without this guard, `get(id)` was a cross-tenant IDOR (caught by the M14 Phase 5 isolation
@@ -211,16 +232,18 @@ export class LocalMemory implements Memory {
         return null;
       }
     }
+    const createdAt = result.createdAt ?? (typeof result.payload['created_at'] === 'string' ? new Date(result.payload['created_at']) : new Date());
     return {
       id: result.id,
       text: String(result.payload['text'] ?? ''),
       hash: String(result.payload['hash'] ?? result.id),
       scope: { kind: 'user', userId: String(result.payload['user_id'] ?? '') },
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt,
+      updatedAt: createdAt,
       metadata: { ...result.payload },
-      tValid: new Date(),
+        tValid: createdAt,
       tInvalid: null,
+      ...evidenceFromPayload(result.payload),
     };
   }
 
@@ -233,13 +256,9 @@ export class LocalMemory implements Memory {
 
   async reset(scope: Scope): Promise<void> {
     assertScopeIsNonEmpty(scope);
-    const filters = filtersFromScope(scope);
-    // includeSoftDeleted=true: an administrative scope wipe must physically remove
-    // EVERY row in scope, including already-forgotten tombstones (GDPR erasure).
-    const [results] = await this.config.vectorStore.list(filters, 10_000, true);
-    for (const r of results) {
-      await this.config.vectorStore.delete(r.id);
-    }
+    // GDPR erasure: every row of the partition (tombstones included), its logged messages
+    // and its cached recalls. See scope-reset.ts.
+    await resetScope(this.config, this.recallCacheStore, scope, this.workspaceId);
   }
 
   /**
