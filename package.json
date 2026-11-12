@@ -44,7 +44,7 @@
   "dependencies": {
     "@hono/node-server": "^2.0.5",
     "@hono/zod-openapi": "^0.18.0",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@opentelemetry/api": "^1.9.0",
     "loopmem": "workspace:*",
     "loopmem-api": "workspace:*",
@@ -113,6 +113,6 @@
   },
   "private": true,
   "optionalDependencies": {
-    "natural": "^8.1.0"
+    "natural": "^8.2.6"
   }
 }
