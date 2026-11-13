@@ -38,6 +38,7 @@ export default defineConfig({
       'loopmem/contract': new URL('./packages/core/src/domain/index.ts', import.meta.url).pathname,
       'loopmem/loopzero': new URL('./packages/core/src/infrastructure/loopzero/index.ts', import.meta.url).pathname,
       'loopmem/embedders/stub': new URL('./packages/core/src/infrastructure/embedders/stub.ts', import.meta.url).pathname,
+      'loopmem/embedders/openai-compatible': new URL('./packages/core/src/infrastructure/embedders/openai-compatible.ts', import.meta.url).pathname,
       'loopmem/embedders/openai': new URL('./packages/core/src/infrastructure/embedders/openai.ts', import.meta.url).pathname,
       'loopmem/embedders/local': new URL('./packages/core/src/infrastructure/embedders/local.ts', import.meta.url).pathname,
       // Item 24 — embedder registry + fetch-based adapters (map subpaths to src for integration tests).

@@ -4,9 +4,9 @@
 #   integration  — `pnpm run test:integration` (~95 testes contra OpenAI real). Roda SÓ em
 #                  schedule noturno e sob demanda (`workflow_dispatch`).
 #
-# POR QUE A SEPARAÇÃO (decisão do owner, 2026-07-27): na frota Blacksmith, cobrada por minuto,
-# este workflow era de longe o item mais caro do pipeline — máx. 28,8 min medidos, mais chamadas
-# reais à OpenAI, A CADA PUSH. Desligar tudo era a alternativa considerada e foi rejeitada porque
+# POR QUE A SEPARAÇÃO (decisão do owner, 2026-07-27): este workflow era de longe o item mais caro
+# do pipeline — máx. 28,8 min medidos, mais chamadas reais à OpenAI, A CADA PUSH. Com o repositório
+# público os runners GitHub-hosted não cobram minuto, mas as chamadas à OpenAI continuam pagas. Desligar tudo era a alternativa considerada e foi rejeitada porque
 # levaria junto a suíte de contrato: o `ci.yml` deliberadamente NÃO roda `pnpm test` (parte da
 # suíte "contract" sobe o servidor MCP e abre um `Pool` real, então sem banco ela falha por
 # infraestrutura, não por defeito), e o #104 existiu exatamente porque essa suíte não estava
@@ -30,16 +30,25 @@ name: Integration (Postgres)
 # o culpado está em algum ponto entre os commits do dia, e bissectar custa mais do que teria
 # custado o gate. Se o volume de commits/dia crescer, reavaliar.
 on:
+  # Invocado pelo publish.yml num push (ADR-5) e disparado direto num PR.
+  workflow_call:
+    inputs:
+      # Marca a invocacao como vinda de outro workflow. Existe por um motivo so:
+      # um workflow chamado enxerga o `github.event_name` do CHAMADOR, entao o
+      # `if` do job caro abaixo nao consegue distinguir "dispatch de integration"
+      # de "dispatch de publish". Sem esta flag, a republicacao manual da imagem
+      # arrastava a suite de ~28 min com OpenAI real para dentro do gate.
+      called_by_workflow:
+        type: boolean
+        default: true
+    secrets:
+      OPENAI_API_KEY: { required: false }
   pull_request:
     branches: [develop, main]
     paths-ignore:
       - '.claude/**'
       - '**/*.md'
-  push:
-    branches: [develop]
-    paths-ignore:
-      - '.claude/**'
-      - '**/*.md'
+      - 'docs/**'
   # Noturno 03:00 UTC — a suíte cara roda uma vez por dia contra develop, não por commit.
   schedule:
     - cron: '0 3 * * *'
@@ -67,15 +76,14 @@ jobs:
     # Sem contagem de testes no nome: o número envelhece sozinho (o #104 falava em 1353; medido
     # 1479 passed / 1 skipped em 2026-07-27) e um nome que mente é pior que um nome genérico.
     name: contract suite (pgvector)
-    # Blacksmith (#156) — ver o job `integration` abaixo para as duas pré-condições da migração.
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     # Sem a suíte de integração nem o download do modelo, sobra build + a suíte de contrato.
     # Medido em 2026-07-27: 53 s de job ponta a ponta na frota de 8 vCPU.
     timeout-minutes: 30
 
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:0.8.7-pg18@sha256:c29f30688a9ad961691bdf0ec1650717cc132a5814619d80f80463d6e4c42e47
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -158,51 +166,23 @@ jobs:
     name: integration suite (pgvector + OpenAI real)
     # NÃO roda em push/PR. Este `if` é o que corta o custo por commit; o `on:` acima precisa
     # continuar escutando push/PR por causa do job `contract`.
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    # RUNNER — Blacksmith, 8 vCPU / 32 GB (#156). A migração levou 4 tentativas em 2026-07-27; as
-    # 3 primeiras morreram IGUAL (`queued`, `runner_name` vazio, zero pickup, nenhum step
-    # executado: 40+ / 9+ / 12+ min). O registro fica porque a causa não é adivinhável pelo YAML.
     #
-    # SÃO DUAS PRÉ-CONDIÇÕES, e cada uma só ficou visível depois de resolver a anterior:
-    #
-    # (1) O REPO PRECISA PERTENCER A UMA ORGANIZAÇÃO. Estava em `getloopscale`, conta PESSOAL
-    #     (`type=User`). A doc é explícita: "Blacksmith is limited to GitHub organizations and
-    #     not available for personal repositories". Resolvido transferindo para a org `getloopscale`
-    #     (secrets e variables sobreviveram). NECESSÁRIO, mas NÃO suficiente — a 3ª tentativa,
-    #     já sob a org, falhou igual.
-    #
-    # (2) O GITHUB APP PRECISA ESTAR INSTALADO NA ORG QUE DONA O REPO. Instalação de App pertence
-    #     à CONTA, não ao repositório: ao transferir, o repo saiu de baixo da instalação que
-    #     existia em `getloopscale` e entrou numa org sem instalação alguma. Resolvido instalando
-    #     em github.com/apps/blacksmith-sh para `getloopscale` (repo_selection=all).
-    #
-    # O QUE DESPISTOU O DIAGNÓSTICO POR TRÊS RODADAS: o Migration Wizard lê os repositórios pela
-    # SESSÃO OAUTH do usuário, não pela instalação do App. Por isso sempre listou estes workflows
-    # e respondeu "No changes to migrate" — mesmo com o repo numa conta pessoal e nenhum runner
-    # sendo servido. Ele atesta o `runs-on`, NÃO a integração.
-    #
-    # ORDEM DE VERIFICAÇÃO SE VOLTAR A FICAR `queued` COM `runner_name` VAZIO (barata → cara):
-    #   a) `gh api repos/<owner>/loopmem --jq .owner.type` → tem de ser "Organization"
-    #   b) `gh api orgs/<org>/installations` → tem de listar `blacksmith-sh` (exige admin:org)
-    #   c) Billing/plano ativo PARA ESSA ORG em app.blacksmith.sh (o cartão fica na conta e não
-    #      migra junto com o repo)
-    #   d) IP allow list da org (Settings > Security). Se habilitada, liberar 34.107.78.182,
-    #      63.181.86.27, 63.178.35.73 — causa documentada de "jobs not getting picked up".
-    # A label literal depende de `.github/actionlint.yaml`: sem ele o gate actionlint a rejeita
-    # em TODOS os workflows.
-    #
-    # PERGUNTA DO #156, ENFIM RESPONDIDA — SIM, runner efêmero provisiona `services:`. Medido no
-    # run 30306550648: `Initialize containers` OK, o pgvector subiu, `job.services.postgres.ports`
-    # resolveu a porta dinâmica, o schema aplicou e a suíte de contrato passou inteira.
-    # A doc da Blacksmith não cobre service containers em lugar nenhum — isto aqui é a evidência.
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    # `inputs.called_by_workflow` e falso/nulo num disparo DIRETO (schedule ou
+    # dispatch deste workflow) e verdadeiro quando o publish.yml invoca por
+    # `workflow_call`. Sem ele o `event_name` do chamador vazava para ca.
+    if: >-
+      ${{ !inputs.called_by_workflow
+          && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    # RUNNER — GitHub-hosted `ubuntu-latest` (free for a public repository). Service containers (`services: postgres`) are provisioned natively
+    # on GitHub-hosted Linux runners.
+    runs-on: ubuntu-latest
     # Medido: max 28,8 min (baixa o modelo Xenova ~22 MB com 6 tentativas, aplica schema, roda a
     # suíte de integração). 60 = ~2x o observado.
     timeout-minutes: 60
 
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:0.8.7-pg18@sha256:c29f30688a9ad961691bdf0ec1650717cc132a5814619d80f80463d6e4c42e47
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres

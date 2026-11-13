@@ -5,7 +5,7 @@
 # Boots TWO services:
 # - `loopmem` — REST API server image from GHCR (T3.1 + T3.3); runs
 #   Drizzle migrations on startup per ADR D8 + T2.3.
-# - `pgvector` — Postgres + pgvector extension (`ankane/pgvector:v0.5.1`
+# - `pgvector` — Postgres + pgvector extension (`pgvector/pgvector:0.8.7-pg18`
 #   convergent across + blueprint Q7).
 #
 # Reverse proxy (Nginx / Caddy / Cloudflare) is NOT bundled — consumer
@@ -31,9 +31,18 @@ services:
   loopmem:
     # LOOPMEM_IMAGE override exists so the T3.5 GOAL TEST (and any operator
     # running the compose against a locally-built image) can point at
-    # `loopmem:dev` without forking this file. Default keeps the public
-    # Docker Hub coordinate (also available at ghcr.io/getloopscale/loop-mem).
-    image: ${LOOPMEM_IMAGE:-getloopscale/loop-mem:${VERSION:-0.2.0}}
+    # `loopmem:dev` without forking this file.
+    #
+    # O default aponta para o GHCR porque e o unico registry para onde publicamos.
+    # Ate 2026-07-28 este default era `getloopscale/loop-mem:0.2.0` — uma coordenada
+    # de Docker Hub que NUNCA existiu: nao ha credencial DOCKERHUB_* configurada,
+    # entao o passo de push era pulado em silencio, e quem seguia este arquivo
+    # recebia `manifest unknown`.
+    #
+    # `latest` como default de VERSION: medido, as tags versionadas ainda nao
+    # existem sob o nome novo (`0.56.0` nao resolve; `latest` e `develop` sim).
+    # Fixe VERSION assim que a primeira release versionada for publicada.
+    image: ${LOOPMEM_IMAGE:-ghcr.io/getloopscale/loop-mem:${VERSION:-latest}}
     container_name: loopmem_app
     restart: unless-stopped
     depends_on:
@@ -66,15 +75,19 @@ services:
       start_period: 30s
 
   pgvector:
-    image: ankane/pgvector:v0.5.1
+    image: pgvector/pgvector:0.8.7-pg18@sha256:c29f30688a9ad961691bdf0ec1650717cc132a5814619d80f80463d6e4c42e47
     container_name: loopmem_pgvector
+    # Parallel HNSW index builds use dynamic shared memory; Docker's 64 MB default /dev/shm
+    # fails them with "could not resize shared memory segment" on large tables.
+    shm_size: 1gb
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-loopmem}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-loopmem}
       POSTGRES_DB: ${POSTGRES_DB:-loopmem}
     volumes:
-      - loopmem_pgdata:/var/lib/postgresql/data
+      # Postgres 18 keeps its data under /var/lib/postgresql/18/docker; mount the parent.
+      - loopmem_pgdata:/var/lib/postgresql
     healthcheck:
       test:
         - "CMD-SHELL"
@@ -86,4 +99,5 @@ services:
 
 volumes:
   loopmem_pgdata:
-    name: loopmem_pgdata
+    # New name for the Postgres 18 layout; the old `loopmem_pgdata` volume is left untouched.
+    name: loopmem_pgdata_pg18
