@@ -44,8 +44,8 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     expect(yaml).toMatch(
       /uses:\s*getloopscale\/\.github\/\.github\/workflows\/build-publish\.yml@[0-9a-f]{40}\b/,
     );
-    expect(yaml, 'a public repository cannot call the reusable in the private getloopscale/loop-runtime').not.toMatch(
-      /uses:\s*getloopscale\/loopscale\/\.github\/workflows\//,
+    expect(yaml, 'a public repository cannot call the reusable in the private getloopscale/engine').not.toMatch(
+      /uses:\s*getloopscale\/engine\/\.github\/workflows\//,
     );
     expect(yaml, 'the vendored copy must not come back as the reference').not.toMatch(
       /uses:\s*\.\/\.github\/workflows\/build-publish\.yml/,
