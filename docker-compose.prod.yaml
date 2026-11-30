@@ -42,7 +42,7 @@ services:
     # `latest` como default de VERSION: medido, as tags versionadas ainda nao
     # existem sob o nome novo (`0.56.0` nao resolve; `latest` e `develop` sim).
     # Fixe VERSION assim que a primeira release versionada for publicada.
-    image: ${THEMORY_IMAGE:-ghcr.io/getloopscale/loop-mem:${VERSION:-latest}}
+    image: ${THEMORY_IMAGE:-ghcr.io/getloopscale/loopmem:${VERSION:-latest}}
     container_name: themory_app
     restart: unless-stopped
     depends_on:

@@ -57,7 +57,7 @@ describe.skipIf(!hasDockerCompose() || !existsSync(COMPOSE_FILE))(
       // Default version interpolation must surface in resolved output.
       // Docker Hub is now the primary registry (THEMORY_IMAGE default
       // `getloopscale/themory:<version>`); GHCR is the documented alternative.
-      // `ghcr.io/getloopscale/loop-mem` — o nome do repositorio, que e o que o `publish` empurra e o
+      // `ghcr.io/getloopscale/loopmem` — o nome do repositorio, que e o que o `publish` empurra e o
       // que o host de fato roda. MEDIDO: `ghcr.io/getloopscale/themory:develop` NAO existe. O Docker Hub
       // (`getloopscale/themory`) esta dormente: nenhum irmao publica la, por falta de `DOCKERHUB_TOKEN`.
       expect(result.stdout).toMatch(/getloopscale\/loopmem:\S+/);
