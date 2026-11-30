@@ -652,9 +652,10 @@ export const loopScaleApiKeys = pgTable(
     // SHA-256 hex (64 chars) of the raw `loopscale_live_*` secret. UNIQUE catches
     // hash collisions (astronomically unlikely; EC-11 absorbed).
     keyHash: varchar('key_hash', { length: 64 }).notNull().unique(),
-    // First 12 chars of the raw secret (`loopscale_live_Ab`) for masked display
-    // in list/lineage UI — secret itself is shown ONCE post-create.
-    keyPrefix: varchar('key_prefix', { length: 12 }).notNull(),
+    // The product prefix plus the first two characters of the random part
+    // (`loopscale_live_Ab`), for masked display in list/lineage UI. The secret itself is
+    // shown once, after creation. Wider than today's 17 characters on purpose.
+    keyPrefix: varchar('key_prefix', { length: 32 }).notNull(),
     // jsonb array of scope literals from the v0.1 enum (`memory:read` /
     // `memory:write` / `memory:delete` / `memory:admin`) per blueprint Q2.
     scopes: jsonb('scopes').$type<readonly string[]>().notNull(),
