@@ -1,6 +1,6 @@
 # Image publish.
 #   develop push → build ./Dockerfile behind the Trivy CRITICAL/HIGH gate, then push
-#                  ghcr.io/getloopscale/loop-mem:develop (+ :develop-<sha>) AND, when the ECR
+#                  ghcr.io/getloopscale/loopmem:develop (+ :develop-<sha>) AND, when the ECR
 #                  repository variables are set, <ECR_REGISTRY>/loopmem:<full commit sha>.
 #   v* tag       → GHCR :X.Y.Z + :X.Y + :latest, ECR :<full sha> + :X.Y.Z.
 #   Every push is signed keyless with cosign and carries an SBOM + SLSA provenance.
@@ -155,11 +155,12 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    # The shared reusable lives in the PUBLIC getloopscale/.github. This repository is public, and
-    # GitHub refuses, at load time and with no log, a call from a public repository to a reusable
-    # in a private one: the develop publish of 31655b0 died that way against getloopscale/engine. The
-    # file there is a copy of getloopscale/engine at 1596e81, with no change to its steps.
-    uses: getloopscale/.github/.github/workflows/build-publish.yml@d6c4912d02a37fda477644c0b8f83cb3a317c0f3 # main
+    # The shared reusable lives in the PUBLIC getloopscale/loop-runtime. This repository is public,
+    # and GitHub refuses, at load time and with no log, a call from a public repository to a
+    # reusable in a private one: the develop publish of 31655b0 died that way while the engine was
+    # private. The copy in getloopscale/.github served that period; it never gained FORGE_HOST, the
+    # repository variable that moves delivery to the company forge, so this calls the original.
+    uses: getloopscale/loop-runtime/.github/workflows/build-publish.yml@5b79e14e1adff7fcd5a895aa00f9ceef3a9bb628 # develop
     with:
       # `loopmem`, not `loopmem`: the repository name, which is the sibling convention
       # (looptrace -> looptrace, looprag -> looprag). It is also the name of the ECR repository.
@@ -173,9 +174,10 @@ jobs:
       image: loopmem
       dockerfile: ./Dockerfile
       context: .
-      # The namespace of the NEW owner, explicit rather than derived: the image is
-      # `ghcr.io/getloopscale/loop-mem` (`loopmem` was the OLD name and no longer resolves).
-      registry: ghcr.io/getloopscale
+      # No `registry:` input. The reusable derives the namespace from the repository owner, so the
+      # image is `ghcr.io/getloopscale/loopmem` on GitHub and `<FORGE_HOST>/getloopscale/loopmem`
+      # on the company forge. A fixed `registry:` wins over FORGE_HOST and would send the forge's
+      # credentials to GHCR.
       trivy: true
       # SBOM + SLSA provenance (mode=max) + keyless cosign signature on every push: the signed
       # channel has to be the DEPLOYED channel, and the host reconciler pulls `:develop`.
@@ -185,14 +187,14 @@ jobs:
       # certificate signed inside a reusable workflow carries the REUSABLE's path. Measured
       # 2026-09-29 on the Rekor entry of loop-console's image signed by this same reusable at this
       # same SHA: SAN = `https://github.com/getloopscale/engine/.github/workflows/build-publish.yml@1596e81…`
-      # (the reusable then lived in getloopscale/engine; it is now getloopscale/.github, so the SAN names
-      # that path).
+      # (the reusable then lived in getloopscale/engine; it is now getloopscale/loop-runtime, so the SAN
+      # names that path).
       # With `verify: true` every run would fail AFTER the push, reporting red for an image that
       # was published. The signature itself is still produced. Verify it by pinning BOTH the
       # reusable (the SAN) and this repository (the caller claim), or any org repo calling the same
       # reusable would satisfy the check:
-      #   --certificate-identity-regexp '^https://github\.com/getloopscale/\.github/\.github/workflows/build-publish\.yml@'
-      #   --certificate-github-workflow-repository getloopscale/loopmem
+      #   --certificate-identity-regexp '^https://github\.com/getloopscale/loop-runtime/\.github/workflows/build-publish\.yml@'
+      #   --certificate-github-workflow-repository getloopscale/loop-mem
       verify: false
       # Amazon ECR, the registry the platform pulls from, by the full commit SHA tag
       # (getloopscale/engine#446). Both are repository VARIABLES; unset, the reusable skips ECR and
@@ -201,8 +203,11 @@ jobs:
       aws_role_arn: ${{ vars.AWS_IMAGE_PUBLISH_ROLE_ARN }}
       # No `runner:` input: the reusable defaults to '["ubuntu-latest"]', the same runner as
       # every job in this repo, and repeating the default would only be a second copy to drift.
-    # NO `secrets:` block — on purpose. The reusable's optional secrets are for a Go module this
-    # repo does not have and for Docker Hub, which this workflow does not publish to (no
-    # `dockerhub_image`). Passing a credential to a destination that cannot use it is surface with
-    # no return, and `secrets: inherit` is refused for the same reason (semgrep flags it).
-    # `GITHUB_TOKEN` is implicit — it is what publishes to GHCR — and ECR is reached by OIDC.
+    # Only the company forge's registry credentials, enumerated. The reusable reads them when the
+    # repository variable FORGE_HOST is set; on GitHub they are empty, `GITHUB_TOKEN` publishes to
+    # GHCR and ECR is reached by OIDC. Its other optional secrets are for a Go module this repo
+    # does not have and for Docker Hub, which this workflow does not publish to. `secrets: inherit`
+    # would hand over every secret of the repository (semgrep flags it).
+    secrets:
+      FORGE_USERNAME: ${{ secrets.FORGE_USERNAME }}
+      FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}

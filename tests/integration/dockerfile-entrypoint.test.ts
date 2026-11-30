@@ -78,7 +78,7 @@ describe('T3.4 — ENTRYPOINT direct Node binary per ADR D13', () => {
     expect(readme).toMatch(/--entrypoint\s+\/nodejs\/bin\/node/);
     // A imagem chama-se `loopmem`, nao `loopmem` (renomeada para o nome do repositorio, como em
     // todos os irmaos). MEDIDO em 2026-07-30 com credencial no host:
-    //   ghcr.io/getloopscale/loop-mem:develop  EXISTE
+    //   ghcr.io/getloopscale/loopmem:develop  EXISTE
     //   ghcr.io/getloopscale/loopmem:develop      nao existe
     // Este teste ficou no nome antigo e reprovava — e o CHANGELOG da renomeacao prometia justamente
     // que "o teste trava as duas pontas". Travamos as duas de verdade abaixo.
