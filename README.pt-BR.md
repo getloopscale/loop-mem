@@ -393,23 +393,6 @@ cosign verify ghcr.io/getloopscale/loopmem:<tag> \
 | tag semver `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **assinada com cosign** + SBOM/SLSA |
 | dispatch manual | smoke | mesmo build do `develop`, **assinado com cosign** (a assinatura é incondicional) |
 
-> **Imagem renomeada (2026-07-28): `loopmem` → `loopmem`.** A imagem passa a carregar o nome do
-> repositório, como em todos os projetos irmãos (`looptrace`, `looprag`, `loopdb`).
->
-> **O caminho antigo deixa de resolver — reaponte agora.** Uma versão anterior desta nota afirmava
-> que as tags antigas seguiam baixáveis. Estava errado, e a medição corrigiu o registro: depois da
-> renomeação, `ghcr.io/getloopscale/loopmem` não resolve tag alguma — nem `:develop`, nem `:0.56.0`,
-> nem `:0.27.0`. O host de dev provou isso em produção, falhando toda reconciliação por 26 minutos
-> até ser reapontado. Se você fixa o caminho antigo, fixe um **digest** que já tenha localmente;
-> tag de lá não resolve.
-
-> **Namespace mudou (2026-07-27).** As imagens eram publicadas em `ghcr.io/getloopscale/loopmem`. O
-> repositório passou para a organização `getloopscale`, e um workflow rodando lá não consegue dar push
-> no namespace da conta anterior, então as imagens novas vão para `ghcr.io/getloopscale/loopmem`. **O
-> pacote antigo não foi apagado** — tags históricas (por exemplo `:0.27.0`) seguem baixáveis pelo
-> caminho antigo. O que o caminho antigo deixou de receber são builds novos, então fixe em
-> `ghcr.io/getloopscale/...` daqui em diante.
-
 Todo build roda um **gate do Trivy** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
 com SHA fixado no reusable): o job falha diante de qualquer CVE CRITICAL/HIGH com correção
 disponível na imagem, então uma imagem vulnerável nunca é publicada. Exceções passam pelo

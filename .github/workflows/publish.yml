@@ -162,15 +162,9 @@ jobs:
     # repository variable that moves delivery to the company forge, so this calls the original.
     uses: getloopscale/loop-runtime/.github/workflows/build-publish.yml@5b79e14e1adff7fcd5a895aa00f9ceef3a9bb628 # develop
     with:
-      # `loopmem`, not `loopmem`: the repository name, which is the sibling convention
-      # (looptrace -> looptrace, looprag -> looprag). It is also the name of the ECR repository.
-      #
-      # The old package `ghcr.io/getloopscale/loopmem` is NOT deleted — historical tags remain
-      # pullable; it simply stops receiving new builds.
-      #
-      # CONSUMER WARNING: the host reconciler pulls this name by default. Renaming it here without
-      # updating the reconciler breaks nothing visibly — the host simply stops receiving new
-      # versions and converges forever on the last old image. A silent failure.
+      # Also the name of the ECR repository. The host reconciler pulls this name by default, so
+      # changing it here without updating the reconciler leaves the host converging on the last
+      # image published under the previous name, with no error.
       image: loopmem
       dockerfile: ./Dockerfile
       context: .

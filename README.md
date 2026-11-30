@@ -395,22 +395,6 @@ cosign verify ghcr.io/getloopscale/loopmem:<tag> \
 | semver tag `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **cosign-signed** + SBOM/SLSA attestations |
 | manual dispatch | smoke | same build as `develop`, **cosign-signed** (signing is unconditional) |
 
-> **Image renamed (2026-07-28): `loopmem` → `loopmem`.** The image now carries the repository
-> name, matching every sibling project (`looptrace`, `looprag`, `loopdb`).
->
-> **The old path stops resolving — repoint now.** An earlier revision of this note claimed the old
-> tags stayed pullable. That was wrong, and measuring it corrected the record: after the rename,
-> `ghcr.io/getloopscale/loopmem` resolves no tag at all — not `:develop`, not `:0.56.0`, not `:0.27.0`.
-> The dev host proved it in production, failing every reconcile for 26 minutes until it was
-> repointed. If you pin the old path, pin a **digest** you already hold locally; a tag there will
-> not resolve.
-
-> **Namespace changed (2026-07-27).** Images used to publish to `ghcr.io/getloopscale/loopmem`. The
-> repository moved to the `getloopscale` organization, and a workflow run there cannot push to the
-> previous account's namespace, so new images go to `ghcr.io/getloopscale/loopmem`. **The old package
-> was not deleted** — historical tags (e.g. `:0.27.0`) remain pullable from the old path. What the
-> old path no longer receives is new builds, so pin to `ghcr.io/getloopscale/...` going forward.
-
 Every build runs a **Trivy gate** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
 SHA-pinned in the reusable): the job fails on any fixable CRITICAL/HIGH CVE in the image, so a
 vulnerable image is never published. Exemptions go through [`.trivyignore`](./.trivyignore) with a

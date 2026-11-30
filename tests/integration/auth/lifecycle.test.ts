@@ -175,7 +175,7 @@ if (PG_URI === undefined || PG_URI === '') {
       const created = await createAdminKey(app, BOOTSTRAP_TOKEN, 'initial-admin');
 
       expect(created.secret).toMatch(/^loopscale_live_/);
-      expect(created.key_prefix).toHaveLength(12);
+      expect(created.key_prefix).toMatch(/^loopscale_live_.{2}$/);
       expect(created.scopes).toContain('memory:admin');
 
       const listRes = await app.request('/v1/admin/keys/list', {
