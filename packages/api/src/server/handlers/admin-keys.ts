@@ -84,10 +84,14 @@ function generateRowId(): string {
   return ROW_ID_PREFIX + randomBytes(8).toString('hex');
 }
 
-function generateSecret(): { raw: string; hash: string; prefix12: string } {
+// The masked form shown in lists and lineage: the product prefix plus this many characters of
+// the random part. Derived from SECRET_PREFIX so a longer prefix cannot swallow the random part.
+const KEY_PREFIX_RANDOM_CHARS = 2;
+
+function generateSecret(): { raw: string; hash: string; keyPrefix: string } {
   const raw = SECRET_PREFIX + randomBytes(SECRET_RANDOM_BYTES).toString('base64url');
   const hash = createHash('sha256').update(raw).digest('hex');
-  return { raw, hash, prefix12: raw.slice(0, 12) };
+  return { raw, hash, keyPrefix: raw.slice(0, SECRET_PREFIX.length + KEY_PREFIX_RANDOM_CHARS) };
 }
 
 /**
@@ -402,7 +406,7 @@ export async function createKeyHandler(
   const shouldConsumeBootstrap =
     opts.viaBootstrapToken === true && dedupedScopes.includes('memory:admin');
 
-  const { raw: secret, hash, prefix12 } = generateSecret();
+  const { raw: secret, hash, keyPrefix } = generateSecret();
   const id = generateRowId();
 
   try {
@@ -433,7 +437,7 @@ export async function createKeyHandler(
         await q.query(
           `INSERT INTO loopscale_api_keys (id, subject, tenant_id, workspace_id, user_id, key_name, key_hash, key_prefix, scopes, expires_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-          [id, subject, TENANT_SELF, targetWorkspace, boundUserId, trimmed, hash, prefix12, JSON.stringify(dedupedScopes), body.expires_at ?? null],
+          [id, subject, TENANT_SELF, targetWorkspace, boundUserId, trimmed, hash, keyPrefix, JSON.stringify(dedupedScopes), body.expires_at ?? null],
         );
         await markBootstrapConsumedTx(q);
         await q.query('COMMIT', []);
@@ -457,7 +461,7 @@ export async function createKeyHandler(
         await q.query(
           `INSERT INTO loopscale_api_keys (id, subject, tenant_id, workspace_id, user_id, key_name, key_hash, key_prefix, scopes, expires_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-          [id, subject, TENANT_SELF, targetWorkspace, boundUserId, trimmed, hash, prefix12, JSON.stringify(dedupedScopes), body.expires_at ?? null],
+          [id, subject, TENANT_SELF, targetWorkspace, boundUserId, trimmed, hash, keyPrefix, JSON.stringify(dedupedScopes), body.expires_at ?? null],
         );
       });
     }
@@ -469,7 +473,7 @@ export async function createKeyHandler(
   }
 
   return c.json(
-    { id, name: trimmed, key_prefix: prefix12, scopes: dedupedScopes, secret },
+    { id, name: trimmed, key_prefix: keyPrefix, scopes: dedupedScopes, secret },
     200,
   );
 }
@@ -602,7 +606,7 @@ export async function rotateKeyHandler(
       return c.json({ code: 'NOT_FOUND', message: 'API key not found.' }, 404);
     }
 
-    const { raw: newSecret, hash: newHash, prefix12: newPrefix } = generateSecret();
+    const { raw: newSecret, hash: newHash, keyPrefix: newPrefix } = generateSecret();
     const newId = generateRowId();
     const newName = `${old.key_name} (rotated ${new Date().toISOString().slice(0, 10)})`.slice(0, KEY_NAME_MAX_LENGTH);
     const scopesRaw = typeof old.scopes === 'string' ? old.scopes : JSON.stringify(old.scopes);
