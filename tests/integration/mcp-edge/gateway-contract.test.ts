@@ -122,11 +122,11 @@ describe.skipIf(EDGE_URL === '' || KEY_A === '')('MCP gateway edge contract (M7)
     expect(reply.contentType).toMatch(/application\/json|text\/event-stream/);
   });
 
-  it('completes initialize and reports the themory server', async () => {
+  it('completes initialize and reports the loopmem server', async () => {
     const reply = await post(initializeBody('handshake'), { key: KEY_A });
     expect(reply.status).toBe(200);
     expect(reply.sessionId).toBeDefined();
-    expect(reply.body).toContain('themory');
+    expect(reply.body).toContain('loopmem');
     expect(reply.body).toContain(PROTOCOL_VERSION);
   });
 

@@ -75,7 +75,7 @@ bounded by `W`, so it cannot resurrect a candidate more than `W` below an unlink
 
 ```bash
 docker compose up -d pgvector                                   # port 5442 in this run
-export LOOPMEM_PG_URI="postgres://themem:themem@localhost:5442/themem"
+export LOOPMEM_PG_URI="postgres://loopmem:loopmem@localhost:5442/loopmem"
 npm run build
 npx vitest run --config vitest.integration.config.ts tests/integration/entity-boost/precision-benchmark.test.ts
 ```

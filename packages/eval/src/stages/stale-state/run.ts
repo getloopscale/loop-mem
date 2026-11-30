@@ -10,7 +10,7 @@
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (chat calls, e.g. a cost proxy),
  * OPENAI_CHAT_MODEL (default gpt-4o-mini), LOOPMEM_PG_URI, STALE_STATE_OUTPUT (path),
- * STALE_STATE_DB (default themem_stale_state; dropped and recreated), STALE_STATE_CROWDED (`1`
+ * STALE_STATE_DB (default loopmem_stale_state; dropped and recreated), STALE_STATE_CROWDED (`1`
  * adds ten lasting statements about food, music and daily life to each person, said on the same
  * day, so the top five is contested, and asks one more question about one of them).
  */
@@ -58,7 +58,7 @@ const apiKey = requiredEnv('OPENAI_API_KEY');
 const chatBase = process.env['OPENAI_BASE_URL'] ?? 'https://api.openai.com/v1';
 const chatModel = process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini';
 const output = resolve(requiredEnv('STALE_STATE_OUTPUT'));
-const dbName = process.env['STALE_STATE_DB'] ?? 'themem_stale_state';
+const dbName = process.env['STALE_STATE_DB'] ?? 'loopmem_stale_state';
 if (!/^[a-z_][a-z0-9_]*$/u.test(dbName)) throw new Error(`STALE_STATE_DB must be a plain identifier, got '${dbName}'`);
 const cases = z.array(CaseSchema).parse(JSON.parse(readFileSync(resolve(here, 'cases.json'), 'utf8')));
 

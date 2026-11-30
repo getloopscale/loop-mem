@@ -1,6 +1,6 @@
 /**
- * T2.1 integration — themory CLI consolidado: alias deprecation warning +
- * v0.3 regression (themory-mcp still boots the MCP server with the same
+ * T2.1 integration — loopmem CLI consolidado: alias deprecation warning +
+ * v0.3 regression (loopmem-mcp still boots the MCP server with the same
  * stdio transport behavior as before).
  *
  * Both tests spawn the built `dist/agent-tools/cli.js` as a child process so
@@ -61,12 +61,12 @@ function spawnCli(binPath: string, env: NodeJS.ProcessEnv, killAfterMs: number):
 describe.skipIf(!existsSync(CLI_DIST))(
   'T2.1 integration — CLI consolidado',
   () => {
-    test('37. themory-mcp alias emits DEPRECATED warning to stderr', async () => {
-      // Symlink dist/agent-tools/cli.js as `themory-mcp` so process.argv[1]
+    test('37. loopmem-mcp alias emits DEPRECATED warning to stderr', async () => {
+      // Symlink dist/agent-tools/cli.js as `loopmem-mcp` so process.argv[1]
       // matches the alias regex when Node invokes it. Bare `node cli.js`
       // would not exercise EC-27.
-      const tmpDir = mkdtempSync(join(tmpdir(), 'themory-cli-alias-'));
-      const aliasBin = join(tmpDir, 'themory-mcp');
+      const tmpDir = mkdtempSync(join(tmpdir(), 'loopmem-cli-alias-'));
+      const aliasBin = join(tmpDir, 'loopmem-mcp');
       symlinkSync(CLI_DIST, aliasBin);
 
       // No LOOPMEM_PG_URI → runMcpServer will exit(2) quickly after the
@@ -79,18 +79,18 @@ describe.skipIf(!existsSync(CLI_DIST))(
       const result = await spawnCli(aliasBin, { LOOPMEM_PG_URI: '' }, 20_000);
 
       expect(result.stderr).toMatch(/DEPRECATED/i);
-      expect(result.stderr).toMatch(/themory[- ]mcp/i);
-      expect(result.stderr).toMatch(/themory mcp/);
+      expect(result.stderr).toMatch(/loopmem[- ]mcp/i);
+      expect(result.stderr).toMatch(/loopmem mcp/);
     }, 30_000);
 
-    test('38. themory-mcp alias still runs MCP server bootstrap (v0.3 regression)', async () => {
+    test('38. loopmem-mcp alias still runs MCP server bootstrap (v0.3 regression)', async () => {
       // Same alias path, this time with a clearly-invalid pg URI so the
       // bootstrap reaches createLocalMemory → pg.Pool.connect and surfaces
       // an error. We assert the MCP code path executed (EC-7 stderr token)
       // rather than the no-impl stub stderr that `server`/`migrate`/`health`
       // would produce.
-      const tmpDir = mkdtempSync(join(tmpdir(), 'themory-cli-regress-'));
-      const aliasBin = join(tmpDir, 'themory-mcp');
+      const tmpDir = mkdtempSync(join(tmpdir(), 'loopmem-cli-regress-'));
+      const aliasBin = join(tmpDir, 'loopmem-mcp');
       symlinkSync(CLI_DIST, aliasBin);
 
       // Empty LOOPMEM_PG_URI → runMcpServer EC-7 path: exit(2) + stderr
@@ -111,18 +111,18 @@ describe.skipIf(!existsSync(CLI_DIST))(
   },
 );
 
-// T2.3 — `themory server` subcommand child-process tests.
+// T2.3 — `loopmem server` subcommand child-process tests.
 // Gates: dist build present AND LOOPMEM_PG_URI configured (real pg pool).
 const HAS_PG_URI =
   process.env['LOOPMEM_PG_URI'] !== undefined && process.env['LOOPMEM_PG_URI'] !== '';
 
 describe.skipIf(!existsSync(CLI_DIST) || !HAS_PG_URI)(
-  'T2.3 — themory server subcommand (real pg)',
+  'T2.3 — loopmem server subcommand (real pg)',
   () => {
     // Track child processes so afterAll can kill any leak.
     const activeChildren: import('node:child_process').ChildProcess[] = [];
 
-    // Isolated DB: `themory server` boot runs runMigrations({ embeddingDim: 384 })
+    // Isolated DB: `loopmem server` boot runs runMigrations({ embeddingDim: 384 })
     // (run-server.ts), which would migrate the SHARED db to 384 and break every
     // 1536-dim test that runs later. Point the spawned server at its own DB.
     // MIGRA pelo papel de setup (DDL), ATENDE pelo papel contido. É a separação
@@ -137,7 +137,7 @@ describe.skipIf(!existsSync(CLI_DIST) || !HAS_PG_URI)(
       setupUri = iso.setupUri;
       appUri = iso.uri;
       dropIso = iso.dropDb;
-      // O papel e seus privilégios vêm do harness: `themory_app` é provisionado
+      // O papel e seus privilégios vêm do harness: `loopmem_app` é provisionado
       // pelo global-setup antes do template ser migrado, então o clone já chega
       // com os GRANTs da 0032. Nada a criar aqui.
     });
@@ -198,14 +198,14 @@ describe.skipIf(!existsSync(CLI_DIST) || !HAS_PG_URI)(
       expect(code).toBe(0);
     }, 15_000);
 
-    test('41. themory migrate applies pending migrations; second invocation is no-op (EC-36)', async () => {
+    test('41. loopmem migrate applies pending migrations; second invocation is no-op (EC-36)', async () => {
       // Fresh isolated DB so the first invocation has work to do AND the
       // DROP/migrate never touches the shared DB. This test was the suite's
       // root schema-state polluter (it dropped consolidation_history +
       // reflection_counters + __drizzle_migrations on the SHARED db, breaking
       // every later test that assumed the schema) — integration-suite-stabilization.
       const { createIsolatedDb } = await import('./_helpers/isolated-db.js');
-      // `themory migrate` é DDL: roda pelo papel de setup, como em produção. O
+      // `loopmem migrate` é DDL: roda pelo papel de setup, como em produção. O
       // papel de aplicação não tem DDL por desenho, e apontar a migrate para ele
       // falha com `must be owner of …`.
       const { setupUri, dropDb } = await createIsolatedDb({ fresh: true });

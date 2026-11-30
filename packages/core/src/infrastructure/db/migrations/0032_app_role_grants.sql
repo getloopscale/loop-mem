@@ -58,13 +58,13 @@ DECLARE
         'recall_traces'
     ];
 BEGIN
-    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_app') INTO has_app;
+    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_app') INTO has_app;
     IF NOT has_app THEN
-        RAISE NOTICE 'themory_app ausente: nenhum grant emitido. O servico continua conectando como dono, e o guard de boot vai recusar.';
+        RAISE NOTICE 'loopmem_app ausente: nenhum grant emitido. O servico continua conectando como dono, e o guard de boot vai recusar.';
         RETURN;
     END IF;
 
-    EXECUTE 'GRANT USAGE ON SCHEMA public TO themory_app';
+    EXECUTE 'GRANT USAGE ON SCHEMA public TO loopmem_app';
 
     FOREACH t IN ARRAY app_tables LOOP
         IF NOT EXISTS (
@@ -74,14 +74,14 @@ BEGIN
             CONTINUE;
         END IF;
         IF t IN ('users', 'workspaces') THEN
-            EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO themory_app', t);
+            EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO loopmem_app', t);
         ELSE
-            EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO themory_app', t);
+            EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO loopmem_app', t);
         END IF;
     END LOOP;
 
     -- As chaves surrogate de `history` e companhia são `bigserial`: sem a
     -- sequência, o INSERT falha com `permission denied for sequence`, que é
     -- exatamente o modo de falha que a 0030 corrigiu do lado do worker.
-    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO themory_app';
+    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO loopmem_app';
 END $$;

@@ -5,7 +5,7 @@
  * O produto roda em duas formas, e elas discordam sobre o que "sem contexto"
  * significa:
  *
- *   - **multi-inquilino** (`themory server`): todo store recebe o pool de
+ *   - **multi-inquilino** (`loopmem server`): todo store recebe o pool de
  *     `tenantScopedPool`, que aplica `app.workspace_id` em cada conexão e RECUSA
  *     entregar conexão sem escopo. Aqui, uma escrita sem contexto é defeito.
  *   - **single-tenant** (o SDK local, o MCP, os verbos da CLI): o consumidor
@@ -53,7 +53,7 @@ import type { Pool } from 'pg';
 import { currentScope, requireScopeValue } from './workspace-scope.js';
 
 /** A marca que `tenantScopedPool` põe no pool que devolve. */
-export const SCOPED_POOL = Symbol.for('themory.tenantScopedPool');
+export const SCOPED_POOL = Symbol.for('loopmem.tenantScopedPool');
 
 /**
  * Whether `pool` came from `tenantScopedPool` — i.e. it refuses every connection
@@ -124,7 +124,7 @@ export function configureWorkspaceWritesFromPool(pool: Pool, workspaceId = 'defa
     // Uma linha, uma vez. Um modo que muda o destino de toda escrita não pode
     // ser inferido depois, lendo o banco e estranhando o resultado.
     process.stderr.write(
-      `themory: modo single-tenant — escritas sem contexto de workspace serão gravadas ` +
+      `loopmem: modo single-tenant — escritas sem contexto de workspace serão gravadas ` +
         `em "${workspaceId}". O servidor multi-inquilino recusa este modo no boot.\n`,
     );
   }

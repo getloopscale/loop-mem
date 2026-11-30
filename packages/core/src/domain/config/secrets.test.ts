@@ -10,11 +10,11 @@ describe('isSecretKey', () => {
   it('secret_key_detected: KEY/SECRET/TOKEN/PASSWORD/BOOTSTRAP match (case-insensitive)', () => {
     for (const key of [
       'OPENAI_API_KEY',
-      'THEMEMORY_API_KEY',
-      'THEMORY_OIDC_CLIENT_SECRET',
+      'LOOPMEM_API_KEY',
+      'LOOPMEM_OIDC_CLIENT_SECRET',
       'X_TOKEN',
       'X_PASSWORD',
-      'THEMORY_ADMIN_BOOTSTRAP_TOKEN',
+      'LOOPMEM_ADMIN_BOOTSTRAP_TOKEN',
       'X_BOOTSTRAP',
       'lower_secret_case',
     ]) {

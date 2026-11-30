@@ -40,7 +40,7 @@ import { KNOWLEDGE_UPDATE_REAL_FIXTURE, REAL_EMBEDDING_BY_TEXT } from './golden.
 import { reflectNoopLlm, supersessionJudgeLlm } from './supersession-support.js';
 
 const ADMIN_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_m24_bounded_consolidation';
+const ISOLATED_DB = 'loopmem_m24_bounded_consolidation';
 const DIM = 384;
 
 /** 25 real-string fillers on varied topics — none mention the PB fact. */

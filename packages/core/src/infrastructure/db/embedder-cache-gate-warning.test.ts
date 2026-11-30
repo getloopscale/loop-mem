@@ -87,7 +87,7 @@ describe('T2.3 — stub-embedder + cache warning', () => {
       recallCache: fakeCache(),
     });
     const writes = stderrSpy.mock.calls.map((c) => String(c[0]));
-    const cacheLines = writes.filter((w) => w.startsWith('themory cache:'));
+    const cacheLines = writes.filter((w) => w.startsWith('loopmem cache:'));
     expect(cacheLines).toHaveLength(3);
     expect(cacheLines[0]).toMatch(/WARNING/);
     expect(cacheLines[0]).toMatch(/StubEmbedder/);
@@ -104,7 +104,7 @@ describe('T2.3 — stub-embedder + cache warning', () => {
     });
     const cacheLines = stderrSpy.mock.calls
       .map((c) => String(c[0]))
-      .filter((w) => w.startsWith('themory cache:'));
+      .filter((w) => w.startsWith('loopmem cache:'));
     expect(cacheLines).toHaveLength(3);
     expect(cacheLines[0]).toMatch(/DeterministicStubEmbedder/);
   });
@@ -117,7 +117,7 @@ describe('T2.3 — stub-embedder + cache warning', () => {
     });
     const cacheLines = stderrSpy.mock.calls
       .map((c) => String(c[0]))
-      .filter((w) => w.startsWith('themory cache:'));
+      .filter((w) => w.startsWith('loopmem cache:'));
     expect(cacheLines).toHaveLength(0);
   });
 
@@ -130,7 +130,7 @@ describe('T2.3 — stub-embedder + cache warning', () => {
     });
     const cacheLines = stderrSpy.mock.calls
       .map((c) => String(c[0]))
-      .filter((w) => w.startsWith('themory cache:'));
+      .filter((w) => w.startsWith('loopmem cache:'));
     expect(cacheLines).toHaveLength(0);
   });
 });

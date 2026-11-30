@@ -1,5 +1,5 @@
 /**
- * `themory migrate` composition root — applies pending Drizzle migrations
+ * `loopmem migrate` composition root — applies pending Drizzle migrations
  * against `LOOPMEM_PG_URI`. Thin wrapper around `runMigrations(pool)` for
  * operator ergonomics; the underlying drizzle journal already provides:
  *  - **EC-35**: each migration runs inside its own SQL transaction (Drizzle
@@ -36,15 +36,15 @@ export async function runMigrate(): Promise<void> {
   try {
     // Embedder-aware (F-wire-1): the migration embedding dimension MUST match the
     // selected embedder (LOOPMEM_EMBEDDER: local 384 / openai 1536 / compatible configurable), so a
-    // standalone `themory migrate` provisions the same schema the server/mcp boot
-    // would. Without this, `themory migrate` left the schema at the shipped
+    // standalone `loopmem migrate` provisions the same schema the server/mcp boot
+    // would. Without this, `loopmem migrate` left the schema at the shipped
     // vector(1536) default and a subsequent local-embedder (384) consumer failed
     // every insert on a dimension mismatch.
     await runMigrations(pool, { embeddingDim: embeddingDimForKind(resolveEmbedderKind()) });
-    process.stdout.write('themory migrate: migrations applied successfully.\n');
+    process.stdout.write('loopmem migrate: migrations applied successfully.\n');
   } catch (err) {
     process.stderr.write(
-      `themory migrate: migrations failed (${err instanceof Error ? err.message : String(err)})\n`,
+      `loopmem migrate: migrations failed (${err instanceof Error ? err.message : String(err)})\n`,
     );
     await pool.end().catch(() => undefined);
     process.exit(1);

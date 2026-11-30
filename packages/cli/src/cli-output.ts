@@ -1,5 +1,5 @@
 /**
- * CLI output renderer — DRY helper for `themory remember/recall/forget/reflect`
+ * CLI output renderer — DRY helper for `loopmem remember/recall/forget/reflect`
  * stdout serialization (JSON default OR --text human-readable).
  *
  * Per plan verbs-as-cli-fixes-cycle-1 § T1.2 + ADR D2: the reflect variant

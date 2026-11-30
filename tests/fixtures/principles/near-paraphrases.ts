@@ -33,6 +33,6 @@ export const distinctFacts: readonly string[] = [
   'Bob is a software engineer in Berlin',
   'The capital of France is Paris',
   'Quantum entanglement violates Bell inequalities',
-  'TheMemory ships under MIT license',
+  'LoopMem ships under MIT license',
   'Postgres 14 introduced multirange types',
 ];

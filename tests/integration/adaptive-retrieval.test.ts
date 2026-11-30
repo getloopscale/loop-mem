@@ -35,7 +35,7 @@ import type { AdaptiveRetrievalPolicy, Embedder, LLM } from 'loopmem';
 import { ENGLISH, isLanguageIdentification } from './_helpers/language-identification.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_adaptive_goal';
+const ISOLATED_DB = 'loopmem_adaptive_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 

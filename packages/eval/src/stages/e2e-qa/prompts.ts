@@ -2,7 +2,7 @@
  * e2e-qa — LongMemEval answer-generation + judge prompts.
  *
  * The published LongMemEval answer template and category-specific judge templates.
- * The answerer builds an answer from the recalled TheMemory memories; the judge
+ * The answerer builds an answer from the recalled LoopMem memories; the judge
  * scores it against the gold answer with a binary yes/no verdict.
  *
  * Both are called at temperature=0 (deterministic). The judge verdict is the

@@ -6,7 +6,7 @@ below comes from an in-memory run with a stub embedder.
 
 ## The defect (#141)
 
-TheMemory is ADD-only (ADR-0003): an updated fact is a **new** `remember`, so two
+LoopMem is ADD-only (ADR-0003): an updated fact is a **new** `remember`, so two
 live duplicates of the same fact coexist until `reflect` reconciles them. The recall
 pipeline ranks by relevance only (`packages/core/src/domain/scoring.ts` has no recency
 term), so a **stale** duplicate with higher semantic similarity can out-rank / crowd

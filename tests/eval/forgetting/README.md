@@ -10,7 +10,7 @@ forgetting pipeline per plan T7.3.
 docker compose up -d pgvector
 
 # 2. Apply v0.4b migrations if not already applied
-export LOOPMEM_PG_URI="postgresql://themem:themem@localhost:5432/themem"
+export LOOPMEM_PG_URI="postgresql://loopmem:loopmem@localhost:5432/loopmem"
 psql "$LOOPMEM_PG_URI" -f src/local/migrations/0003_eviction_columns.sql
 psql "$LOOPMEM_PG_URI" -f src/local/migrations/0004_eviction_half_life_trigger.sql
 

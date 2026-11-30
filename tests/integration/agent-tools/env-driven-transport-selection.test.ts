@@ -5,7 +5,7 @@
  * configured with its canonical resource URI is a network server, so LOOPMCP_RESOURCE
  * selects streamable-http and the OAuth resource-server gate (getloopscale/loop-runtime#477).
  *
- * `THEMEMORY_API_KEY` used to drive both selections. API keys are no longer accepted by the
+ * `LOOPMEM_API_KEY` used to drive both selections. API keys are no longer accepted by the
  * MCP transport, so its presence selects nothing — pinned below so the heuristic cannot
  * quietly come back.
  */
@@ -47,7 +47,7 @@ vi.mock('pg', () => ({
     // The OAuth path measures the request role's posture before binding; answer as the
     // contained application role so the composition proceeds to the transport.
     query = vi.fn().mockResolvedValue({
-      rows: [{ role: 'themory_app', superuser: false, bypass_rls: false }],
+      rows: [{ role: 'loopmem_app', superuser: false, bypass_rls: false }],
     });
   },
 }));
@@ -67,11 +67,11 @@ beforeEach(() => {
   mockWireMemoryFromPool.mockReset().mockResolvedValue({});
   mockMcpServerStop.mockReset().mockResolvedValue(undefined);
   mockPoolEnd.mockReset();
-  // Test isolation: real env carrying THEMEMORY_API_KEY would silently flip
+  // Test isolation: real env carrying LOOPMEM_API_KEY would silently flip
   // stdio-default tests to false-positive PASS. Explicitly stub all 3 envs.
-  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://themem:themem@localhost:5432/themem');
+  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
   vi.stubEnv('OPENAI_API_KEY', 'sk-fake-test-key-for-boot');
-  vi.stubEnv('THEMEMORY_API_KEY', '');
+  vi.stubEnv('LOOPMEM_API_KEY', '');
   vi.stubEnv('LOOPMEM_MCP_TRANSPORT', '');
   vi.stubEnv('LOOPMEM_MCP_AUTH', '');
   vi.stubEnv('LOOPMCP_RESOURCE', '');
@@ -89,7 +89,7 @@ afterEach(() => {
   process.removeAllListeners('SIGINT');
 });
 
-describe('themory mcp — env-driven transport selection', () => {
+describe('loopmem mcp — env-driven transport selection', () => {
   it('test_resource_env_with_no_flags_selects_streamable_http_behind_the_oauth_gate', async () => {
     vi.stubEnv('LOOPMCP_RESOURCE', RESOURCE);
     const { runMcpServer } = await import('../../../packages/mcp/src/run-mcp-server.js');
@@ -116,7 +116,7 @@ describe('themory mcp — env-driven transport selection', () => {
   });
 
   it('test_api_key_env_no_longer_selects_the_http_transport', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'loopscale_live_dummy_that_must_select_nothing');
+    vi.stubEnv('LOOPMEM_API_KEY', 'loopscale_live_dummy_that_must_select_nothing');
     const { runMcpServer } = await import('../../../packages/mcp/src/run-mcp-server.js');
     await runMcpServer();
     expect(mockConnectStdio).toHaveBeenCalledOnce();
@@ -124,7 +124,7 @@ describe('themory mcp — env-driven transport selection', () => {
   });
 });
 
-describe('themory mcp — precedence regression guards', () => {
+describe('loopmem mcp — precedence regression guards', () => {
   it('test_explicit_transport_stdio_flag_wins_over_resource_env', async () => {
     vi.stubEnv('LOOPMCP_RESOURCE', RESOURCE);
     const { runMcpServer } = await import('../../../packages/mcp/src/run-mcp-server.js');

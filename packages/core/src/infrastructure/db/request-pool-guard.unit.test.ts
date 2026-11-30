@@ -12,7 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { requestPostureRefusal, type RequestPosture } from './request-pool-guard.js';
 
 function posture(over: Partial<RequestPosture> = {}): RequestPosture {
-  return { role: 'themory_app', superuser: false, bypassRls: false, ...over };
+  return { role: 'loopmem_app', superuser: false, bypassRls: false, ...over };
 }
 
 describe('requestPostureRefusal', () => {
@@ -21,17 +21,17 @@ describe('requestPostureRefusal', () => {
   });
 
   test('recusa_superusuario_porque_FORCE_nao_o_alcanca', () => {
-    const refusal = requestPostureRefusal(posture({ role: 'themem', superuser: true }));
+    const refusal = requestPostureRefusal(posture({ role: 'loopmem', superuser: true }));
 
     expect(refusal).toBeDefined();
     expect(refusal).toContain('SUPERUSUÁRIO');
     // A recusa tem de nomear o conserto, senão é só indisponibilidade.
-    expect(refusal).toContain('themory_app');
+    expect(refusal).toContain('loopmem_app');
     expect(refusal).toContain('LOOPMEM_PG_URI');
   });
 
   test('recusa_BYPASSRLS_que_e_o_mesmo_efeito_por_outro_atributo', () => {
-    const refusal = requestPostureRefusal(posture({ role: 'themem_bypass', bypassRls: true }));
+    const refusal = requestPostureRefusal(posture({ role: 'loopmem_bypass', bypassRls: true }));
 
     expect(refusal).toBeDefined();
     expect(refusal).toContain('BYPASSRLS');

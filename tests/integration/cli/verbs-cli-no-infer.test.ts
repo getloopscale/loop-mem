@@ -1,8 +1,8 @@
 /**
- * Issue #79 — `themory remember --no-infer` verbatim-path integration.
+ * Issue #79 — `loopmem remember --no-infer` verbatim-path integration.
  *
  * The REST surface `POST /v1/remember` accepts `infer: false` (store verbatim,
- * skip LLM fact-extraction). This suite locks the CLI parity: `themory remember
+ * skip LLM fact-extraction). This suite locks the CLI parity: `loopmem remember
  * --no-infer "<fact>"` must persist the text verbatim and a subsequent recall
  * must return it — making a CLI write → recall round-trip deterministic without
  * depending on the two-stage extraction pipeline.
@@ -51,7 +51,7 @@ function runCli(args: readonly string[]): SpawnResult {
 }
 
 describe.skipIf(!DIST_EXISTS || !HAS_OPENAI || !HAS_PG_URI)(
-  'Issue #79 — themory remember --no-infer verbatim round-trip',
+  'Issue #79 — loopmem remember --no-infer verbatim round-trip',
   () => {
     test('1. remember --no-infer persists the text verbatim (single item, exit 0)', () => {
       const userId = randomUUID();

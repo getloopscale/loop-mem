@@ -117,7 +117,7 @@ async function resolvePrincipalFrom(
 }
 
 /**
- * Model B (ADR D4, EC-4): parse `THEMEMORY_REQUIRE_CREDENTIAL`. Only the literal
+ * Model B (ADR D4, EC-4): parse `LOOPMEM_REQUIRE_CREDENTIAL`. Only the literal
  * `"true"` (case-insensitive) or `"1"` enable fail-closed mode; everything else
  * (including empty / whitespace / unset) leaves the legacy single-tenant default.
  */
@@ -128,7 +128,7 @@ export function parseRequireCredentialEnv(raw: string | undefined): boolean {
 }
 
 /**
- * Build the bearer-auth middleware. When `THEMEMORY_API_KEY` is `undefined`
+ * Build the bearer-auth middleware. When `LOOPMEM_API_KEY` is `undefined`
  * the middleware passes through (auth disabled — alpha mode). When the env
  * value is empty/whitespace-only OR a real token, the middleware enforces
  * bearer auth with `WWW-Authenticate: Bearer` on 401.

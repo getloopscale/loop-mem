@@ -1,7 +1,7 @@
 /**
  * Stale-dist guard (M20 / #118).
  *
- * When `themory server` runs from a compiled `dist/` in a DEV checkout (host-run), an out-of-date
+ * When `loopmem server` runs from a compiled `dist/` in a DEV checkout (host-run), an out-of-date
  * `dist/` silently serves pre-build source — e.g. #118's pre-M13 entity code writing PROPER-cased
  * rows. This guard fails FAST with a typed error telling the operator to rebuild, instead of
  * serving stale code with no signal.
@@ -77,7 +77,7 @@ export function checkStaleDist(distFile: string, srcRoot: string | null): void {
     return;
   }
   throw new StaleDistError(
-    `themory: the running build (dist) is older than the source (src). It would serve stale, ` +
+    `loopmem: the running build (dist) is older than the source (src). It would serve stale, ` +
       `pre-build code. Run \`pnpm build\` and retry. (dist: ${distFile})`,
   );
 }

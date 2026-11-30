@@ -1,7 +1,7 @@
 /**
  * T3.5 — THE GOAL TEST docker-stack integration (Roadmap Items 16-18).
  *
- * Boots the prod compose against a locally-built `themory:dev` image
+ * Boots the prod compose against a locally-built `loopmem:dev` image
  * (T3.1), waits for both services to report healthy (`docker compose up
  * --wait --wait-timeout ${EC-51 default 60s}`), then exercises the 4-verb
  * REST contract end-to-end across the wire — `POST /v1/remember` followed
@@ -13,7 +13,7 @@
  *   - DOCKER_INTEGRATION=true             — opt-in (Docker required)
  *   - docker compose CLI present
  *   - dist/agent-tools/cli.js + Dockerfile present (image must be built
- *     locally first via `docker build -t themory:dev .` OR the test will
+ *     locally first via `docker build -t loopmem:dev .` OR the test will
  *     skip with a clear stderr signal)
  *
  * EC-48 absorption: per-run UUID-suffixed compose project name so a
@@ -21,7 +21,7 @@
  *   stay isolated.
  *
  * EC-49 (DOCUMENT): default HTTP probe port 8080; collision-prone
- *   environments override via THEMORY_TEST_PORT.
+ *   environments override via LOOPMEM_TEST_PORT.
  *
  * EC-51 absorption: timeout configurable via DOCKER_HEALTH_TIMEOUT_MS
  *   (default 60_000ms).
@@ -40,8 +40,8 @@ const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../../..');
 const COMPOSE_FILE = resolve(REPO_ROOT, 'docker-compose.prod.yaml');
 const DOCKERFILE = resolve(REPO_ROOT, 'Dockerfile');
 
-const TEST_IMAGE = process.env['THEMORY_TEST_IMAGE'] ?? 'themory:dev';
-const TEST_PORT = Number.parseInt(process.env['THEMORY_TEST_PORT'] ?? '8080', 10);
+const TEST_IMAGE = process.env['LOOPMEM_TEST_IMAGE'] ?? 'loopmem:dev';
+const TEST_PORT = Number.parseInt(process.env['LOOPMEM_TEST_PORT'] ?? '8080', 10);
 const TIMEOUT_MS = Number.parseInt(process.env['DOCKER_HEALTH_TIMEOUT_MS'] ?? '60000', 10);
 
 const INTEGRATION_ENABLED = process.env['DOCKER_INTEGRATION'] === 'true';
@@ -96,19 +96,19 @@ describe.skipIf(
     !existsSync(COMPOSE_FILE) ||
     !existsSync(DOCKERFILE),
 )('T3.5 — THE GOAL TEST docker-stack integration', () => {
-  const projectName = `themory-test-${randomUUID().slice(0, 8)}`;
+  const projectName = `loopmem-test-${randomUUID().slice(0, 8)}`;
   const baseUrl = `http://127.0.0.1:${String(TEST_PORT)}`;
   // Per-run unique token — proves the round-trip exercises the production
   // bearer path (NOT the open mode), which is the realistic operator setup.
   const bearerToken = `sk-test-${randomUUID().slice(0, 12)}`;
   const composeEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    THEMORY_IMAGE: TEST_IMAGE,
-    THEMORY_PORT: String(TEST_PORT),
-    POSTGRES_USER: 'themem',
-    POSTGRES_PASSWORD: 'themem',
-    POSTGRES_DB: 'themem',
-    THEMEMORY_API_KEY: bearerToken,
+    LOOPMEM_IMAGE: TEST_IMAGE,
+    LOOPMEM_PORT: String(TEST_PORT),
+    POSTGRES_USER: 'loopmem',
+    POSTGRES_PASSWORD: 'loopmem',
+    POSTGRES_DB: 'loopmem',
+    LOOPMEM_API_KEY: bearerToken,
     // T3.2 / EC-2 — run-server.ts hard-fails when OPENAI_API_KEY is unset
     // (commit e43d801 mirror). Inject a fake key for boot validation; real
     // LLM round-trips are out of THE GOAL TEST scope (the test exercises
@@ -129,7 +129,7 @@ describe.skipIf(
   beforeAll(async () => {
     if (!imageExists(TEST_IMAGE)) {
       throw new Error(
-        `Image ${TEST_IMAGE} not found locally. Run \`docker build -t themory:dev .\` first, OR set THEMORY_TEST_IMAGE to a published tag.`,
+        `Image ${TEST_IMAGE} not found locally. Run \`docker build -t loopmem:dev .\` first, OR set LOOPMEM_TEST_IMAGE to a published tag.`,
       );
     }
     // EC-48 — unique project name guarantees isolation; --wait blocks
@@ -158,7 +158,7 @@ describe.skipIf(
   }, TIMEOUT_MS);
 
   test('55. compose project name carries the per-run UUID suffix (EC-48)', () => {
-    expect(projectName).toMatch(/^themory-test-[0-9a-f]{8}$/);
+    expect(projectName).toMatch(/^loopmem-test-[0-9a-f]{8}$/);
     // Reverse-check via `docker compose ls` — our project should show up.
     const ls = spawnSync('docker', ['compose', 'ls', '--format', 'json'], {
       encoding: 'utf-8',

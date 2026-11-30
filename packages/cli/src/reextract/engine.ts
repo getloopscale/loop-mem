@@ -1,5 +1,5 @@
 /**
- * `themory reextract` engine (M13 T3.1, #111 — blueprint ADR D3).
+ * `loopmem reextract` engine (M13 T3.1, #111 — blueprint ADR D3).
  *
  * Orchestrates EXISTING public primitives (parsimony rung 4 — zero new stack):
  * target selection via SQL → count+bytes chunks → bounded semaphore → per-memory

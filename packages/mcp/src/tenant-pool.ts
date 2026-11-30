@@ -28,7 +28,7 @@ export interface TenantScopedPools {
 }
 
 export interface OpenTenantScopedPoolsOptions {
-  /** Request connection — must be the contained application role (`themory_app`). */
+  /** Request connection — must be the contained application role (`loopmem_app`). */
   readonly pgUri: string;
   /** Schema owner for migrations; defaults to `pgUri` (only correct when that role owns the schema). */
   readonly migratePgUri?: string;
@@ -57,7 +57,7 @@ export async function openTenantScopedPools(opts: OpenTenantScopedPoolsOptions):
   } catch (err) {
     await rawPool.end().catch(() => undefined);
     throw new Error(
-      'themory mcp: refusing to serve OAuth-protected requests — the request connection is not ' +
+      'loopmem mcp: refusing to serve OAuth-protected requests — the request connection is not ' +
         `contained by row-level security. ${err instanceof Error ? err.message : String(err)}`,
       { cause: err },
     );
@@ -74,7 +74,7 @@ export async function openTenantScopedPools(opts: OpenTenantScopedPoolsOptions):
     } catch (err) {
       await rawPool.end().catch(() => undefined);
       throw new Error(
-        `themory mcp: migrations failed (${err instanceof Error ? err.message : String(err)}). ` +
+        `loopmem mcp: migrations failed (${err instanceof Error ? err.message : String(err)}). ` +
           (migrateUri === opts.pgUri
             ? 'They ran on the REQUEST connection; the application role has no DDL by design — ' +
               'point LOOPMEM_MIGRATE_PG_URI at the schema owner.'

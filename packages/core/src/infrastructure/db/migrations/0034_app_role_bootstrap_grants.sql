@@ -1,8 +1,8 @@
 -- The application role may read the bootstrap flag and consume it — nothing more.
 --
--- 0032 left `admin_config` out of `themory_app` on purpose, calling it an operator
+-- 0032 left `admin_config` out of `loopmem_app` on purpose, calling it an operator
 -- surface. The bootstrap flow contradicts that: `POST /v1/admin/keys` with
--- THEMORY_ADMIN_BOOTSTRAP_TOKEN runs on the request pool, reads
+-- LOOPMEM_ADMIN_BOOTSTRAP_TOKEN runs on the request pool, reads
 -- `admin_config.bootstrap_consumed` to decide whether the token is still valid, and
 -- flips it in the same transaction that inserts the first admin key. Under the
 -- application role both statements failed with `permission denied for table
@@ -23,8 +23,8 @@
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_app') THEN
-        RAISE NOTICE 'themory_app absent: no admin_config grant issued.';
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_app') THEN
+        RAISE NOTICE 'loopmem_app absent: no admin_config grant issued.';
         RETURN;
     END IF;
     IF NOT EXISTS (
@@ -34,6 +34,6 @@ BEGIN
         RETURN;
     END IF;
 
-    EXECUTE 'GRANT SELECT ON public.admin_config TO themory_app';
-    EXECUTE 'GRANT UPDATE (bootstrap_consumed, consumed_at) ON public.admin_config TO themory_app';
+    EXECUTE 'GRANT SELECT ON public.admin_config TO loopmem_app';
+    EXECUTE 'GRANT UPDATE (bootstrap_consumed, consumed_at) ON public.admin_config TO loopmem_app';
 END $$;

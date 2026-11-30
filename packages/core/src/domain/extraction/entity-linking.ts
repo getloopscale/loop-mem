@@ -202,7 +202,7 @@ export async function linkEntities(
     const msg = err instanceof Error ? err.message : String(err);
     emitEvent(tracer, 'entity_linking_failed', { error: msg });
     // eslint-disable-next-line no-console
-    console.warn(`[themory] entity linking failed: ${msg}`);
+    console.warn(`[loopmem] entity linking failed: ${msg}`);
   }
 
   // Edge linking is INDEPENDENT (own try/catch) so a node-link success above is
@@ -331,7 +331,7 @@ async function linkEdges(
     const msg = err instanceof Error ? err.message : String(err);
     emitEvent(tracer, 'entity_edge_linking_failed', { error: msg });
     // eslint-disable-next-line no-console
-    console.warn(`[themory] entity edge linking failed: ${msg}`);
+    console.warn(`[loopmem] entity edge linking failed: ${msg}`);
   }
 }
 

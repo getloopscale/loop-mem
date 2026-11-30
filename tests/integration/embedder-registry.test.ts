@@ -24,7 +24,7 @@ import { createEmbedder } from 'loopmem/embedders/registry';
 import type { LLM } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_embedder_registry_goal';
+const ISOLATED_DB = 'loopmem_embedder_registry_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 16;
 const FACT = 'I prefer dark mode in my editor';

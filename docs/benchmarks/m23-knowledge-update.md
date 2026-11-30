@@ -50,7 +50,7 @@ AFTER  reflect — memories: stale row t_invalid = SET
 AFTER  reflect — recall → [ 'My PB is now 25:50' ]           ← fresh only
 ```
 
-Run: `LOOPMEM_PG_URI=postgresql://themem:themem@localhost:5442/themem pnpm --filter
+Run: `LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5442/loopmem pnpm --filter
 loopmem-eval test` → **7 passed** (M22 fixture preserved). Without the DB env →
 4 passed, 3 skipped.
 

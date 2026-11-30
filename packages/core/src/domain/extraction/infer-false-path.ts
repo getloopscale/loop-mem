@@ -61,7 +61,7 @@ export async function runInferFalsePath(
     if (options?.attributedTo !== undefined) {
       payload['attributed_to'] = options.attributedTo;
     }
-    // themory-category-filter-server-side T3.3 — verbatim path category.
+    // loopmem-category-filter-server-side T3.3 — verbatim path category.
     // EC-2 length check ran at pipeline entry; here we just propagate. Routes
     // to payload['category'] so the pgvector-store hoist promotes it to the
     // top-level `category` column on INSERT.

@@ -1,5 +1,5 @@
 /**
- * T3.3 of themory-category-filter-server-side plan v1.2 —
+ * T3.3 of loopmem-category-filter-server-side plan v1.2 —
  * runExtractionPipeline routes RememberOptions.category into payload['category']
  * via both write paths (`infer:false` verbatim + LLM-extraction) AND enforces
  * the EC-2 SDK-layer length cap (1-64 chars) at the pipeline entry boundary.

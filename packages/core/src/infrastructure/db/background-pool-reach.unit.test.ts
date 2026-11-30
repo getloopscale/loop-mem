@@ -16,13 +16,13 @@ import { backgroundReachRefusal, type BackgroundReach } from './background-pool-
 const TABLE = 'recall_traces';
 
 function reach(over: Partial<BackgroundReach>): BackgroundReach {
-  return { role: 'themory', bypassRls: false, policy: '', ...over };
+  return { role: 'loopmem', bypassRls: false, policy: '', ...over };
 }
 
 describe('backgroundReachRefusal', () => {
   test('accepts_worker_role_reaching_through_a_named_policy', () => {
     const sanctioned = reach({
-      role: 'themory_worker',
+      role: 'loopmem_worker',
       policy: 'recall_traces_worker_cross_workspace',
     });
 
@@ -32,7 +32,7 @@ describe('backgroundReachRefusal', () => {
   test('refuses_application_role_because_the_sweep_would_delete_zero_rows', () => {
     // The application role holds no cross-workspace policy. Under a fail-closed
     // policy the DELETE matches nothing and COMMITS — success, zero rows, no log.
-    const refusal = backgroundReachRefusal(reach({ role: 'themory' }), TABLE);
+    const refusal = backgroundReachRefusal(reach({ role: 'loopmem' }), TABLE);
 
     expect(refusal).toBeDefined();
     expect(refusal).toContain('ZERO rows');

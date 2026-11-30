@@ -39,7 +39,7 @@ export function applySkillFilters(
   if (options.asOf !== undefined) {
     base = { ...base, asOf: options.asOf };
   }
-  // themory-category-filter-server-side T4.1 / EC-3 — route GetAllOptions.category
+  // loopmem-category-filter-server-side T4.1 / EC-3 — route GetAllOptions.category
   // into Filters.category for server-side filter at the pgvector + in-memory
   // adapters. Empty string normalizes to no-filter at this boundary (defense-
   // in-depth alongside REST zod min(1) validation); direct SDK callers passing

@@ -102,7 +102,7 @@ describe('T2.1 — commander router + alias detection', () => {
  * Se voltar a estourar, o caminho e quebrar a cadeia de import do boot — nao
  * subir este numero de novo.
  */
-  it('32. themory --help lists exactly 4 subcommands (mcp, server, migrate, health)', async () => {
+  it('32. loopmem --help lists exactly 4 subcommands (mcp, server, migrate, health)', async () => {
     const { buildProgram } = await import('../cli.js');
     const program = buildProgram();
     const helpText = program.helpInformation();
@@ -118,7 +118,7 @@ describe('T2.1 — commander router + alias detection', () => {
     expect(knownSubcommands).toHaveLength(4);
   }, 30_000);
 
-  it('M27: themory cleanup-write-quality is registered with --apply (dry-run default)', async () => {
+  it('M27: loopmem cleanup-write-quality is registered with --apply (dry-run default)', async () => {
     const { buildProgram } = await import('../cli.js');
     const program = buildProgram();
     const cmd = program.commands.find((c) => c.name() === 'cleanup-write-quality');
@@ -128,60 +128,60 @@ describe('T2.1 — commander router + alias detection', () => {
     expect(flags).toContain('--user');
   });
 
-  it('33. themory-mcp alias detected via direct path basename (EC-27)', async () => {
+  it('33. loopmem-mcp alias detected via direct path basename (EC-27)', async () => {
     const { detectMcpAlias } = await import('../cli.js');
-    expect(detectMcpAlias('/usr/local/bin/themory-mcp')).toBe(true);
+    expect(detectMcpAlias('/usr/local/bin/loopmem-mcp')).toBe(true);
     expect(detectMcpAlias('./dist/agent-tools/cli.js')).toBe(false);
-    expect(detectMcpAlias('themory')).toBe(false);
+    expect(detectMcpAlias('loopmem')).toBe(false);
     expect(detectMcpAlias(undefined)).toBe(false);
   });
 
-  it('34. themory-mcp alias detected via npm exec wrapper + npx temp paths (EC-27)', async () => {
+  it('34. loopmem-mcp alias detected via npm exec wrapper + npx temp paths (EC-27)', async () => {
     const { detectMcpAlias } = await import('../cli.js');
     // npm exec wrapper
-    expect(detectMcpAlias('/home/u/.npm/_npx/abc/node_modules/.bin/themory-mcp')).toBe(true);
+    expect(detectMcpAlias('/home/u/.npm/_npx/abc/node_modules/.bin/loopmem-mcp')).toBe(true);
     // npx Windows-flavored path
-    expect(detectMcpAlias('C:\\Users\\u\\AppData\\Local\\npm-cache\\_npx\\1\\node_modules\\.bin\\themory-mcp')).toBe(true);
+    expect(detectMcpAlias('C:\\Users\\u\\AppData\\Local\\npm-cache\\_npx\\1\\node_modules\\.bin\\loopmem-mcp')).toBe(true);
     // direct .js suffix (build output)
-    expect(detectMcpAlias('/opt/dist/themory-mcp.js')).toBe(true);
+    expect(detectMcpAlias('/opt/dist/loopmem-mcp.js')).toBe(true);
     // .mjs / .cjs variants
-    expect(detectMcpAlias('/x/themory-mcp.mjs')).toBe(true);
-    expect(detectMcpAlias('/x/themory-mcp.cjs')).toBe(true);
+    expect(detectMcpAlias('/x/loopmem-mcp.mjs')).toBe(true);
+    expect(detectMcpAlias('/x/loopmem-mcp.cjs')).toBe(true);
   });
 
   it('35. applyAliasArgvShim splices "mcp" idempotently (EC-29)', async () => {
     const { applyAliasArgvShim } = await import('../cli.js');
-    // Plain alias call: themory-mcp --port 8080
-    expect(applyAliasArgvShim(['node', 'themory-mcp', '--port', '8080'])).toEqual([
+    // Plain alias call: loopmem-mcp --port 8080
+    expect(applyAliasArgvShim(['node', 'loopmem-mcp', '--port', '8080'])).toEqual([
       'node',
-      'themory-mcp',
+      'loopmem-mcp',
       'mcp',
       '--port',
       '8080',
     ]);
-    // Idempotent: user already typed `themory-mcp mcp` → unchanged
-    expect(applyAliasArgvShim(['node', 'themory-mcp', 'mcp', '--port', '8080'])).toEqual([
+    // Idempotent: user already typed `loopmem-mcp mcp` → unchanged
+    expect(applyAliasArgvShim(['node', 'loopmem-mcp', 'mcp', '--port', '8080'])).toEqual([
       'node',
-      'themory-mcp',
+      'loopmem-mcp',
       'mcp',
       '--port',
       '8080',
     ]);
   });
 
-  it('36. package.json bin lists BOTH themory and themory-mcp entries (EC-28)', () => {
+  it('36. package.json bin lists BOTH loopmem and loopmem-mcp entries (EC-28)', () => {
     const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
     const pkg = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf-8')) as {
       bin: Record<string, string>;
     };
-    expect(pkg.bin).toHaveProperty('themory');
-    expect(pkg.bin).toHaveProperty('themory-mcp');
-    expect(pkg.bin['themory']).toBe(pkg.bin['themory-mcp']);
-    expect(pkg.bin['themory']).toBe('./dist/agent-tools/cli.js');
+    expect(pkg.bin).toHaveProperty('loopmem');
+    expect(pkg.bin).toHaveProperty('loopmem-mcp');
+    expect(pkg.bin['loopmem']).toBe(pkg.bin['loopmem-mcp']);
+    expect(pkg.bin['loopmem']).toBe('./dist/agent-tools/cli.js');
   });
 });
 
-describe('T2.2 — themory mcp option forwarding (post-T3.4 MCP extraction)', () => {
+describe('T2.2 — loopmem mcp option forwarding (post-T3.4 MCP extraction)', () => {
   // Transport routing, port validation, and env-var precedence are now
   // tested in packages/mcp/src/run-mcp-server.test.ts (14-cell precedence
   // matrix). The CLI layer verifies that commander correctly forwards
@@ -223,13 +223,13 @@ describe('T2.2 — themory mcp option forwarding (post-T3.4 MCP extraction)', ()
   });
 });
 
-describe('ADR-0015 #3 — themory mcp --tls-cert/--tls-key forwarding', () => {
+describe('ADR-0015 #3 — loopmem mcp --tls-cert/--tls-key forwarding', () => {
   let certDir: string;
   let certPath: string;
   let keyPath: string;
 
   beforeAll(() => {
-    certDir = mkdtempSync(join(tmpdir(), 'themory-cli-tls-'));
+    certDir = mkdtempSync(join(tmpdir(), 'loopmem-cli-tls-'));
     certPath = join(certDir, 'cert.pem');
     keyPath = join(certDir, 'key.pem');
     execFileSync('openssl', [
@@ -248,7 +248,7 @@ describe('ADR-0015 #3 — themory mcp --tls-cert/--tls-key forwarding', () => {
     const expectedCert = readFileSync(certPath, 'utf8');
     const expectedKey = readFileSync(keyPath, 'utf8');
     await buildProgram().parseAsync([
-      'node', 'themory', 'mcp',
+      'node', 'loopmem', 'mcp',
       '--transport', 'streamable-http', '--host', '0.0.0.0',
       '--tls-cert', certPath, '--tls-key', keyPath,
     ]);
@@ -266,7 +266,7 @@ describe('ADR-0015 #3 — themory mcp --tls-cert/--tls-key forwarding', () => {
     const { buildProgram } = await import('../cli.js');
     await expect(
       buildProgram().parseAsync([
-        'node', 'themory', 'mcp',
+        'node', 'loopmem', 'mcp',
         '--transport', 'streamable-http', '--host', '0.0.0.0',
         '--tls-cert', certPath,
       ]),
@@ -280,7 +280,7 @@ describe('ADR-0015 #3 — themory mcp --tls-cert/--tls-key forwarding', () => {
     const { buildProgram } = await import('../cli.js');
     await expect(
       buildProgram().parseAsync([
-        'node', 'themory', 'mcp',
+        'node', 'loopmem', 'mcp',
         '--transport', 'streamable-http', '--host', '0.0.0.0',
         '--tls-key', keyPath,
       ]),
@@ -291,14 +291,14 @@ describe('ADR-0015 #3 — themory mcp --tls-cert/--tls-key forwarding', () => {
   it('omits tls when neither flag is supplied (localhost dev path unchanged)', async () => {
     const { buildProgram } = await import('../cli.js');
     await buildProgram().parseAsync([
-      'node', 'themory', 'mcp', '--transport', 'stdio',
+      'node', 'loopmem', 'mcp', '--transport', 'stdio',
     ]);
     // Exact-match: only `transport` forwarded, no `tls` key (localhost path intact).
     expect(mockRunMcpServer).toHaveBeenCalledWith({ transport: 'stdio' });
   });
 });
 
-describe('Issue #79 — themory remember --no-infer (REST infer:false parity)', () => {
+describe('Issue #79 — loopmem remember --no-infer (REST infer:false parity)', () => {
   it('remember --help lists the --no-infer verbatim flag', async () => {
     const { buildProgram } = await import('../cli.js');
     const program = buildProgram();

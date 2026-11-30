@@ -49,13 +49,13 @@ import { configureWorkspaceWritesFromPool, workspaceIdForWrite } from './workspa
  * because TypeScript widens to the broader interface; only when the consumer
  * explicitly typed their db with a different schema would TS complain.
  */
-interface ThemoryV01Schema {
+interface LoopmemV01Schema {
   readonly memories: typeof memories;
   readonly entities: typeof entities;
   readonly history: typeof history;
   readonly [k: string]: unknown;
 }
-type HistoryDb = NodePgDatabase<ThemoryV01Schema>;
+type HistoryDb = NodePgDatabase<LoopmemV01Schema>;
 
 export class DrizzleHistoryManager implements HistoryManager {
   constructor(private readonly db: HistoryDb) {

@@ -328,7 +328,7 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
     },
   });
 
-  // themory-scoped-forget T1.2 — subject-scoped DELETE (404-not-403; no leak).
+  // loopmem-scoped-forget T1.2 — subject-scoped DELETE (404-not-403; no leak).
   registry.registerPath({
     method: 'delete',
     path: '/v1/scopes/{type}/{id}/memories/{memId}',

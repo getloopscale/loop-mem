@@ -32,7 +32,7 @@ reproduces "the numbers exactly". That was wrong, and the second run is what dis
 
 ```bash
 docker compose up -d pgvector                                   # port 5442 in this run
-export LOOPMEM_PG_URI="postgres://themem:themem@localhost:5442/themem"
+export LOOPMEM_PG_URI="postgres://loopmem:loopmem@localhost:5442/loopmem"
 npm run build
 npx vitest run tests/integration/entity-boost/precision-benchmark.test.ts
 ```
@@ -112,7 +112,7 @@ at 50k rows). These are absolute numbers from one machine under load, so treat t
 signal, not the milliseconds.
 
 **Memories written before M13 have no extracted entities** and therefore never receive a
-boost. `themory reextract` is the remediation. This benchmark seeds its own graph and does not
+boost. `loopmem reextract` is the remediation. This benchmark seeds its own graph and does not
 measure that gap.
 
 ## Guard rails

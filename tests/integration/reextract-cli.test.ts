@@ -1,5 +1,5 @@
 /**
- * M13 T3.2 — `themory reextract` CLI verb E2E (spawn against dist).
+ * M13 T3.2 — `loopmem reextract` CLI verb E2E (spawn against dist).
  *
  * Requires `npm run build` (dist/agent-tools/cli.js) — SKIPs when absent,
  * mirroring the verbs-cli precedent. The dry-run case needs LOOPMEM_PG_URI
@@ -57,7 +57,7 @@ if (PG_URI === undefined || PG_URI === '' || !DIST_EXISTS) {
     await pool.query('TRUNCATE memories, entities, memory_entities, entity_edges RESTART IDENTITY CASCADE');
   });
 
-  describe('themory reextract (T3.2)', () => {
+  describe('loopmem reextract (T3.2)', () => {
     test('test_cli_reextract_dry_run_reports_targets_and_exits_zero', async () => {
       // Given 3 graphless target memories
       for (let i = 0; i < 3; i += 1) {

@@ -46,7 +46,7 @@ the real LLM-measured signal lives in
 
 ```bash
 npm run compose:up                 # pgvector container
-export LOOPMEM_PG_URI=postgresql://themem:themem@localhost:5432/themem
+export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5432/loopmem
 npm run db:push                    # migrations
 npm run eval:distillation          # runs this script
 ```
@@ -149,7 +149,7 @@ Output of one `npm run eval:forgetting` run against
 ## Reproduction
 
 ```bash
-export LOOPMEM_PG_URI="postgresql://themem:themem@localhost:5432/themem"
+export LOOPMEM_PG_URI="postgresql://loopmem:loopmem@localhost:5432/loopmem"
 npm run eval:forgetting
 ```
 

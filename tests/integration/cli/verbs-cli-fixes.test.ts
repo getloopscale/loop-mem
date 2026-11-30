@@ -2,7 +2,7 @@
  * T0.1 RED — verbs-as-CLI fix-cycle integration tests (8 assertions).
  *
  * Locks the post-fix-cycle behavioral contract for the 11 MAJORs surfaced by
- * `/review verbs-as-cli-themory-remember-recall-forget-reflect` (2026-06-04).
+ * `/review verbs-as-cli-loopmem-remember-recall-forget-reflect` (2026-06-04).
  *
  * Test map (sub-goal → test → MAJOR):
  *   test 1  — Sub-goal 1 / Theme 1 (reflect parity)        — F-dom-api-1
@@ -186,7 +186,7 @@ describe.skipIf(!DIST_EXISTS)('verbs-as-CLI fix-cycle integration', () => {
     expect(stdout).not.toMatch(/◇\s*injected\s+env/);
     // Sanity check that --help printed something meaningful (commander
     // help text starts with the program name 'Usage:').
-    expect(stdout).toMatch(/Usage:\s+themory/);
+    expect(stdout).toMatch(/Usage:\s+loopmem/);
     expect(performance.now() - t0).toBeLessThan(10_000);
   });
 

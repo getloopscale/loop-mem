@@ -1,5 +1,5 @@
 /**
- * T3.1 of themory-category-filter-server-side plan v1.2 — InMemoryVectorStore
+ * T3.1 of loopmem-category-filter-server-side plan v1.2 — InMemoryVectorStore
  * category persist + filter semantics, mirroring pgvector adapter T3.2.
  *
  * Covers:

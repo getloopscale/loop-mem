@@ -25,7 +25,7 @@
 -- application. DDL is unaffected by RLS, so migrations keep working.
 --
 -- Genuinely workspace-spanning work (platform maintenance, cross-workspace
--- analytics) requires a dedicated `themory_worker` role: the maintenance
+-- analytics) requires a dedicated `loopmem_worker` role: the maintenance
 -- policies below are granted only to it, and only if it exists. Without that
 -- role, such work must iterate workspace by workspace — which is the safer
 -- default and the reason this is opt-in rather than assumed.
@@ -70,7 +70,7 @@ DECLARE
     -- through `workspace_users`, which IS scoped — so a workspace policy on it
     -- would be wrong, not merely redundant.
 BEGIN
-    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') INTO has_worker;
+    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') INTO has_worker;
 
     FOREACH t IN ARRAY scoped_tables LOOP
         IF NOT EXISTS (
@@ -95,7 +95,7 @@ BEGIN
         IF has_worker THEN
             EXECUTE format($f$
                 CREATE POLICY %I ON public.%I
-                  TO themory_worker
+                  TO loopmem_worker
                   USING (true) WITH CHECK (true)
             $f$, t || '_worker_cross_workspace', t);
         END IF;
@@ -119,9 +119,9 @@ BEGIN
           WITH CHECK (id = current_setting('app.workspace_id', true));
 
         DROP POLICY IF EXISTS workspaces_worker_cross_workspace ON public.workspaces;
-        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') THEN
             CREATE POLICY workspaces_worker_cross_workspace ON public.workspaces
-              TO themory_worker
+              TO loopmem_worker
               USING (true) WITH CHECK (true);
         END IF;
     END IF;
@@ -151,9 +151,9 @@ BEGIN
           ));
 
         DROP POLICY IF EXISTS memory_entities_worker_cross_workspace ON public.memory_entities;
-        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') THEN
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') THEN
             CREATE POLICY memory_entities_worker_cross_workspace ON public.memory_entities
-              TO themory_worker
+              TO loopmem_worker
               USING (true) WITH CHECK (true);
         END IF;
     END IF;

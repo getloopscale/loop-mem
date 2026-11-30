@@ -1,5 +1,5 @@
 /**
- * Integration test for T3.2 of themory-category-filter-server-side plan v1.2.
+ * Integration test for T3.2 of loopmem-category-filter-server-side plan v1.2.
  *
  * Covers all 10 RED scenarios per plan TDD:
  *  1. category persists from payload via column hoist

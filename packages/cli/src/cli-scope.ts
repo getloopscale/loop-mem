@@ -1,11 +1,11 @@
 /**
- * CLI scope resolver — DRY helper for `themory remember/recall/reflect`
+ * CLI scope resolver — DRY helper for `loopmem remember/recall/reflect`
  * mutually-exclusive scope flag binding (`--user` / `--session` / `--agent`).
  *
- * Per plan verbs-as-cli-themory-remember-recall-forget-reflect v1.1 § T1.1
+ * Per plan verbs-as-cli-loopmem-remember-recall-forget-reflect v1.1 § T1.1
  * + ADR D2 (EC-2 absorbed: `--skills` NOT included — ScopedSkillMemory has
  * divergent verb surface per ADR-0010 + skill.ts; skill-CLI surface deferred
- * to a separate plan with `themory skill {add,recall,forget,consolidate}`).
+ * to a separate plan with `loopmem skill {add,recall,forget,consolidate}`).
  *
  * Per ADR-0002 + memory-store.ts:59-60 the `forget` verb does NOT bind scope
  * (memoryId globally unique) — `forget` subcommand bypasses this helper.

@@ -167,7 +167,7 @@ async function extractAndPersist(
   validateWriteContext(options);
   const tracer = deps.tracer;
 
-  // themory-category-filter-server-side T3.3 / EC-2 — SDK-layer boundary check
+  // loopmem-category-filter-server-side T3.3 / EC-2 — SDK-layer boundary check
   // BEFORE branch dispatch. Mirrors the v1.1 asOf NaN check at src/local/index.ts:580
   // per architecture.md § 8 (validate at boundaries). REST already enforces 1-64
   // chars via zod min(1).max(64); this is defense-in-depth for direct SDK callers
@@ -374,7 +374,7 @@ async function extractAndPersist(
     // TYPE (instanceof), NOT by message content.
     const isParse = isExtractionParseError(err);
     process.stderr.write(
-      `[themory] extraction_failed (${isParse ? 'parse' : 'network'}): ${deps.redactErrorDetails === true ? (err instanceof Error ? err.name : 'UnknownError') : (err instanceof Error ? err.message : String(err))}\n`,
+      `[loopmem] extraction_failed (${isParse ? 'parse' : 'network'}): ${deps.redactErrorDetails === true ? (err instanceof Error ? err.name : 'UnknownError') : (err instanceof Error ? err.message : String(err))}\n`,
     );
     if (!isParse) {
       // Network / LLM provider errors propagate — caller decides retry policy.
@@ -656,7 +656,7 @@ async function extractAndPersist(
       const msg = err instanceof Error ? err.message : String(err);
       emitEvent(tracer, 'history_persist_failed', { error: msg });
       // eslint-disable-next-line no-console
-      console.warn(`[themory] history persist failed: ${msg}`);
+      console.warn(`[loopmem] history persist failed: ${msg}`);
     }
   }
 

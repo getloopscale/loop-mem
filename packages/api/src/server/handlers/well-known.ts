@@ -53,7 +53,7 @@ export function wellKnownOauthProtectedResourceHandler(
           code: 'OIDC_DISCOVERY_NOT_CONFIGURED',
           message:
             'This server was not started with an OIDC issuer. ' +
-            'Configure `oidcDiscovery` on createServer or invoke `themory mcp --auth=oidc --issuer=<url>` to enable RFC 9728 discovery.',
+            'Configure `oidcDiscovery` on createServer or invoke `loopmem mcp --auth=oidc --issuer=<url>` to enable RFC 9728 discovery.',
         },
         404,
       );

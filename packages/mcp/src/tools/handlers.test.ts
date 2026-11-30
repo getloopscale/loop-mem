@@ -60,7 +60,7 @@ describe('dispatch handlers — happy paths (T5.1)', () => {
   });
 
   it('remember handler returns isError:true when zero facts extracted (data-loss honesty — #1)', async () => {
-    // Reproduces the bug from /tmp/themory-issue.md: LLM fails OR drafts=[] → scoped.remember()
+    // Reproduces the bug from /tmp/loopmem-issue.md: LLM fails OR drafts=[] → scoped.remember()
     // returns []. Previous handler silently returned "Memory persisted." with isError:false,
     // making data-loss invisible to MCP callers.
     const scoped = mockScopedMemory();

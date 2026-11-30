@@ -28,7 +28,7 @@ import { buildToolsListResponse } from './tools/list-handler.js';
  * server wraps the dispatched handler in `withScope({ kind: 'user', userId }, ...)`.
  *
  * Fallback chain (first match wins):
- *  1. `request.params._meta['io.getloopscale.themory/user_id']` (per-call override)
+ *  1. `request.params._meta['io.getloopscale.loopmem/user_id']` (per-call override)
  *  2. The transport-resolved scope — on streamable-http this is the sanitized
  *     `X-LoopScale-User-Id` the edge injects for the authenticated caller.
  *  3. `process.env['LOOPMEM_MCP_DEFAULT_USER_ID']` (server-lifetime default)
@@ -45,7 +45,7 @@ import { buildToolsListResponse } from './tools/list-handler.js';
  * Added 2026-06-04 to close the dogfood T2.1 architectural gap (MCP stdio
  * transport had no scope binding). See
  */
-const META_USER_ID_KEY = 'io.getloopscale.themory/user_id';
+const META_USER_ID_KEY = 'io.getloopscale.loopmem/user_id';
 
 function resolveScopedUserId(
   meta: Record<string, unknown> | undefined,
@@ -66,7 +66,7 @@ function resolveScopedUserId(
 }
 
 /** Locked default server identity advertised in MCP `initialize` handshake. */
-const DEFAULT_SERVER_NAME = 'themory';
+const DEFAULT_SERVER_NAME = 'loopmem';
 
 /** Default version when consumer does not provide one (overridable per construction). */
 const DEFAULT_SERVER_VERSION = '0.3.0';

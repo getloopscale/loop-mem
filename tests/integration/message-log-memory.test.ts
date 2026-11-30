@@ -55,7 +55,7 @@ if (PG_URI === undefined || PG_URI === '') {
     let pool: pg.Pool;
 
     beforeAll(async () => {
-      vi.stubEnv('THEMEMORY_API_KEY', undefined);
+      vi.stubEnv('LOOPMEM_API_KEY', undefined);
       db = await createIsolatedDb();
       pool = db.poolPinnedTo('default');
     }, 30_000);

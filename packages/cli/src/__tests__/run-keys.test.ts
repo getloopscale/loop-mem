@@ -1,5 +1,5 @@
 /**
- * T2.3 RED tests — `themory keys` subcommand orchestrator.
+ * T2.3 RED tests — `loopmem keys` subcommand orchestrator.
  *
  * Plan: `loopmem-faang-auth-lifecycle` § T2.3.
  *

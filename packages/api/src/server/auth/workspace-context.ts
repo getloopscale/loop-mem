@@ -3,7 +3,7 @@
  *
  * The admin API and credential resolution run on the RAW pool, before any
  * `withWorkspaceScope` exists — credential resolution is what discovers the
- * workspace in the first place. In production that pool is `themory_app`, which the
+ * workspace in the first place. In production that pool is `loopmem_app`, which the
  * FORCE ROW LEVEL SECURITY policies on `workspaces` and `workspace_users` bind
  * like any other role: a row is visible or writable only when `app.workspace_id`
  * names its workspace. Without the setting an INSERT fails its WITH CHECK and a

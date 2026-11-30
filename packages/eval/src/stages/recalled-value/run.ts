@@ -9,7 +9,7 @@
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (chat calls, e.g. a cost proxy),
  * OPENAI_CHAT_MODEL (default gpt-4o-mini), LOOPMEM_PG_URI, RECALLED_VALUE_CASES (path),
- * RECALLED_VALUE_OUTPUT (path), RECALLED_VALUE_DB (default themem_recalled_value; dropped and
+ * RECALLED_VALUE_OUTPUT (path), RECALLED_VALUE_DB (default loopmem_recalled_value; dropped and
  * recreated), RECALLED_VALUE_REPETITIONS (default 3).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -43,7 +43,7 @@ const chatBase = process.env['OPENAI_BASE_URL'] ?? 'https://api.openai.com/v1';
 const chatModel = process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini';
 const cases = z.array(RecalledValueCaseSchema).parse(JSON.parse(readFileSync(requiredEnv('RECALLED_VALUE_CASES'), 'utf8')));
 const output = resolve(requiredEnv('RECALLED_VALUE_OUTPUT'));
-const dbName = process.env['RECALLED_VALUE_DB'] ?? 'themem_recalled_value';
+const dbName = process.env['RECALLED_VALUE_DB'] ?? 'loopmem_recalled_value';
 if (!/^[a-z_][a-z0-9_]*$/u.test(dbName)) throw new Error(`RECALLED_VALUE_DB must be a plain identifier, got '${dbName}'`);
 const repetitions = Number(process.env['RECALLED_VALUE_REPETITIONS'] ?? '3');
 if (!Number.isInteger(repetitions) || repetitions < 1) throw new Error('RECALLED_VALUE_REPETITIONS must be a positive integer');

@@ -24,8 +24,8 @@
  * So the default is now the CONTAINED role, and a test that needs to cross
  * workspaces has to say so by name. Three pools, three different jobs:
  *
- *   `pool`                 `themory_app`     subject to the policies — THE DEFAULT
- *   `crossWorkspacePool()` `themory_worker`  crosses by NAMED policy, on request
+ *   `pool`                 `loopmem_app`     subject to the policies — THE DEFAULT
+ *   `crossWorkspacePool()` `loopmem_worker`  crosses by NAMED policy, on request
  *   `setupPool`            LOOPMEM_PG_URI    DDL, truncate, fixtures — bypasses RLS
  *
  * `setupPool` is honestly named: it is not "the owner", it is whatever role the
@@ -51,7 +51,7 @@ import {
 
 export interface IsolatedDb {
   /**
-   * The contained pool: authenticates as `themory_app`, `NOSUPERUSER
+   * The contained pool: authenticates as `loopmem_app`, `NOSUPERUSER
    * NOBYPASSRLS`. Reads and writes are governed by the policies, so a statement
    * with no `app.workspace_id` sees nothing and a write for another workspace
    * is refused. This is what a request path looks like in production, and it is
@@ -107,7 +107,7 @@ function uniqueDbName(): string {
   counter += 1;
   // Test-helper context (not a workflow script): Date.now is available and
   // combined with pid + a monotonic counter for collision-free names.
-  return `themem_it_${String(process.pid)}_${String(Date.now())}_${String(counter)}`;
+  return `loopmem_it_${String(process.pid)}_${String(Date.now())}_${String(counter)}`;
 }
 
 /** Swap the credentials of a connection string, keeping host/port/database. */
@@ -120,9 +120,9 @@ function uriAsRole(uri: string, role: string, password: string): string {
 
 /**
  * Create an isolated database and return the pools plus a teardown closure. By
- * default the database is cloned from the migrated template (`themem_template`).
+ * default the database is cloned from the migrated template (`loopmem_template`).
  * Pass `fresh: true` for an EMPTY database (cloned from `template0`) — useful
- * for tests that exercise `runMigrations`/`themory migrate` from a blank slate.
+ * for tests that exercise `runMigrations`/`loopmem migrate` from a blank slate.
  *
  * On a `fresh` database the roles exist (they are cluster-wide) but hold no
  * grants until the migrations run, because 0030/0032 issue them. That is the
@@ -140,7 +140,7 @@ export async function createIsolatedDb(opts?: {
   const dbName = uniqueDbName();
   const sourceTemplate = opts?.fresh === true ? 'template0' : TEMPLATE_DB;
 
-  // Clone the source template (ms-level byte clone). themem_template MUST have
+  // Clone the source template (ms-level byte clone). loopmem_template MUST have
   // no open connections — global-setup closes its builder pool before tests run.
   const adminPool = new pg.Pool({ connectionString: adminUri, max: 1 });
   try {

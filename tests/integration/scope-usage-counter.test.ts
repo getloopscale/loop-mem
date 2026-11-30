@@ -1,5 +1,5 @@
 /**
- * Phase 2 (themory-scoped-forget-and-retrieval-counter) — the recall usage
+ * Phase 2 (loopmem-scoped-forget-and-retrieval-counter) — the recall usage
  * counter: migration 0020 (T2.1), PgUsageCounterStore (T2.2), recall increment
  * (T2.3), metrics read (T2.4). Gated by LOOPMEM_PG_URI; real ankane/pgvector.
  *

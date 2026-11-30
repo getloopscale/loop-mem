@@ -13,7 +13,7 @@
  */
 import type { IncomingMessage } from 'node:http';
 
-const WORKSPACE_KEY = Symbol('themory.request.workspaceId');
+const WORKSPACE_KEY = Symbol('loopmem.request.workspaceId');
 
 /** Attach the token's tenant as the request's workspace (called by the auth gate). */
 export function attachWorkspace(req: IncomingMessage, workspaceId: string): void {
@@ -25,7 +25,7 @@ export function workspaceFromRequest(req: IncomingMessage): string | undefined {
   return (req as IncomingMessage & { [WORKSPACE_KEY]?: string })[WORKSPACE_KEY];
 }
 
-const USER_KEY = Symbol('themory.request.userId');
+const USER_KEY = Symbol('loopmem.request.userId');
 
 /**
  * Attach the token's subject as the request's user (called by the auth gate).

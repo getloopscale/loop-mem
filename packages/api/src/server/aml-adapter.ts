@@ -125,7 +125,7 @@ export function createAmlAdapter(options: AmlAdapterOptions): Hono {
       // request_id is safe to retry after a partial write. The server log gets the
       // error's name, SQLSTATE and constraint along its cause chain, never a message (#231).
       // eslint-disable-next-line no-console -- server-side record of a failure the response hides
-      console.error(`[themory] aml add_failed request_id=${request.request_id} ${describeFailure(error)}`);
+      console.error(`[loopmem] aml add_failed request_id=${request.request_id} ${describeFailure(error)}`);
       return c.json({ detail: { reason: 'add_failed' } }, 503);
     }
 

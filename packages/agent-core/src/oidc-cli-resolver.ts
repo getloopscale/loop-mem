@@ -1,7 +1,7 @@
 /**
  * `resolveOidcConfig` + `resolveBootstrapToken` — CLI flag/env normalization
  * + cross-field validation for the OIDC + admin-bootstrap surfaces of
- * `themory server` AND `themory mcp`.
+ * `loopmem server` AND `loopmem mcp`.
  *
  * Plan: `loopmem-faang-auth-lifecycle-fixes-cycle-1` § T3.2 + ADR D4.
  *
@@ -10,14 +10,14 @@
  *   - **EC-2 (security-critical)** — env vars holding secrets/tokens are
  *     trimmed; empty/whitespace values normalize to `undefined` (NEVER
  *     pass through as empty string). Prevents
- *     `export THEMORY_ADMIN_BOOTSTRAP_TOKEN=""` from creating a Bearer-
+ *     `export LOOPMEM_ADMIN_BOOTSTRAP_TOKEN=""` from creating a Bearer-
  *     equals-empty bypass via `constantTimeEqual('', '')`.
  *   - **EC-5** — `--issuer` URL validated via `new URL()`; throws an
  *     InvalidArgumentError-shape Error with a friendly message naming the
  *     flag (commander's `.argParser` re-throws as commander's own
  *     `InvalidArgumentError` at the call site).
  *   - **EC-6** — when `clientId` supplied (via CLI flag OR env), the
- *     `THEMORY_OIDC_CLIENT_SECRET` env var MUST be present + non-empty
+ *     `LOOPMEM_OIDC_CLIENT_SECRET` env var MUST be present + non-empty
  *     post-trim. Fail-loud at boot rather than letting oauth4webapi fall
  *     back to anonymous ClientAuth and return cryptic `invalid_client`.
  *   - **EC-9** — when host is `0.0.0.0`, `oidcDiscovery.resource` derives
@@ -43,9 +43,9 @@ const CANONICAL_SCOPES: readonly string[] = [
 const DEFAULT_RESOURCE_NAME = 'loopmem/server';
 
 export interface ResolveOidcConfigInput {
-  /** CLI `--issuer` flag value (takes precedence over `THEMORY_OIDC_ISSUER` env). */
+  /** CLI `--issuer` flag value (takes precedence over `LOOPMEM_OIDC_ISSUER` env). */
   readonly issuer?: string;
-  /** CLI `--client-id` flag value (takes precedence over `THEMORY_OIDC_CLIENT_ID` env). */
+  /** CLI `--client-id` flag value (takes precedence over `LOOPMEM_OIDC_CLIENT_ID` env). */
   readonly clientId?: string;
   /** Server bind host (used to derive the canonical resource URL). */
   readonly host: string;
@@ -67,7 +67,7 @@ export interface ResolvedOidcConfig {
  * scope-verifier's own `.trim().length > 0` check.
  */
 export function resolveBootstrapToken(): string | undefined {
-  const raw = process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'];
+  const raw = process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'];
   if (raw === undefined) return undefined;
   const trimmed = raw.trim();
   // F-dom-cli-8 fix — return the TRIMMED value, not the raw. Pre-fix returned
@@ -78,7 +78,7 @@ export function resolveBootstrapToken(): string | undefined {
 }
 
 export function resolveOidcConfig(input: ResolveOidcConfigInput): ResolvedOidcConfig | null {
-  const issuer = input.issuer ?? process.env['THEMORY_OIDC_ISSUER'];
+  const issuer = input.issuer ?? process.env['LOOPMEM_OIDC_ISSUER'];
   if (issuer === undefined || issuer.trim().length === 0) {
     return null; // OIDC disabled — no issuer configured
   }
@@ -90,20 +90,20 @@ export function resolveOidcConfig(input: ResolveOidcConfigInput): ResolvedOidcCo
     throw new Error(`--issuer must be a valid URL (got "${issuer}")`);
   }
 
-  const clientId = input.clientId ?? process.env['THEMORY_OIDC_CLIENT_ID'];
+  const clientId = input.clientId ?? process.env['LOOPMEM_OIDC_CLIENT_ID'];
   if (clientId === undefined || clientId.trim().length === 0) {
     // Issuer set but no clientId — operator must supply both for client_secret_basic
     throw new Error(
-      `--issuer requires --client-id (or THEMORY_OIDC_CLIENT_ID env) to authenticate against the introspection endpoint`,
+      `--issuer requires --client-id (or LOOPMEM_OIDC_CLIENT_ID env) to authenticate against the introspection endpoint`,
     );
   }
 
   // EC-6 — clientSecret env-only per ADR D4; empty/whitespace treated as missing per EC-2
-  const clientSecretRaw = process.env['THEMORY_OIDC_CLIENT_SECRET'];
+  const clientSecretRaw = process.env['LOOPMEM_OIDC_CLIENT_SECRET'];
   const clientSecret = clientSecretRaw?.trim() ?? '';
   if (clientSecret.length === 0) {
     throw new Error(
-      `--client-id requires THEMORY_OIDC_CLIENT_SECRET env var to be set (per ADR D4 env-only secret sourcing — flag would leak via ps aux)`,
+      `--client-id requires LOOPMEM_OIDC_CLIENT_SECRET env var to be set (per ADR D4 env-only secret sourcing — flag would leak via ps aux)`,
     );
   }
 

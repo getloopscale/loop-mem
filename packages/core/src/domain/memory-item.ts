@@ -143,7 +143,7 @@ export interface MemoryItem {
   readonly supersedes?: readonly string[];
 
   /**
-   * themory-category-filter-server-side T1.1: operator-supplied category tag
+   * loopmem-category-filter-server-side T1.1: operator-supplied category tag
    * projected from the top-level `category` column. NULL on pre-2026-06-09 rows
    * AND on rows written without `RememberOptions.category` (per ADR D1 no
    * implicit default — honest NULL).

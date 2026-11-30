@@ -1,7 +1,7 @@
 /**
  * M22 / #141 — recall-time most-recent-wins collapse (opt-in, ADR D1).
  *
- * TheMemory is ADD-only (ADR-0003): an updated fact is a NEW `remember`, so two
+ * LoopMem is ADD-only (ADR-0003): an updated fact is a NEW `remember`, so two
  * live duplicates of the same fact can coexist until reflect reconciles them.
  * The recall pipeline ranks by relevance ONLY (`scoring.ts` has no recency term),
  * so a stale duplicate with higher semantic similarity can out-rank / crowd out

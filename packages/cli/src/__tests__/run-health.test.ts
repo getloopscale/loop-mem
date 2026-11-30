@@ -1,5 +1,5 @@
 /**
- * T2.5 RED — `themory health` readiness probe contract.
+ * T2.5 RED — `loopmem health` readiness probe contract.
  *
  * Checks (EC-37):
  *   Mandatory (always run):
@@ -61,7 +61,7 @@ beforeEach(() => {
   mockCreateLocalMemory.mockResolvedValue({});
   mockEmbed.mockResolvedValue([0.1, 0.2, 0.3]);
   mockGenerateChat.mockResolvedValue({ content: 'ok' });
-  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://themem:themem@localhost:5432/themem');
+  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
 });
 
 afterEach(() => {

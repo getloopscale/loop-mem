@@ -79,7 +79,7 @@ export async function connectSse(options: SseOptions): Promise<SseHandle> {
   const handle = (req: IncomingMessage, res: ServerResponse): void => {
     void route(req, res).catch((err: unknown) => {
       const message = err instanceof Error ? err.message : String(err);
-      process.stderr.write(`[themory-mcp sse] error: ${message}\n`);
+      process.stderr.write(`[loopmem-mcp sse] error: ${message}\n`);
       if (!res.headersSent) {
         res.writeHead(500, { 'Content-Type': 'text/plain' });
         res.end('Internal Server Error\n');

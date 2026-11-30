@@ -7,12 +7,12 @@
  * coverage-gate was NOT the blocker. That left two hypotheses:
  *   (a) recall does not surface all the occurrences  -> memory-layer gap (IN SCOPE)
  *   (b) the consumer cannot aggregate/count the surfaced memories -> AGENT-side
- *       (OUT OF SCOPE for TheMemory core, per the locked "memory layer, NOT agent
+ *       (OUT OF SCOPE for LoopMem core, per the locked "memory layer, NOT agent
  *        runtime" boundary — the same reason G1/G4 were deferred to LoopZero).
  *
  * This keyless test resolves (a) vs (b) and shows the CORRECT layering, i.e. the
- * pattern a LoopZero consumer/agent uses on top of TheMemory:
- *   1. TheMemory recall SURFACES every relevant memory (asserted)   -> (a) is fine.
+ * pattern a LoopZero consumer/agent uses on top of LoopMem:
+ *   1. LoopMem recall SURFACES every relevant memory (asserted)   -> (a) is fine.
  *   2. Counting them is a TRIVIAL agent-side step over `recall()`    -> (b) is the
  *      consumer's job, and it is easy once recall is complete.
  *
@@ -35,7 +35,7 @@ import {
 import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
 
 const ADMIN_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_aggregation_demo';
+const ISOLATED_DB = 'loopmem_aggregation_demo';
 const DIM = 384;
 
 /** Keyless no-op extraction LLM: raw ingest uses `infer:false`, so this is never asked to extract. */

@@ -91,7 +91,7 @@ function mockMcpServer(): McpServer {
 
 /**
  * Build a Hono admin app wiring requireScope + the 5 admin handlers.
- * Mirrors what `themory server` would compose at runtime when the admin
+ * Mirrors what `loopmem server` would compose at runtime when the admin
  * surface is wired (current production composition keeps admin routes
  * out of `createApp()` per ADR D11 DIP discipline — the integration test
  * is the canonical wiring locus until the admin sub-app ships).
@@ -175,7 +175,7 @@ if (PG_URI === undefined || PG_URI === '') {
       const created = await createAdminKey(app, BOOTSTRAP_TOKEN, 'initial-admin');
 
       expect(created.secret).toMatch(/^loopscale_live_/);
-      expect(created.key_prefix).toHaveLength(12);
+      expect(created.key_prefix).toMatch(/^loopscale_live_.{2}$/);
       expect(created.scopes).toContain('memory:admin');
 
       const listRes = await app.request('/v1/admin/keys/list', {
@@ -441,7 +441,7 @@ if (PG_URI === undefined || PG_URI === '') {
         oidcDiscovery: {
           issuer: 'https://auth.example.com',
           resource: 'https://memory.example.com',
-          resourceName: 'TheMemory MCP',
+          resourceName: 'LoopMem MCP',
           scopesSupported: ['memory:read', 'memory:write', 'memory:delete', 'memory:admin'],
         },
       });

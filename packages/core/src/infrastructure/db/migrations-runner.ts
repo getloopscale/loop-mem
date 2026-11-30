@@ -65,7 +65,7 @@ export async function runMigrations(
       // migrate() call is skipped, not the entire runMigrations() invocation.
       // eslint-disable-next-line no-console
       console.warn(
-        '[themory] schema present but `drizzle.__drizzle_migrations` journal missing. ' +
+        '[loopmem] schema present but `drizzle.__drizzle_migrations` journal missing. ' +
           'Likely `drizzle-kit push` was used — skipping migrate(); ' +
           'applying explicit dim change only when options.embeddingDim is set. ' +
           'For production reproducibility, prefer `runMigrations()` on a fresh DB (F-T7.1-2).',
@@ -175,7 +175,7 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
   if (installedVersion !== null && !installedVersion.startsWith('0.5.')) {
     // eslint-disable-next-line no-console
     console.warn(
-      `[themory] runMigrations: pgvector extversion=${installedVersion} ` +
+      `[loopmem] runMigrations: pgvector extversion=${installedVersion} ` +
         '(adapters-openrouter-local-embedder T0.3 verified the atttypmod identity ' +
         'decoder against v0.5.x). If a future release changes the encoding, ' +
         're-verify dim-change idempotency.',
@@ -203,7 +203,7 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
     // Idempotency: schema already at requested dim, skip DROP+ALTER+RECREATE.
     // eslint-disable-next-line no-console
     console.error(
-      `[themory] runMigrations: embeddingDim=${String(targetDim)} matches existing schema; no-op.`,
+      `[loopmem] runMigrations: embeddingDim=${String(targetDim)} matches existing schema; no-op.`,
     );
     return;
   }
@@ -214,28 +214,28 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
   // schema is vector(1536); a local-embedder deploy shrinks it to 384), so it is
   // allowed silently. But on a POPULATED database — e.g. an operator flipping
   // LOOPMEM_EMBEDDER on an existing deployment — refuse to wipe unless the
-  // operator explicitly opts in via THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE=1.
+  // operator explicitly opts in via LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE=1.
   // Without this, migrate-on-startup turns a routine env edit into silent,
   // irreversible data loss (Inquebrável Rule 8 — fail loud, never silently destroy).
   const rowCountResult = await pool.query<{ count: number }>(
     'SELECT COUNT(*)::int AS count FROM memories',
   );
   const rowCount = rowCountResult.rows[0]?.count ?? 0;
-  const optedIn = process.env['THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE'] === '1';
+  const optedIn = process.env['LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE'] === '1';
   if (rowCount > 0 && !optedIn) {
     throw new Error(
-      `[themory] runMigrations: refusing destructive embedding-dim change ` +
+      `[loopmem] runMigrations: refusing destructive embedding-dim change ` +
         `${String(currentDim)} → ${String(targetDim)} on a populated database ` +
         `(${String(rowCount)} memories). This wipes ALL memories + entities + audit trail. ` +
         `If this is intentional (e.g. switching LOOPMEM_EMBEDDER), set ` +
-        `THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE=1 to proceed. To keep the data, ` +
+        `LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE=1 to proceed. To keep the data, ` +
         `keep the embedder (and its dimension) unchanged.`,
     );
   }
 
   // eslint-disable-next-line no-console
   console.error(
-    `[themory] runMigrations: dim change ${String(currentDim)} → ${String(targetDim)} — DESTRUCTIVE cascade: ` +
+    `[loopmem] runMigrations: dim change ${String(currentDim)} → ${String(targetDim)} — DESTRUCTIVE cascade: ` +
       'DELETE FROM memories (FK→history.memory_id ON DELETE CASCADE wipes audit trail; ' +
       'consolidation_history.kept_memory_id ON DELETE SET NULL nullifies v0.7 distillation provenance; ' +
       'memories.superseded_by ON DELETE SET NULL breaks v0.6 supersession chains) + ' +
@@ -347,20 +347,20 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
     for (const row of verify.rows) {
       if (row.dim !== targetDim) {
         throw new Error(
-          `[themory] dim-change post-ALTER canary FAILED: ${row.rel}.${row.col} atttypmod=${String(row.dim)} ≠ targetDim=${String(targetDim)}`,
+          `[loopmem] dim-change post-ALTER canary FAILED: ${row.rel}.${row.col} atttypmod=${String(row.dim)} ≠ targetDim=${String(targetDim)}`,
         );
       }
     }
     await client.query('COMMIT');
     // eslint-disable-next-line no-console
     console.error(
-      `[themory] runMigrations: dim change complete; column types vector(${String(targetDim)}); HNSW indexes recreated.`,
+      `[loopmem] runMigrations: dim change complete; column types vector(${String(targetDim)}); HNSW indexes recreated.`,
     );
   } catch (err) {
     await client.query('ROLLBACK');
     // eslint-disable-next-line no-console
     console.error(
-      `[themory] runMigrations: dim change rolled back; schema preserved at vector(${String(currentDim)})`,
+      `[loopmem] runMigrations: dim change rolled back; schema preserved at vector(${String(currentDim)})`,
     );
     throw err;
   } finally {

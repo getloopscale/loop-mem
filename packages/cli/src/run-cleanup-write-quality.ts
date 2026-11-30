@@ -1,5 +1,5 @@
 /**
- * `themory cleanup-write-quality` handler — M27 T4.1.
+ * `loopmem cleanup-write-quality` handler — M27 T4.1.
  *
  * Retires already-stored write-quality pollution (questions, first-person openers, transcript
  * dumps) from a scope, REVERSIBLY (soft-delete via `forget`, never hard-delete — ADR-3). Dry-run
@@ -54,7 +54,7 @@ export async function runCleanupWriteQuality(opts: RunCleanupWriteQualityOptions
   }
 }
 
-/** Register `themory cleanup-write-quality` on the program (co-located with its handler). */
+/** Register `loopmem cleanup-write-quality` on the program (co-located with its handler). */
 export function registerCleanupWriteQualityCommand(
   program: Command,
   resolveFormat: (opts: { json?: boolean; text?: boolean }) => CliFormat,

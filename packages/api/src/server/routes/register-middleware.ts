@@ -21,7 +21,7 @@ import { rateLimitMiddleware } from '../middleware/rate-limit.js';
 import { otelMiddleware } from '../observability/otel-middleware.js';
 import { registerAllPaths } from '../openapi-registration.js';
 
-// EC-19 — /v1/openapi.json MUST resolve auth-exempt even when THEMEMORY_API_KEY
+// EC-19 — /v1/openapi.json MUST resolve auth-exempt even when LOOPMEM_API_KEY
 // is configured. Codegen tools (openapi-generator, Postman, Swagger UI) fetch
 // the spec BEFORE having credentials; register it first so it resolves ahead of
 // the bearer middleware mounted later.
@@ -33,7 +33,7 @@ function registerOpenApiDoc(app: OpenAPIHono): void {
       title: 'loopmem REST API',
       version: '0.1.0-alpha',
       description:
-        'Standalone REST distribution surface for TheMemory — 4 verbs ' +
+        'Standalone REST distribution surface for LoopMem — 4 verbs ' +
         '(remember/recall/forget/reflect) + health + paginated scope listing.',
       license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' },
     },
@@ -65,10 +65,10 @@ function registerBodyLimit(app: OpenAPIHono): void {
 // credentials:true (Fetch spec); the production wildcard guard fails fast per
 // OWASP A01:2021. EC-5: maxAge=86400 (24h) so browsers cache preflight.
 function registerCors(app: OpenAPIHono): void {
-  const corsOrigin = process.env['THEMORY_CORS_ORIGIN'] ?? '*';
+  const corsOrigin = process.env['LOOPMEM_CORS_ORIGIN'] ?? '*';
   if (corsOrigin === '*' && process.env['NODE_ENV'] === 'production') {
     throw new Error(
-      'THEMORY_CORS_ORIGIN must be set when NODE_ENV=production. ' +
+      'LOOPMEM_CORS_ORIGIN must be set when NODE_ENV=production. ' +
         'Wildcard CORS in production is a security misconfiguration (OWASP A01:2021).',
     );
   }

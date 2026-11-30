@@ -13,7 +13,7 @@ import pg from 'pg';
  */
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t11_1b_idempotency';
+const TEST_DB = 'loopmem_t11_1b_idempotency';
 
 describe.skipIf(ROOT_PG_URI === '')(
   'T11.1b — runMigrations() idempotency (F-dom-db-3)',

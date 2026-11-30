@@ -14,7 +14,7 @@ CREATE POLICY wishlist_workspace_isolation ON wishlist_items
   USING(workspace_id=current_setting('app.workspace_id',true))
   WITH CHECK(workspace_id=current_setting('app.workspace_id',true));
 DO $$ BEGIN
-  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='themory_app') THEN
-    GRANT SELECT,INSERT,UPDATE,DELETE ON wishlist_items TO themory_app;
+  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='loopmem_app') THEN
+    GRANT SELECT,INSERT,UPDATE,DELETE ON wishlist_items TO loopmem_app;
   END IF;
 END $$;

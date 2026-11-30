@@ -57,12 +57,12 @@ describe('T2.1 — SlidingWindowRateLimiter unit tests', () => {
   });
 
   test('EC-4: parseEnvLimit clamps 0/negative/non-numeric to default', () => {
-    vi.stubEnv('THEMORY_RATE_LIMIT_WRITES', '0');
-    expect(parseEnvLimit('THEMORY_RATE_LIMIT_WRITES', 30)).toBe(30);
-    vi.stubEnv('THEMORY_RATE_LIMIT_WRITES', '-5');
-    expect(parseEnvLimit('THEMORY_RATE_LIMIT_WRITES', 30)).toBe(30);
-    vi.stubEnv('THEMORY_RATE_LIMIT_WRITES', 'abc');
-    expect(parseEnvLimit('THEMORY_RATE_LIMIT_WRITES', 30)).toBe(30);
+    vi.stubEnv('LOOPMEM_RATE_LIMIT_WRITES', '0');
+    expect(parseEnvLimit('LOOPMEM_RATE_LIMIT_WRITES', 30)).toBe(30);
+    vi.stubEnv('LOOPMEM_RATE_LIMIT_WRITES', '-5');
+    expect(parseEnvLimit('LOOPMEM_RATE_LIMIT_WRITES', 30)).toBe(30);
+    vi.stubEnv('LOOPMEM_RATE_LIMIT_WRITES', 'abc');
+    expect(parseEnvLimit('LOOPMEM_RATE_LIMIT_WRITES', 30)).toBe(30);
     vi.unstubAllEnvs();
   });
 });
@@ -72,8 +72,8 @@ describe('T2.1 + T2.2 — integration: rate-limit + CORS on Hono app', () => {
   let app: any;
 
   beforeAll(async () => {
-    vi.stubEnv('THEMORY_RATE_LIMIT_WRITES', '3');
-    vi.stubEnv('THEMORY_RATE_LIMIT_READS', '5');
+    vi.stubEnv('LOOPMEM_RATE_LIMIT_WRITES', '3');
+    vi.stubEnv('LOOPMEM_RATE_LIMIT_READS', '5');
     const store = new InMemoryVectorStore();
     const memory = await createLocalMemory({
       vectorStore: store,

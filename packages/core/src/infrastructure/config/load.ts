@@ -8,7 +8,7 @@
  *
  * SECRET DISCIPLINE (ADR-3): secret keys are NEVER sourced from a file. File
  * layers are stripped of secret keys before composition, so a committed
- * `.themory.json` carrying `OPENAI_API_KEY` is inert — secrets are env-only.
+ * `.loopmem.json` carrying `OPENAI_API_KEY` is inert — secrets are env-only.
  *
  * Cwd/home/env are INJECTED (defaulting to process.cwd()/os.homedir()/
  * process.env) so tests drive real temp dirs without global-state coupling.
@@ -22,9 +22,9 @@ import { ConfigParseError } from '../../domain/config/config-error.js';
 import { resolveConfig, type ConfigLayer, type ResolvedConfig } from '../../domain/config/resolve.js';
 import { isSecretKey } from '../../domain/config/secrets.js';
 
-const GLOBAL_DIR = '.themory';
+const GLOBAL_DIR = '.loopmem';
 const GLOBAL_FILE = 'config.json';
-const PROJECT_FILE = '.themory.json';
+const PROJECT_FILE = '.loopmem.json';
 
 /**
  * The config-relevant env keys (plan Baseline Context § Config surface). The env
@@ -38,25 +38,25 @@ export const KNOWN_CONFIG_KEYS: readonly string[] = [
   'LOOPMEM_MEMORY_JOBS',
   'OPENAI_CHAT_MODEL',
   'OPENAI_BASE_URL',
-  'THEMORY_BASE_URL',
-  'THEMORY_CORS_ORIGIN',
-  'THEMORY_OIDC_ISSUER',
+  'LOOPMEM_BASE_URL',
+  'LOOPMEM_CORS_ORIGIN',
+  'LOOPMEM_OIDC_ISSUER',
   'HOST',
   'PORT',
   'NODE_ENV',
   'EMBEDDING_DIM',
-  'THEMEMORY_REQUIRE_CREDENTIAL',
-  'THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE',
-  'THEMEMORY_SKIP_MIGRATIONS',
+  'LOOPMEM_REQUIRE_CREDENTIAL',
+  'LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE',
+  'LOOPMEM_SKIP_MIGRATIONS',
   // secret (env-only)
   'OPENAI_API_KEY',
   'GEMINI_API_KEY',
   'GOOGLE_API_KEY',
   'VOYAGE_API_KEY',
-  'THEMEMORY_API_KEY',
+  'LOOPMEM_API_KEY',
   'LOOPMEM_MIGRATE_TOKEN',
-  'THEMORY_OIDC_CLIENT_SECRET',
-  'THEMORY_ADMIN_BOOTSTRAP_TOKEN',
+  'LOOPMEM_OIDC_CLIENT_SECRET',
+  'LOOPMEM_ADMIN_BOOTSTRAP_TOKEN',
 ];
 
 /** Absolute path of the global config file for a given home dir. */
@@ -92,12 +92,12 @@ function readJsonFile(path: string): Record<string, unknown> {
   }
 }
 
-/** Read the global config file (`~/.themory/config.json`). Missing → `{}`. */
+/** Read the global config file (`~/.loopmem/config.json`). Missing → `{}`. */
 export function readGlobalConfig(home: string = homedir()): Record<string, unknown> {
   return readJsonFile(globalConfigPath(home));
 }
 
-/** Read the project config file (`./.themory.json`). Missing → `{}`. */
+/** Read the project config file (`./.loopmem.json`). Missing → `{}`. */
 export function readProjectConfig(cwd: string = process.cwd()): Record<string, unknown> {
   return readJsonFile(projectConfigPath(cwd));
 }

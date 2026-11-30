@@ -100,7 +100,7 @@ describe('MEMORY_EVENTS', () => {
     expect(MEMORY_EVENTS).toContain('recall_rerank_failed');
   });
 
-  test('includes retrieval_counted_failed (themory-scoped-forget-and-retrieval-counter T2.3, fail-soft)', () => {
+  test('includes retrieval_counted_failed (loopmem-scoped-forget-and-retrieval-counter T2.3, fail-soft)', () => {
     expect(MEMORY_EVENTS).toContain('retrieval_counted_failed');
   });
 

@@ -14,13 +14,13 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { bearerAuth, parseRequireCredentialEnv } from '../middleware.js';
 
-const ORIG = process.env['THEMEMORY_API_KEY'];
+const ORIG = process.env['LOOPMEM_API_KEY'];
 beforeEach(() => {
-  delete process.env['THEMEMORY_API_KEY'];
+  delete process.env['LOOPMEM_API_KEY'];
 });
 afterEach(() => {
-  if (ORIG === undefined) delete process.env['THEMEMORY_API_KEY'];
-  else process.env['THEMEMORY_API_KEY'] = ORIG;
+  if (ORIG === undefined) delete process.env['LOOPMEM_API_KEY'];
+  else process.env['LOOPMEM_API_KEY'] = ORIG;
 });
 
 function appWith(mw: ReturnType<typeof bearerAuth>): Hono {

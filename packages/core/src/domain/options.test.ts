@@ -60,7 +60,7 @@ describe('T2.2 — RecallOptions.attributedTo filter widening (v1.1)', () => {
   });
 });
 
-describe('themory-category-filter-server-side T1.1 — category? widening across 4 types', () => {
+describe('loopmem-category-filter-server-side T1.1 — category? widening across 4 types', () => {
   // Type-narrowing assertions: vitest's expectTypeOf().toHaveProperty() is a
   // runtime no-op (does NOT type-error on missing property), so we drive the
   // assertion via the source-text recogniser pattern from T3.1 above. Each

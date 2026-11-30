@@ -1,5 +1,5 @@
 /**
- * `themory health` readiness probe (EC-37).
+ * `loopmem health` readiness probe (EC-37).
  *
  * Verifies the DI graph composes + the upstream DB is reachable:
  *  - **Mandatory** (always run):
@@ -63,10 +63,10 @@ export async function runHealth(options?: RunHealthOptions): Promise<number> {
     // Mandatory check 1 — DB SELECT 1 within 2s (EC-17).
     try {
       await withTimeout(pool.query('SELECT 1'), DB_PROBE_TIMEOUT_MS, 'db SELECT 1');
-      process.stdout.write('themory health: db OK\n');
+      process.stdout.write('loopmem health: db OK\n');
     } catch (err) {
       process.stderr.write(
-        `themory health: db check failed (${err instanceof Error ? err.message : String(err)})\n`,
+        `loopmem health: db check failed (${err instanceof Error ? err.message : String(err)})\n`,
       );
       return 1;
     }
@@ -82,10 +82,10 @@ export async function runHealth(options?: RunHealthOptions): Promise<number> {
         llm,
       });
       memoryReady = true;
-      process.stdout.write('themory health: memory factory OK\n');
+      process.stdout.write('loopmem health: memory factory OK\n');
     } catch (err) {
       process.stderr.write(
-        `themory health: memory factory composition failed (${err instanceof Error ? err.message : String(err)})\n`,
+        `loopmem health: memory factory composition failed (${err instanceof Error ? err.message : String(err)})\n`,
       );
       return 1;
     }
@@ -95,10 +95,10 @@ export async function runHealth(options?: RunHealthOptions): Promise<number> {
       // Optional check 3 — embedder.embed('ping').
       try {
         await embedder.embed('ping');
-        process.stdout.write('themory health: deep embedder OK\n');
+        process.stdout.write('loopmem health: deep embedder OK\n');
       } catch (err) {
         process.stderr.write(
-          `themory health: deep embedder check failed (${err instanceof Error ? err.message : String(err)})\n`,
+          `loopmem health: deep embedder check failed (${err instanceof Error ? err.message : String(err)})\n`,
         );
         return 1;
       }
@@ -106,10 +106,10 @@ export async function runHealth(options?: RunHealthOptions): Promise<number> {
       // Optional check 4 — llm.generateChat([...]).
       try {
         await llm.generateChat([{ role: 'user', content: 'ok' }]);
-        process.stdout.write('themory health: deep llm OK\n');
+        process.stdout.write('loopmem health: deep llm OK\n');
       } catch (err) {
         process.stderr.write(
-          `themory health: deep llm check failed (${err instanceof Error ? err.message : String(err)})\n`,
+          `loopmem health: deep llm check failed (${err instanceof Error ? err.message : String(err)})\n`,
         );
         return 1;
       }

@@ -1,6 +1,6 @@
 /**
  * DELETE /v1/scopes/:type/:id/memories/:memId — subject-scoped forget
- * (themory-scoped-forget T1.2, ADR D1/D5).
+ * (loopmem-scoped-forget T1.2, ADR D1/D5).
  *
  * Deletes a memory ONLY if it belongs to the named subject scope (+ the
  * authenticated workspace). Subject comes from the PATH; workspace from the

@@ -2,7 +2,7 @@
  * BearerAuthVerifier — default impl of the 12th DIP {@link AuthVerifier}.
  *
  * Absorbs:
- * - EC-1 — empty/whitespace `THEMEMORY_API_KEY` env value ⇒ fail-closed
+ * - EC-1 — empty/whitespace `LOOPMEM_API_KEY` env value ⇒ fail-closed
  *   (auth required, no token accepts). Only `undefined` env = auth disabled.
  *   Resolved via {@link readApiKey} sentinel pattern.
  * - EC-2 — case-insensitive `Bearer` scheme per RFC 6750 § 2.1 (parsed by
@@ -23,7 +23,7 @@ import { timingSafeEqual } from 'node:crypto';
 import type { AuthVerifier, Principal } from 'loopmem/contract';
 import { DEFAULT_OWNER_USER_ID, DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 
-const THEMEMORY_API_KEY_ENV = 'THEMEMORY_API_KEY';
+const LOOPMEM_API_KEY_ENV = 'LOOPMEM_API_KEY';
 
 /**
  * Resolve the configured API key from the environment with EC-1 fail-closed
@@ -32,11 +32,11 @@ const THEMEMORY_API_KEY_ENV = 'THEMEMORY_API_KEY';
  * - `undefined` ⇒ auth disabled (alpha-mode convenience).
  * - empty string OR whitespace-only ⇒ empty-string sentinel ⇒ middleware
  *   treats this as "auth required, no token accepts" (fail-closed). Operator
- *   who wants no-auth MUST `unset THEMEMORY_API_KEY` explicitly, not blank it.
+ *   who wants no-auth MUST `unset LOOPMEM_API_KEY` explicitly, not blank it.
  * - non-empty value ⇒ raw value, verbatim (no trim — EC-3).
  */
 export function readApiKey(): string | undefined {
-  const raw = process.env[THEMEMORY_API_KEY_ENV];
+  const raw = process.env[LOOPMEM_API_KEY_ENV];
   if (raw === undefined) return undefined;
   if (raw.trim() === '') return '';
   return raw;

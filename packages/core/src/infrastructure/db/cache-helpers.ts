@@ -86,7 +86,7 @@ export function isStubEmbedder(embedder: Embedder): boolean {
   return name === 'StubEmbedder' || name === 'DeterministicStubEmbedder';
 }
 
-const STUB_EMBEDDER_CACHE_WARNING_PREFIX = 'themory cache:';
+const STUB_EMBEDDER_CACHE_WARNING_PREFIX = 'loopmem cache:';
 
 /**
  * semantic-recall-cache-v1-5 T2.3 — emit the 3-line stderr warning the cycle-1

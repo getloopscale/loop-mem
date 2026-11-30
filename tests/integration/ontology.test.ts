@@ -29,7 +29,7 @@ import { LocalTransformerEmbedder } from 'loopmem/embedders/local';
 import type { LLM } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_ontology_goal';
+const ISOLATED_DB = 'loopmem_ontology_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 
 // Stub LLM: returns one fact + two entities — one in the medical vocab

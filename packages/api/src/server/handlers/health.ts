@@ -20,7 +20,7 @@ export function healthHandler(
   // EC-33 absorption (T2.3): when the composition root injects a readiness
   // probe (typically: "Memory factory finished warming"), return 503 while
   // the probe returns false. Avoids "container says healthy but Memory not
-  // ready" race during cold-start before `themory server` is wired in K8s
+  // ready" race during cold-start before `loopmem server` is wired in K8s
   // with a readinessProbe pointing here. When no probe injected (legacy
   // composition roots without warm-up async), fall through to 200.
   if (readinessProbe !== undefined && !readinessProbe()) {

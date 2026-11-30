@@ -14,7 +14,7 @@ import type { Scope } from 'loopmem';
 import { PgvectorRecallCacheStore } from '../../../packages/core/src/infrastructure/db/recall-cache/pgvector-recall-cache-store.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t1_1_cache_hit_miss';
+const TEST_DB = 'loopmem_t1_1_cache_hit_miss';
 
 const EMBED_DIM = 1536;
 

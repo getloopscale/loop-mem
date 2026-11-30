@@ -114,7 +114,7 @@ export class ApiKeyAuthVerifier implements AuthVerifier {
     void this.#pool.query(UPDATE_LAST_USED_SQL, [hash]).catch((err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
       // eslint-disable-next-line no-console
-      console.warn(`[themory] last_used_at update failed: ${msg}`);
+      console.warn(`[loopmem] last_used_at update failed: ${msg}`);
     });
 
     return true;
@@ -155,7 +155,7 @@ export class ApiKeyAuthVerifier implements AuthVerifier {
     void this.#pool.query(UPDATE_LAST_USED_SQL, [hash]).catch((err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
       // eslint-disable-next-line no-console
-      console.warn(`[themory] last_used_at update failed: ${msg}`);
+      console.warn(`[loopmem] last_used_at update failed: ${msg}`);
     });
 
     return { workspaceId: row.workspace_id, userId: row.user_id, role, scopes };

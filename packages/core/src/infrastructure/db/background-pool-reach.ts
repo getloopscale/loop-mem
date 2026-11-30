@@ -24,7 +24,7 @@
  *     Accepting it trades a silent no-op for a silent bypass.
  *
  * What IS accepted is a NAMED policy: `recall_traces_worker_cross_workspace`,
- * granted `TO themory_worker` by migration 0029 and created only if that role
+ * granted `TO loopmem_worker` by migration 0029 and created only if that role
  * exists. Enumerable, revocable, and visible to anyone reading the catalog.
  *
  * The owner needs no special case here. Unlike the engine, migration 0029 puts
@@ -54,7 +54,7 @@ export interface BackgroundReach {
 
 /**
  * A policy grants unconditional reach when its `USING` clause is `true` (or
- * absent), which is what `TO themory_worker USING (true)` compiles to. A
+ * absent), which is what `TO loopmem_worker USING (true)` compiles to. A
  * workspace-scoped policy has a predicate here and is correctly not counted.
  */
 const REACH_SQL = `
@@ -102,7 +102,7 @@ export function backgroundReachRefusal(
     return (
       `background pool connects as "${reach.role}", which holds BYPASSRLS: it reaches every ` +
       `workspace through a privilege that is not a policy — invisible in pg_policies and ` +
-      `impossible to revoke per table. Point LOOPMEM_WORKER_PG_URI at themory_worker, whose ` +
+      `impossible to revoke per table. Point LOOPMEM_WORKER_PG_URI at loopmem_worker, whose ` +
       `reach is the named policy "${table}_worker_cross_workspace".`
     );
   }
@@ -111,7 +111,7 @@ export function backgroundReachRefusal(
       `background pool connects as "${reach.role}", which holds no cross-workspace policy on ` +
       `"${table}". Migration 0029 is fail-closed, so a sweep over this connection would touch ` +
       `ZERO rows and report success — the table would grow forever with nothing in the logs. ` +
-      `Create the themory_worker role, re-run migration 0029 so ` +
+      `Create the loopmem_worker role, re-run migration 0029 so ` +
       `"${table}_worker_cross_workspace" exists, and point LOOPMEM_WORKER_PG_URI at it.`
     );
   }

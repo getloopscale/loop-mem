@@ -12,11 +12,11 @@
  * which are safe to terminate.
  *
  * It resets the shared database named in `LOOPMEM_PG_URI` to a clean clone of
- * the migrated template (`themem_template`, built once by `global-setup.ts`).
+ * the migrated template (`loopmem_template`, built once by `global-setup.ts`).
  * `CREATE DATABASE … TEMPLATE` is a millisecond byte-clone.
  *
- * Why per file: many integration files share the single `themem` database and
- * some mutate it irreversibly within their own run — e.g. a `themory server`/
+ * Why per file: many integration files share the single `loopmem` database and
+ * some mutate it irreversibly within their own run — e.g. a `loopmem server`/
  * `mcp`/verb boot calls `runMigrations({ embeddingDim: 384 })` and ALTERs the
  * dimension to 384, or a destructive test drops late tables. Without a reset,
  * the next file inherits the mutated state and fails non-deterministically.

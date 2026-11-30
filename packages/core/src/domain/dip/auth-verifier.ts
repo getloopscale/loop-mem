@@ -8,7 +8,7 @@
  * without surface change.
  *
  * @see Plan loopmem-standalone-p0 § ADR D3 amended 2026-06-03 — Bearer
- *      auth via `THEMEMORY_API_KEY`; empty/whitespace env value ⇒ fail-closed
+ *      auth via `LOOPMEM_API_KEY`; empty/whitespace env value ⇒ fail-closed
  *      (EC-1); RFC 6750 case-insensitive scheme name (EC-2); token compared
  *      verbatim with no trim (EC-3).
  * @see EC-4 — `verify` impls MUST length-check BEFORE `crypto.timingSafeEqual`

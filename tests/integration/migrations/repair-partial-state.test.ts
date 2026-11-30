@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
  */
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t11_1b_repair';
+const TEST_DB = 'loopmem_t11_1b_repair';
 
 interface RepairModule {
   reportRepairState(pool: pg.Pool): Promise<{

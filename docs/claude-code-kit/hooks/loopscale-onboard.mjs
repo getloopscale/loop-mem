@@ -2,7 +2,7 @@
 // loopscale-onboard.mjs — wizard /onboard: importa o contexto do projeto, idempotente (M14 T4.1).
 //
 // Detecta CLAUDE.md / AGENTS.md no cwd e os importa como memórias de perfil UMA vez — a mesma
-// ideia do `themory import claude-code` (M12), adaptada ao pipeline `post()` do kit. Idempotência
+// ideia do `loopmem import claude-code` (M12), adaptada ao pipeline `post()` do kit. Idempotência
 // por hash de conteúdo (marker local por-projeto): re-rodar com o mesmo conteúdo não duplica.
 //
 // Invariante (ADR-M14-1): a identidade vem do Principal server-side. O hook só manda o conteúdo,

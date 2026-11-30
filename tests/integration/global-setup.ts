@@ -1,7 +1,7 @@
 /**
  * Global setup for integration tests.
  *
- * Builds a fully-migrated TEMPLATE database (`themem_template`) once before any
+ * Builds a fully-migrated TEMPLATE database (`loopmem_template`) once before any
  * test file runs, so per-file isolated databases can be cloned from it in
  * milliseconds via `CREATE DATABASE … TEMPLATE` (see `_helpers/isolated-db.ts`).
  * Template-clone avoids re-running the 15 migrations once per file and removes
@@ -24,7 +24,7 @@ const MIGRATIONS_DIR = join(
 );
 
 /** Name of the migrated template database cloned by `createIsolatedDb()`. */
-export const TEMPLATE_DB = 'themem_template';
+export const TEMPLATE_DB = 'loopmem_template';
 
 /**
  * The three roles the suite runs as, and the whole point of provisioning them
@@ -39,8 +39,8 @@ export const TEMPLATE_DB = 'themem_template';
  * them: files run in parallel, and one file's `DROP ROLE` would pull the floor
  * out from under another's connection.
  */
-export const APP_ROLE = 'themory_app';
-export const WORKER_ROLE = 'themory_worker';
+export const APP_ROLE = 'loopmem_app';
+export const WORKER_ROLE = 'loopmem_worker';
 /**
  * As MESMAS senhas do `dev/roles.sql`, de propósito.
  *
@@ -48,11 +48,11 @@ export const WORKER_ROLE = 'themory_worker';
  * porque a suíte precisa conseguir logar mesmo num cluster onde alguém criou o
  * papel antes. Se a senha da suíte divergisse da do compose, rodar os testes
  * trocaria a senha por baixo do `LOOPMEM_PG_URI` do desenvolvedor e o próximo
- * `themory server` falharia na autenticação — um efeito colateral que ninguém
+ * `loopmem server` falharia na autenticação — um efeito colateral que ninguém
  * associaria a ter rodado a suíte.
  */
-export const APP_PASSWORD = 'themory_app';
-export const WORKER_PASSWORD = 'themory_worker';
+export const APP_PASSWORD = 'loopmem_app';
+export const WORKER_PASSWORD = 'loopmem_worker';
 
 /** Derive the admin (`/postgres`) URI from a database URI. */
 function adminUriFrom(uri: string): string {
@@ -170,6 +170,6 @@ export async function setup(): Promise<void> {
 
 /** Extract the database name (last path segment, sans query string) from a URI. */
 export function sharedDbName(uri: string): string {
-  const last = uri.split('/').pop() ?? 'themem';
-  return last.split('?')[0] ?? 'themem';
+  const last = uri.split('/').pop() ?? 'loopmem';
+  return last.split('?')[0] ?? 'loopmem';
 }

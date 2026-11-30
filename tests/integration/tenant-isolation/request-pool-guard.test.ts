@@ -22,7 +22,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createIsolatedDb, type IsolatedDb } from '../_helpers/isolated-db.js';
 
 /** O nome não é escolha: a migration 0032 concede para exatamente este papel. */
-const APP_ROLE = 'themory_app';
+const APP_ROLE = 'loopmem_app';
 
 const WS_A = 'ws-guard-a';
 const WS_B = 'ws-guard-b';
@@ -55,7 +55,7 @@ beforeAll(async () => {
   // migrations rodam sobre uma base vazia. Clonar o template também funcionaria;
   // rodar do zero prova que o grant é emitido pela migration, não herdado.
   //
-  // O papel NÃO é criado nem removido por este arquivo: `themory_app` é
+  // O papel NÃO é criado nem removido por este arquivo: `loopmem_app` é
   // compartilhado com a suíte inteira, e um DROP daqui derrubaria a conexão de
   // outro arquivo rodando em paralelo.
   db = await createIsolatedDb({ fresh: true });
@@ -125,6 +125,6 @@ describe('guard do pool de requisição', () => {
     ).toBe(true);
 
     await expect(assertRequestPoolIsolated(db.setupPool)).rejects.toThrow(/SUPERUSUÁRIO|BYPASSRLS/);
-    await expect(assertRequestPoolIsolated(db.setupPool)).rejects.toThrow(/themory_app/);
+    await expect(assertRequestPoolIsolated(db.setupPool)).rejects.toThrow(/loopmem_app/);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * `themory remember` handler — `--no-infer` verbatim-path coverage.
+ * `loopmem remember` handler — `--no-infer` verbatim-path coverage.
  *
  * Issue #79 (DX/CLI parity): the CLI `remember` verb exposed no equivalent to
  * the REST `infer: false` flag, so a CLI write → recall round-trip depended

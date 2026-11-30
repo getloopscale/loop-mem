@@ -114,7 +114,7 @@ beforeEach(() => {
   mockConnectStdio.mockResolvedValue(undefined);
   mockConnectStreamableHttp.mockResolvedValue(undefined);
   mockAssertRequestPoolIsolated.mockReset();
-  mockAssertRequestPoolIsolated.mockResolvedValue({ role: 'themory_app', superuser: false, bypassRls: false });
+  mockAssertRequestPoolIsolated.mockResolvedValue({ role: 'loopmem_app', superuser: false, bypassRls: false });
   mockTenantScopedPool.mockReset();
   mockTenantScopedPool.mockImplementation((p: unknown) => p);
   mockRequireStrictWorkspaceWrites.mockReset();
@@ -123,14 +123,14 @@ beforeEach(() => {
   // EC-2 absorption: stub BOTH env vars to keep transport on the stdio default
   // branch and out of the streamable-http mock-uncovered path even if a system
   // env carries LOOPMEM_MCP_TRANSPORT=streamable-http.
-  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://themem:themem@localhost:5432/themem');
+  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
   vi.stubEnv('LOOPMEM_MCP_TRANSPORT', '');
   // T3.1 — invariant #9 + SEPA Pre-RED MAJOR: stub BOTH env vars to keep the
   // disclosure tests deterministic against a developer shell that may carry
-  // THEMEMORY_API_KEY=… or LOOPMEM_MCP_QUIET=1 from a prior session. Without
+  // LOOPMEM_API_KEY=… or LOOPMEM_MCP_QUIET=1 from a prior session. Without
   // these stubs the false-GREEN risk is real (e.g., QUIET=1 in shell would
   // silently mute the disclosure under test).
-  vi.stubEnv('THEMEMORY_API_KEY', '');
+  vi.stubEnv('LOOPMEM_API_KEY', '');
   vi.stubEnv('LOOPMEM_MCP_AUTH', '');
   vi.stubEnv('LOOPMEM_MCP_QUIET', '');
   vi.stubEnv('LOOPMCP_RESOURCE', '');
@@ -175,7 +175,7 @@ describe('T1.1 — runMcpServer startup banner (post-e43d801 real-providers regi
     await runMcpServer();
     const captured = stderrSpy.mock.calls.flat().map((arg: unknown) => String(arg)).join(' ');
     expect(captured).toMatch(/real providers wired/i);
-    expect(captured).toMatch(/themory mcp/i);
+    expect(captured).toMatch(/loopmem mcp/i);
   }, 30_000);
 });
 
@@ -262,7 +262,7 @@ describe('T4.1 — resolveMcpModes precedence matrix (getloopscale/loop-runtime#
     vi.stubEnv('LOOPMEM_MCP_TRANSPORT', envTransport ?? '');
     vi.stubEnv('LOOPMEM_MCP_AUTH', envAuth ?? '');
     vi.stubEnv('LOOPMCP_RESOURCE', resource ?? '');
-    vi.stubEnv('THEMEMORY_API_KEY', apiKey ?? '');
+    vi.stubEnv('LOOPMEM_API_KEY', apiKey ?? '');
     const { resolveMcpModes } = await import('./run-mcp-server.js');
     expect(resolveMcpModes(opt)).toEqual(expected);
   });

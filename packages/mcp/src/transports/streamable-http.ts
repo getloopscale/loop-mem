@@ -165,7 +165,7 @@ export async function connectStreamableHttp(
         // T1.5 — sanitize error response (CWE-209 information disclosure).
         // Log the real error for debugging; respond with a generic message.
         const message = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`[themory-mcp] transport error: ${message}\n`);
+        process.stderr.write(`[loopmem-mcp] transport error: ${message}\n`);
         if (!res.headersSent) {
           res.writeHead(500, { 'Content-Type': 'text/plain' });
           res.end('Internal Server Error\n');

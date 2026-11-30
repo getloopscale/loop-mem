@@ -1,10 +1,10 @@
 /**
- * T2.3 RED — `themory server` runtime contract (in-process slice).
+ * T2.3 RED — `loopmem server` runtime contract (in-process slice).
  *
  * Covers the SOLO HTTP/composition behavior of `runServer(options)`:
  *  - readiness gate 503 → 200 during Memory factory warm-up (EC-33)
  *  - migrate-on-startup BEFORE port binding (ADR D8)
- *  - THEMEMORY_SKIP_MIGRATIONS=true positive opt-in escape hatch
+ *  - LOOPMEM_SKIP_MIGRATIONS=true positive opt-in escape hatch
  *  - DB-unreachable fast-fail exit 1
  *
  * SIGTERM (EC-32) + EADDRINUSE (EC-31) require real signals + real port
@@ -35,10 +35,10 @@ vi.mock('@hono/node-server', () => ({
 
 const mockRequireStrictWorkspaceWrites = vi.fn();
 const mockAssertRequestPoolIsolated = vi.fn(() =>
-  Promise.resolve({ role: 'themory_app', superuser: false, bypassRls: false }),
+  Promise.resolve({ role: 'loopmem_app', superuser: false, bypassRls: false }),
 );
 const mockAssertBackgroundPoolCrossWorkspace = vi.fn(() =>
-  Promise.resolve({ role: 'themory_worker', bypassRls: false, policy: 'recall_traces_worker_cross_workspace' }),
+  Promise.resolve({ role: 'loopmem_worker', bypassRls: false, policy: 'recall_traces_worker_cross_workspace' }),
 );
 
 vi.mock('loopmem', () => ({
@@ -131,7 +131,7 @@ beforeEach(() => {
   mockCreateLocalMemory.mockReset();
   mockRunMigrations.mockResolvedValue(undefined);
   mockCreateLocalMemory.mockResolvedValue({});
-  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://themem:themem@localhost:5432/themem');
+  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
   // T3.2 alignment — run-server.ts hard-fails on missing OPENAI_API_KEY.
   vi.stubEnv('OPENAI_API_KEY', 'sk-fake-test-key-for-boot');
   stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
@@ -187,15 +187,15 @@ describe('T2.3 — runServer composition contract', () => {
     expect(serveIdx).toBeGreaterThan(migrateIdx);
   });
 
-  it('45. skips migrations when THEMEMORY_SKIP_MIGRATIONS=true (positive opt-in)', async () => {
-    vi.stubEnv('THEMEMORY_SKIP_MIGRATIONS', 'true');
+  it('45. skips migrations when LOOPMEM_SKIP_MIGRATIONS=true (positive opt-in)', async () => {
+    vi.stubEnv('LOOPMEM_SKIP_MIGRATIONS', 'true');
     const { runServer } = await import('../run-server.js');
     await runServer({ port: 9997 });
     expect(mockRunMigrations).not.toHaveBeenCalled();
   });
 
-  it('46. runs migrations when THEMEMORY_SKIP_MIGRATIONS=false (fail-safe default)', async () => {
-    vi.stubEnv('THEMEMORY_SKIP_MIGRATIONS', 'false');
+  it('46. runs migrations when LOOPMEM_SKIP_MIGRATIONS=false (fail-safe default)', async () => {
+    vi.stubEnv('LOOPMEM_SKIP_MIGRATIONS', 'false');
     const { runServer } = await import('../run-server.js');
     await runServer({ port: 9996 });
     expect(mockRunMigrations).toHaveBeenCalledTimes(1);
@@ -286,6 +286,6 @@ describe('T2.3 — runServer composition contract', () => {
     await runServer({ port: 9991 });
     const captured = stderrSpy.mock.calls.flat().map((arg: unknown) => String(arg)).join(' ');
     expect(captured).toMatch(/real providers wired/i);
-    expect(captured).toMatch(/themory server/i);
+    expect(captured).toMatch(/loopmem server/i);
   });
 });

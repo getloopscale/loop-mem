@@ -20,7 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t0_1_migration_0011';
+const TEST_DB = 'loopmem_t0_1_migration_0011';
 
 describe.skipIf(ROOT_PG_URI === '')(
   'principles-alignment-hardening T0.1 — migration 0011 (ADR D5 + EC-1 + EC-4)',

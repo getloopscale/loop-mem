@@ -3,7 +3,7 @@
  *
  * Exposes the OpenMemory MCP Server's tool surface (`add_memories` /
  * `search_memory` / `list_memories` / `delete_memories`) as an opt-in alias over
- * TheMemory's native verbs, so MCP clients already wired to OpenMemory work
+ * LoopMem's native verbs, so MCP clients already wired to OpenMemory work
  * against this server unchanged. Adapter-only (architecture.md § 3): every handler
  * delegates to the `Memory` contract via the same `getScope()` + `memoryFromCtx`
  * pattern as the native handlers; `src/core` is untouched.

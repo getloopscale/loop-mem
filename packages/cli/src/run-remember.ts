@@ -1,7 +1,7 @@
 /**
- * `themory remember` handler — writes a fact via Memory.scoped.remember().
+ * `loopmem remember` handler — writes a fact via Memory.scoped.remember().
  *
- * Per plan verbs-as-cli-themory-remember-recall-forget-reflect v1.1 § T2.1
+ * Per plan verbs-as-cli-loopmem-remember-recall-forget-reflect v1.1 § T2.1
  * + ADRs D2 + D4. EC-3 absorbed: env-fail uses direct `process.exit(2)`
  * (commander v12 would swallow throw → exit 1). EC-4 absorbed: empty text
  * rejected at CLI boundary BEFORE round-tripping to LLM extraction.

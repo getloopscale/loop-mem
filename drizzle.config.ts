@@ -20,7 +20,7 @@ export default defineConfig({
   out: './packages/core/src/infrastructure/db/migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env['LOOPMEM_PG_URI'] ?? 'postgresql://themem:themem@localhost:5432/themem',
+    url: process.env['LOOPMEM_PG_URI'] ?? 'postgresql://loopmem:loopmem@localhost:5432/loopmem',
   },
   verbose: true,
   strict: true,

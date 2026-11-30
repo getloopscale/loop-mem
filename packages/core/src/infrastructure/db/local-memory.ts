@@ -176,7 +176,7 @@ export class LocalMemory implements Memory {
         // Observable-not-silent (Princípio 3): an edge outliving its forgotten memory
         // is diagnosable — mirrors the recall-cache invalidation swallow below.
         // eslint-disable-next-line no-console
-        console.error('[themory] edge invalidateEdgesByMemory (forget) failed:', err);
+        console.error('[loopmem] edge invalidateEdgesByMemory (forget) failed:', err);
       }
     }
     // A hard forget erases the memory's history by cascade, so it records none (#236).
@@ -203,7 +203,7 @@ export class LocalMemory implements Memory {
         await this.recallCacheStore.invalidateScope(scopeFromMemory, rowWorkspace);
       } catch (err) {
         // eslint-disable-next-line no-console
-        console.error('[themory] recall-cache invalidateScope (forget) failed:', err);
+        console.error('[loopmem] recall-cache invalidateScope (forget) failed:', err);
       }
     }
   }

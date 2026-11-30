@@ -3,7 +3,7 @@
  *
  * Asserts the wrapper around `@modelcontextprotocol/sdk/server/index.js#Server`:
  * 1. Declares `capabilities.tools.listChanged: false` per ADR D2 (4 static tools).
- * 2. Defaults server name to `'themory'` per plan T1.1 § Deep Dives.
+ * 2. Defaults server name to `'loopmem'` per plan T1.1 § Deep Dives.
  * 3. Honors version from McpServerOptions when provided.
  *
  * Per SEPA pre-RED Option A: tests assert via the wrapper's PUBLIC readonly getters
@@ -26,11 +26,11 @@ describe('McpServer — construction (T1.1)', () => {
     expect(server.capabilities.tools?.listChanged).toBe(false);
   });
 
-  test('defaults server name to "themory" when no name option is provided', () => {
+  test('defaults server name to "loopmem" when no name option is provided', () => {
     // Given: McpServer constructed with no name in options
     const server = new McpServer({});
     // Then: name is the locked default per plan T1.1 § Deep Dives
-    expect(server.name).toBe('themory');
+    expect(server.name).toBe('loopmem');
   });
 
   test('uses the version option when provided', () => {

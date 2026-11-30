@@ -1,8 +1,8 @@
 /**
- * M25 T3.1 RED — `themory config init/set/get/list` integration.
+ * M25 T3.1 RED — `loopmem config init/set/get/list` integration.
  *
  * Drives the orchestrators against injected temp HOME/cwd/env (no global-state
- * coupling; never touches the operator's real ~/.themory). Covers the security
+ * coupling; never touches the operator's real ~/.loopmem). Covers the security
  * line: `set` refuses secret keys (env-only, ADR-3); `get`/`list` mask secrets.
  *
  */
@@ -40,7 +40,7 @@ function makeCtx(over: { cwd?: string; home?: string; env?: Record<string, strin
   };
 }
 
-describe('themory config init', () => {
+describe('loopmem config init', () => {
   it('init_writes_commented_skeleton + refuses to overwrite', () => {
     const { ctx, err } = makeCtx();
     expect(runConfigInit(ctx)).toBe(0);
@@ -57,7 +57,7 @@ describe('themory config init', () => {
   });
 });
 
-describe('themory config set', () => {
+describe('loopmem config set', () => {
   it('set_persists_to_project_file', () => {
     const { ctx } = makeCtx();
     expect(runConfigSet(ctx, 'HOST', '1.2.3.4')).toBe(0);
@@ -74,7 +74,7 @@ describe('themory config set', () => {
   });
 });
 
-describe('themory config get', () => {
+describe('loopmem config get', () => {
   it('get_shows_value_and_source', () => {
     const { ctx, out } = makeCtx();
     runConfigSet(ctx, 'HOST', '9.9.9.9');
@@ -94,7 +94,7 @@ describe('themory config get', () => {
   });
 });
 
-describe('themory config list', () => {
+describe('loopmem config list', () => {
   it('list_masks_secrets: secret value never printed', () => {
     const { ctx, out } = makeCtx({ env: { OPENAI_API_KEY: 'sk-super-secret', HOST: 'h' } });
     expect(runConfigList(ctx)).toBe(0);

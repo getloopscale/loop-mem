@@ -13,7 +13,7 @@ const root=process.env['LOOPMEM_PG_URI'];
 test.skipIf(!root)('fresh and 0034-upgraded databases install lifecycle policies without fabricating legacy provenance',async()=>{
   const adminUri=new URL(root!);adminUri.pathname='/postgres';
   const admin=new pg.Pool({connectionString:adminUri.toString()});
-  const folder=await mkdtemp(join(tmpdir(),'themem-lifecycle-migrations-'));
+  const folder=await mkdtemp(join(tmpdir(),'loopmem-lifecycle-migrations-'));
   try {
     const source=resolve('packages/core/src/infrastructure/db/migrations');
     await cp(source,folder,{recursive:true});
@@ -21,7 +21,7 @@ test.skipIf(!root)('fresh and 0034-upgraded databases install lifecycle policies
     journal.entries=journal.entries.filter(entry=>entry.idx<=34);
     await writeFile(join(folder,'meta/_journal.json'),JSON.stringify(journal));
     for(const upgrade of [false,true]) {
-      const database=`themem_lifecycle_${randomUUID().replaceAll('-','')}`;
+      const database=`loopmem_lifecycle_${randomUUID().replaceAll('-','')}`;
       await admin.query(`CREATE DATABASE ${database}`);
       const uri=new URL(root!);uri.pathname=`/${database}`;
       const pool=new pg.Pool({connectionString:uri.toString()});

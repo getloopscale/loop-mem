@@ -17,7 +17,7 @@ import { InvalidCacheConfig } from 'loopmem';
 import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t2_1_factory_wiring';
+const TEST_DB = 'loopmem_t2_1_factory_wiring';
 
 function vec(seed = 0): readonly number[] {
   const v = new Array<number>(MAX_EMBEDDING_DIM).fill(0);

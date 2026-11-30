@@ -1,7 +1,7 @@
 /**
- * `themory forget` handler — invokes top-level Memory.forget(memoryId).
+ * `loopmem forget` handler — invokes top-level Memory.forget(memoryId).
  *
- * Per plan verbs-as-cli-themory-remember-recall-forget-reflect v1.1 § T2.3
+ * Per plan verbs-as-cli-loopmem-remember-recall-forget-reflect v1.1 § T2.3
  * + ADR D2 (EC-1 absorbed: NO scope flags — memoryId globally unique per
  * ADR-0002 + memory-store.ts:59-60 EXPLICIT comment "Notably excludes
  * `forget` (memoryId is globally unique — use top-level Memory.forget)").

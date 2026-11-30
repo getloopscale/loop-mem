@@ -109,7 +109,7 @@ export function withBearerAuth(
     });
 
   return async (req, res) => {
-    // B2 absorption (themory-issue-3.md): CORS preflight is unauthenticated
+    // B2 absorption (loopmem-issue-3.md): CORS preflight is unauthenticated
     // by design — gating OPTIONS with Bearer breaks browser-mode clients
     // (Cursor browser, MCP Inspector, future dashboards). Respond 204 with
     // permissive Access-Control-Allow-* headers BEFORE the auth check. CLI
@@ -117,7 +117,7 @@ export function withBearerAuth(
     // additive — no regression risk on the existing 401 path.
     if (req.method === 'OPTIONS') {
       res.statusCode = 204;
-      // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration -- reviewed: unauthenticated preflight; Bearer-token auth (no cookies / no Access-Control-Allow-Credentials), so a reflected Origin cannot enable credentialed cross-origin theft (B2 / themory-issue-3).
+      // nosemgrep: javascript.express.security.cors-misconfiguration.cors-misconfiguration -- reviewed: unauthenticated preflight; Bearer-token auth (no cookies / no Access-Control-Allow-Credentials), so a reflected Origin cannot enable credentialed cross-origin theft (B2 / loopmem-issue-3).
       res.setHeader('Access-Control-Allow-Origin', req.headers['origin'] ?? '*');
       res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
       res.setHeader(

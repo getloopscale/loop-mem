@@ -127,7 +127,7 @@ if (PG_URI === undefined || PG_URI === '') {
       // path persists the raw text and runs NO inline entity extraction — the
       // 83%-noise incident came from the EN-only heuristic firing here. The
       // graph for verbatim/imported memories is produced by the M13
-      // `themory reextract` backfill (tests/integration/reextract.test.ts).
+      // `loopmem reextract` backfill (tests/integration/reextract.test.ts).
       // This pin previously asserted the PRE-Phase-A behavior and had been
       // failing since D1 shipped; updated as part of M13 T1.1.
       const memory = await createLocalMemory({

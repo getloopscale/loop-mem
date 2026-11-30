@@ -1,6 +1,6 @@
 ---
 name: migrate-loopmem
-description: Migrate Claude Code's native file-based memory (~/.claude/projects/*/memory) into loopmem. Orchestrates the deterministic `themory import claude-code` CLI — dry-run first, show the report, require explicit confirmation, then commit and verify via recall. Use when the user asks to import/migrate their existing Claude Code memories into loopmem.
+description: Migrate Claude Code's native file-based memory (~/.claude/projects/*/memory) into loopmem. Orchestrates the deterministic `loopmem import claude-code` CLI — dry-run first, show the report, require explicit confirmation, then commit and verify via recall. Use when the user asks to import/migrate their existing Claude Code memories into loopmem.
 ---
 
 # /migrate-loopmem — import Claude Code's file memory into loopmem
@@ -24,7 +24,7 @@ cannot guarantee. Your job is: run it, show the report, get consent, verify.
 
    Alternatives: from a loopmem checkout, `node dist/agent-tools/cli.js import claude-code`; or
    the Docker image with your `~/.claude` mounted
-   (`docker run -v ~/.claude:/root/.claude ghcr.io/getloopscale/themory import claude-code`).
+   (`docker run -v ~/.claude:/root/.claude ghcr.io/getloopscale/loopmem import claude-code`).
 
 2. **Show the user the dry-run report verbatim** (scanned / would-import / redacted-in / skipped) and
    note: "redacted-in" nodes are imported WITH their secrets already scrubbed — no secret leaves the

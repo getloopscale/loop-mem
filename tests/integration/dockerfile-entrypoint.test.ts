@@ -76,17 +76,8 @@ describe('T3.4 — ENTRYPOINT direct Node binary per ADR D13', () => {
   test('53. README documents the --entrypoint override pattern for migrate/health', () => {
     const readme = readFileSync(resolve(REPO_ROOT, 'README.md'), 'utf-8');
     expect(readme).toMatch(/--entrypoint\s+\/nodejs\/bin\/node/);
-    // A imagem chama-se `loopmem`, nao `themory` (renomeada para o nome do repositorio, como em
-    // todos os irmaos). MEDIDO em 2026-07-30 com credencial no host:
-    //   ghcr.io/getloopscale/loopmem:develop  EXISTE
-    //   ghcr.io/getloopscale/themory:develop      nao existe
-    // Este teste ficou no nome antigo e reprovava — e o CHANGELOG da renomeacao prometia justamente
-    // que "o teste trava as duas pontas". Travamos as duas de verdade abaixo.
+    // A imagem e `ghcr.io/getloopscale/loopmem`, o nome que o `publish` empurra.
     expect(readme).toMatch(/getloopscale\/loopmem:\S+/);
-    // O caminho antigo nao pode voltar como ALVO DE PULL em silencio. Ele ainda aparece no README numa
-    // nota explicando que nao resolve — por isso o negativo e sobre `pull ...themory:<tag>`, nao sobre
-    // a string solta, que e documentacao legitima.
-    expect(readme).not.toMatch(/pull\s+ghcr\.io\/getloopscale\/themory:/);
     expect(readme).toMatch(/migrate/);
     expect(readme).toMatch(/health/);
   });

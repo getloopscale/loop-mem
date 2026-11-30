@@ -50,7 +50,7 @@ if (PG_URI === undefined || PG_URI === '') {
     }
 
     const FACTS = [
-      { userId: 'cc-batch', text: 'The CD pipeline deployed themory on 2026-07-20.', infer: false, metadata: { source: 'claude-code', project: 'loopmem', file: 'a.md' } },
+      { userId: 'cc-batch', text: 'The CD pipeline deployed loopmem on 2026-07-20.', infer: false, metadata: { source: 'claude-code', project: 'loopmem', file: 'a.md' } },
       { userId: 'cc-batch', text: 'The dev host is a shared box running the platform.', infer: false, metadata: { source: 'claude-code', project: 'loopmem', file: 'b.md' } },
       { userId: 'cc-batch', text: 'Hooks beat MCP tools for reliable auto-capture.', infer: false, metadata: { source: 'claude-code', project: 'loopmem', file: 'c.md' } },
     ];

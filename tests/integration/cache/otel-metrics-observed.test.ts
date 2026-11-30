@@ -25,7 +25,7 @@ import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
 import { __resetRecallCacheMetricsForTesting } from '../../../packages/core/src/infrastructure/db/recall-cache/recall-cache-metrics.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t3_1_otel_metrics';
+const TEST_DB = 'loopmem_t3_1_otel_metrics';
 
 function vec(seed = 0): readonly number[] {
   const v = new Array<number>(MAX_EMBEDDING_DIM).fill(0);

@@ -12,8 +12,8 @@
  *   1. No issuer → returns null (OIDC disabled path; default)
  *   2. EC-5 — invalid issuer URL → throws InvalidArgumentError-shape Error
  *   3. EC-6 — clientId without clientSecret env → throws
- *   4. EC-2 — empty/whitespace THEMORY_OIDC_CLIENT_SECRET → throws (treated as missing)
- *   5. EC-2 — empty/whitespace THEMORY_ADMIN_BOOTSTRAP_TOKEN → normalized to undefined
+ *   4. EC-2 — empty/whitespace LOOPMEM_OIDC_CLIENT_SECRET → throws (treated as missing)
+ *   5. EC-2 — empty/whitespace LOOPMEM_ADMIN_BOOTSTRAP_TOKEN → normalized to undefined
  *   6. EC-9 — host=0.0.0.0 → oidcDiscovery.resource derived to http://localhost:<port>
  *   7. Valid issuer + client_id + client_secret → returns full config
  *   8. CLI flag overrides env (precedence — flag > env > undefined)
@@ -23,7 +23,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { resolveOidcConfig, resolveBootstrapToken } from '../oidc-cli-resolver.js';
 
 const ENV_BACKUP: Record<string, string | undefined> = {};
-const ENV_KEYS = ['THEMORY_OIDC_ISSUER', 'THEMORY_OIDC_CLIENT_ID', 'THEMORY_OIDC_CLIENT_SECRET', 'THEMORY_ADMIN_BOOTSTRAP_TOKEN'];
+const ENV_KEYS = ['LOOPMEM_OIDC_ISSUER', 'LOOPMEM_OIDC_CLIENT_ID', 'LOOPMEM_OIDC_CLIENT_SECRET', 'LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'];
 
 beforeEach(() => {
   for (const k of ENV_KEYS) ENV_BACKUP[k] = process.env[k];
@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
   test('1. no issuer (flag + env both unset) → returns null', () => {
-    delete process.env['THEMORY_OIDC_ISSUER'];
+    delete process.env['LOOPMEM_OIDC_ISSUER'];
     expect(resolveOidcConfig({ host: '127.0.0.1', port: 8080 })).toBeNull();
   });
 
@@ -48,8 +48,8 @@ describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
     ).toThrow(/--issuer.*valid URL/i);
   });
 
-  test('3. EC-6 — clientId supplied but THEMORY_OIDC_CLIENT_SECRET unset → throws', () => {
-    delete process.env['THEMORY_OIDC_CLIENT_SECRET'];
+  test('3. EC-6 — clientId supplied but LOOPMEM_OIDC_CLIENT_SECRET unset → throws', () => {
+    delete process.env['LOOPMEM_OIDC_CLIENT_SECRET'];
     expect(() =>
       resolveOidcConfig({
         issuer: 'https://auth.example.com',
@@ -57,11 +57,11 @@ describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
         host: '127.0.0.1',
         port: 8080,
       }),
-    ).toThrow(/THEMORY_OIDC_CLIENT_SECRET/i);
+    ).toThrow(/LOOPMEM_OIDC_CLIENT_SECRET/i);
   });
 
-  test('4. EC-2 — empty/whitespace THEMORY_OIDC_CLIENT_SECRET → treated as missing → throws', () => {
-    process.env['THEMORY_OIDC_CLIENT_SECRET'] = '   ';
+  test('4. EC-2 — empty/whitespace LOOPMEM_OIDC_CLIENT_SECRET → treated as missing → throws', () => {
+    process.env['LOOPMEM_OIDC_CLIENT_SECRET'] = '   ';
     expect(() =>
       resolveOidcConfig({
         issuer: 'https://auth.example.com',
@@ -69,26 +69,26 @@ describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
         host: '127.0.0.1',
         port: 8080,
       }),
-    ).toThrow(/THEMORY_OIDC_CLIENT_SECRET/i);
+    ).toThrow(/LOOPMEM_OIDC_CLIENT_SECRET/i);
   });
 
-  test('5. EC-2 — empty/whitespace THEMORY_ADMIN_BOOTSTRAP_TOKEN → resolveBootstrapToken returns undefined (no bypass)', () => {
-    process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'] = '   ';
+  test('5. EC-2 — empty/whitespace LOOPMEM_ADMIN_BOOTSTRAP_TOKEN → resolveBootstrapToken returns undefined (no bypass)', () => {
+    process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'] = '   ';
     expect(resolveBootstrapToken()).toBeUndefined();
-    process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'] = '';
+    process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'] = '';
     expect(resolveBootstrapToken()).toBeUndefined();
-    delete process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'];
+    delete process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'];
     expect(resolveBootstrapToken()).toBeUndefined();
     // Sanity: valid non-empty value passes through TRIMMED (F-dom-cli-8 fix)
-    process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'] = 'valid-token-' + 'x'.repeat(32);
+    process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'] = 'valid-token-' + 'x'.repeat(32);
     expect(resolveBootstrapToken()).toBe('valid-token-' + 'x'.repeat(32));
     // F-dom-cli-8: surrounding whitespace MUST be stripped at source
-    process.env['THEMORY_ADMIN_BOOTSTRAP_TOKEN'] = '   actual-secret   ';
+    process.env['LOOPMEM_ADMIN_BOOTSTRAP_TOKEN'] = '   actual-secret   ';
     expect(resolveBootstrapToken()).toBe('actual-secret');
   });
 
   test('6. EC-9 — host=0.0.0.0 → oidcDiscovery.resource uses localhost canonical (NOT 0.0.0.0)', () => {
-    process.env['THEMORY_OIDC_CLIENT_SECRET'] = 'secret-for-test';
+    process.env['LOOPMEM_OIDC_CLIENT_SECRET'] = 'secret-for-test';
     const cfg = resolveOidcConfig({
       issuer: 'https://auth.example.com',
       clientId: 'my-client',
@@ -108,7 +108,7 @@ describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
   });
 
   test('7. valid issuer + clientId + clientSecret env → returns full config with all four canonical scopes', () => {
-    process.env['THEMORY_OIDC_CLIENT_SECRET'] = 'super-secret';
+    process.env['LOOPMEM_OIDC_CLIENT_SECRET'] = 'super-secret';
     const cfg = resolveOidcConfig({
       issuer: 'https://auth.example.com',
       clientId: 'my-client',
@@ -129,9 +129,9 @@ describe('T3.1 — resolveOidcConfig (CLI + env normalization)', () => {
   });
 
   test('8. CLI flag overrides env (precedence — flag > env > undefined)', () => {
-    process.env['THEMORY_OIDC_ISSUER'] = 'https://from-env.example.com';
-    process.env['THEMORY_OIDC_CLIENT_ID'] = 'env-client-id';
-    process.env['THEMORY_OIDC_CLIENT_SECRET'] = 'env-secret';
+    process.env['LOOPMEM_OIDC_ISSUER'] = 'https://from-env.example.com';
+    process.env['LOOPMEM_OIDC_CLIENT_ID'] = 'env-client-id';
+    process.env['LOOPMEM_OIDC_CLIENT_SECRET'] = 'env-secret';
     const cfg = resolveOidcConfig({
       issuer: 'https://from-flag.example.com',
       clientId: 'flag-client-id',

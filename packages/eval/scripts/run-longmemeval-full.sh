@@ -69,7 +69,7 @@ for r in $(seq 1 "$RUNS"); do
   E2E_QA_TOP_K="$TOP_K" \
   E2E_QA_INGEST_MODE="$INGEST_MODE" \
   E2E_QA_REFLECT=1 \
-  E2E_QA_DB="themem_lme_run${r}" \
+  E2E_QA_DB="loopmem_lme_run${r}" \
   E2E_QA_JSONL="$jsonl" \
     pnpm exec tsx --tsconfig packages/eval/tsconfig.json packages/eval/src/stages/e2e-qa/run.ts \
     > "$OUTDIR/run${r}.log" 2>&1

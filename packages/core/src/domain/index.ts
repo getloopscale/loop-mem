@@ -241,7 +241,7 @@ export { BUILTIN_ONTOLOGIES, ONTOLOGY_FALLBACK_TYPE, resolveOntology, validateOn
 /**
  * M13 (#111) — the closed default entity taxonomy applied when no Item 15
  * ontology is configured (ADR D1), plus the Phase-7 linking primitives the
- * `themory reextract` composition root orchestrates (blueprint Q8 — the job
+ * `loopmem reextract` composition root orchestrates (blueprint Q8 — the job
  * reuses the write-path pieces; zero new extraction stack).
  *
  */

@@ -6,14 +6,14 @@
  * work — it exists to touch every workspace's rows — and over the application
  * connection it would delete nothing and say so in no log line.
  *
- * `LOOPMEM_WORKER_PG_URI` points at `themory_worker`, the role migration 0029
+ * `LOOPMEM_WORKER_PG_URI` points at `loopmem_worker`, the role migration 0029
  * grants the `*_worker_cross_workspace` policies to. It is deliberately a
  * separate variable rather than a fallback: a deployment that has not created
  * that role should find out at boot, not from a table that grew for a year.
  *
  * Resolved through the same layered config as the main URI, so it can be pinned
- * in `./.themory.json` / `~/.themory/config.json` and read by
- * `themory config get/list`. Non-secret, like its sibling.
+ * in `./.loopmem.json` / `~/.loopmem/config.json` and read by
+ * `loopmem config get/list`. Non-secret, like its sibling.
  *
  * @see loopmem infrastructure/db/background-pool-reach.ts — the boot assertion
  */

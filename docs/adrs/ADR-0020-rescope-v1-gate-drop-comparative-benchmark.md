@@ -16,7 +16,7 @@ Roadmap Item 11 ("v1.0 / `production-ready`") was gated on TWO conditions:
 Gate (b) is **CLOSED** (re-audited 2026-07-12: anchor S1 `running`, 49 evidence files, journey suite 0 reds). Gate (a) has never been satisfiable, and as of v0.35.0 it is no longer even *reconstructable-in-place*:
 
 1. **The benchmark feature was deleted.** Commit `283fbc2` (2026-07-16, shipped in v0.35.0) removed the entire benchmark surface — `benchmarks/`, `docs/benchmarks/v0.8.md`, the `BenchmarkAdapter` DIP + all adapters, the fixtures, and the runner scripts (CHANGELOG `[0.35.0] § Removed`). The artifact gate (a) requires to *exist* is gone.
-2. **The competitor cells were never built.** The v0.8 matrix was TheMemory-only; the competitor SDK wiring (`v0-9-vendor-client-impls`) was **ABANDONED 2026-06-07**.
+2. **The competitor cells were never built.** The v0.8 matrix was LoopMem-only; the competitor SDK wiring (`v0-9-vendor-client-impls`) was **ABANDONED 2026-06-07**.
 3. **Gate (a) is not self-satisfiable.** `public-copy.md § 4` requires an independent third-party reproduction — by design, the project team cannot self-certify it. CLAUDE.md Item 11 itself anticipated the only agent-reachable exit: *"or an ADR re-scoping gate (a)"*.
 4. **The product makes no comparative performance claim.** `public-copy.md § 4`'s "independent reproduction" requirement gates *comparative* claims ("faster than X"). The README deliberately frames its competitor table as **"not a performance benchmark"** (README) and makes no "faster than" claim anywhere. So the honesty rule that gate (a) enforced **does not apply to any copy the project actually ships.**
 

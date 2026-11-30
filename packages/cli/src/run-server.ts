@@ -1,11 +1,11 @@
 import { serve } from '@hono/node-server';
 import { PgMemoryEvidenceStore, PgMemoryJobStore } from 'loopmem';
 /**
- * REST server composition root for `themory server` (Roadmap Item 16-18).
+ * REST server composition root for `loopmem server` (Roadmap Item 16-18).
  *
  * The composition root (ADR D8 + architecture.md § 3): imports both the REST surface and the pg
  * pool + Memory factory; the REST layer itself stays pg-free. Migrate-on-startup runs BEFORE the
- * port binds (skipped only when `THEMEMORY_SKIP_MIGRATIONS === 'true'`). Absorbs EC-31 (EADDRINUSE
+ * port binds (skipped only when `LOOPMEM_SKIP_MIGRATIONS === 'true'`). Absorbs EC-31 (EADDRINUSE
  * → exit 1), EC-32 (SIGTERM/SIGINT idempotent graceful shutdown), and EC-33 (readiness gate: the
  * port binds eagerly while the Memory factory warms; `/v1/health` answers 503 `warming_up` until
  * ready). Env-fail is a hard boundary (fail-closed; never a silent stub fallback).
@@ -65,15 +65,15 @@ export interface RunServerOptions {
   readonly host?: string;
   /**
    * T3.2 + ADR D2 + EC-5 — OIDC issuer URL (RFC 8414 discovery target).
-   * When supplied (CLI flag OR env `THEMORY_OIDC_ISSUER`), constructs
+   * When supplied (CLI flag OR env `LOOPMEM_OIDC_ISSUER`), constructs
    * `OidcAuthVerifier` + propagates `oidcDiscovery` to `createServer`.
    */
   readonly issuer?: string;
   /**
    * T3.2 + EC-6 — OIDC client_id (registered with the issuer for
    * client_secret_basic auth on the introspection endpoint). Required when
-   * `issuer` is set. CLI flag OR env `THEMORY_OIDC_CLIENT_ID`. Secret is
-   * env-only per ADR D4 (`THEMORY_OIDC_CLIENT_SECRET`).
+   * `issuer` is set. CLI flag OR env `LOOPMEM_OIDC_CLIENT_ID`. Secret is
+   * env-only per ADR D4 (`LOOPMEM_OIDC_CLIENT_SECRET`).
    */
   readonly clientId?: string;
 }
@@ -100,7 +100,7 @@ function resolveHost(opt?: string): string {
 function shouldSkipMigrations(): boolean {
   // Positive opt-in per SEPA iter 11 CRITICAL Q6a: ONLY `=== 'true'` skips.
   // Fail-safe default is to run migrations.
-  return process.env['THEMEMORY_SKIP_MIGRATIONS'] === 'true';
+  return process.env['LOOPMEM_SKIP_MIGRATIONS'] === 'true';
 }
 
 export async function runServer(options?: RunServerOptions): Promise<void> {
@@ -113,7 +113,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // M25 T3.2 — resolve the DB URI through the layered config resolver (real
   // consumer / wiring triad). assertEnvOrExit above already guarantees the env
   // var is present, and env outranks any file (ADR-2), so an env-only boot is
-  // byte-identical to the pre-M25 behavior; a `.themory.json` value is honored
+  // byte-identical to the pre-M25 behavior; a `.loopmem.json` value is honored
   // only when env is unset. The `??` keeps the exact previous value as a
   // defense-in-depth fallback should resolution ever return undefined.
   const pgUri = resolvePgUri() ?? process.env['LOOPMEM_PG_URI']!;
@@ -174,11 +174,11 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   try {
     const posture = await assertRequestPoolIsolated(rawPool);
     process.stderr.write(
-      `themory server: conexão de requisição contida pelas policies (papel "${posture.role}").\n`,
+      `loopmem server: conexão de requisição contida pelas policies (papel "${posture.role}").\n`,
     );
   } catch (err) {
     process.stderr.write(
-      `themory server: ${err instanceof Error ? err.message : String(err)}\n`,
+      `loopmem server: ${err instanceof Error ? err.message : String(err)}\n`,
     );
     process.exit(1);
     return;
@@ -207,9 +207,9 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
       await runMigrations(migratePool, { embeddingDim: embedderDim });
     } catch (err) {
       process.stderr.write(
-        `themory server: migrations failed (${err instanceof Error ? err.message : String(err)})\n` +
+        `loopmem server: migrations failed (${err instanceof Error ? err.message : String(err)})\n` +
           (migrateUri === pgUri
-            ? 'themory server: as migrations rodaram pela conexão de REQUISIÇÃO. Se ela é o ' +
+            ? 'loopmem server: as migrations rodaram pela conexão de REQUISIÇÃO. Se ela é o ' +
               'papel de aplicação (sem DDL, por desenho), aponte LOOPMEM_MIGRATE_PG_URI para o ' +
               'dono do schema — ver docs/security/database-roles.md.\n'
             : ''),
@@ -226,7 +226,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
       ? `OpenAIEmbedder (text-embedding-3-small, dim=${String(embedderDim)})`
       : `LocalTransformerEmbedder (Xenova MiniLM, dim=${String(embedderDim)})`;
   process.stderr.write(
-    `themory server: real providers wired — ${embedderLabel} + OpenAILLM via OPENAI_BASE_URL.\n`,
+    `loopmem server: real providers wired — ${embedderLabel} + OpenAILLM via OPENAI_BASE_URL.\n`,
   );
 
   // EC-33 readiness gate — bind port EAGERLY; warm Memory factory async so
@@ -263,12 +263,12 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     apiKey !== undefined ? new BearerAuthVerifier(apiKey) : undefined;
 
   // F-arch-2 fix — OIDC ONLY resolves when operator explicitly opts in via
-  // `--issuer` flag OR `THEMORY_OIDC_ISSUER` env (the resolver itself reads
+  // `--issuer` flag OR `LOOPMEM_OIDC_ISSUER` env (the resolver itself reads
   // env as fallback). Without explicit OIDC intent, skip the resolver entirely
   // so stale OIDC env vars from prior debug sessions don't crash boot.
   // Per F-arch-2 (review fixes-cycle-1): resolveOidcConfig fired unconditionally
-  // before, causing `themory server` (no flags) + stale env to throw EC-5/EC-6.
-  const oidcIntent = options?.issuer !== undefined || process.env['THEMORY_OIDC_ISSUER'] !== undefined;
+  // before, causing `loopmem server` (no flags) + stale env to throw EC-5/EC-6.
+  const oidcIntent = options?.issuer !== undefined || process.env['LOOPMEM_OIDC_ISSUER'] !== undefined;
   const oidcCfg = oidcIntent
     ? resolveOidcConfig({
         ...(options?.issuer !== undefined ? { issuer: options.issuer } : {}),
@@ -290,8 +290,8 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   }
 
   // F-arch-1 fix — admin sub-app composition is EXPLICIT opt-in per ADR D1.
-  // Mounts ONLY when operator supplied THEMORY_ADMIN_BOOTSTRAP_TOKEN (the
-  // canonical bootstrap path). Pre-fix: also auto-mounted when THEMEMORY_API_KEY
+  // Mounts ONLY when operator supplied LOOPMEM_ADMIN_BOOTSTRAP_TOKEN (the
+  // canonical bootstrap path). Pre-fix: also auto-mounted when LOOPMEM_API_KEY
   // was set, which violated ADR D1's "ONLY when adminApi supplied" contract
   // and silently flipped behavior for env-secret-only deployments (the
   // generic /v1/* still answers correctly; /v1/admin/* would previously 404
@@ -333,9 +333,9 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   const app = createServer({
     memory: memoryShim,
     // Model B (ADR D4): fail-closed multi-tenant mode opt-in via env. The LoopScaleCloud
-    // gateway deployment sets THEMEMORY_REQUIRE_CREDENTIAL=true so a misconfigured
+    // gateway deployment sets LOOPMEM_REQUIRE_CREDENTIAL=true so a misconfigured
     // (no-credential) boot rejects rather than collapsing to the shared default workspace.
-    requireCredential: parseRequireCredentialEnv(process.env['THEMEMORY_REQUIRE_CREDENTIAL']),
+    requireCredential: parseRequireCredentialEnv(process.env['LOOPMEM_REQUIRE_CREDENTIAL']),
     ...(authVerifier !== undefined ? { authVerifier } : {}),
     ...(oidcDiscovery !== undefined ? { oidcDiscovery } : {}),
     ...(adminApi !== undefined ? { adminApi } : {}),
@@ -374,7 +374,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // connection the DELETE matches nothing, commits, and reports success. The
   // cron keeps "succeeding" while the table grows forever.
   //
-  // So it gets its own pool, on `themory_worker`, and the reach is ASSERTED
+  // So it gets its own pool, on `loopmem_worker`, and the reach is ASSERTED
   // before the first tick. The assertion refuses two connections for opposite
   // reasons: one that cannot cross workspaces (silent no-op) and one that
   // crosses via BYPASSRLS (silent bypass, invisible in pg_policies). Booting
@@ -385,10 +385,10 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     const workerUri = resolveWorkerPgUri() ?? process.env['LOOPMEM_WORKER_PG_URI'];
     if (workerUri === undefined || workerUri.length === 0) {
       process.stderr.write(
-        'themory server: recall-trace retention is enabled but LOOPMEM_WORKER_PG_URI is unset. ' +
+        'loopmem server: recall-trace retention is enabled but LOOPMEM_WORKER_PG_URI is unset. ' +
           'The sweep spans every workspace; over the application connection the fail-closed ' +
           'policies of migration 0029 would make it delete zero rows and report success. ' +
-          'Point LOOPMEM_WORKER_PG_URI at the themory_worker role, or unset LOOPMEM_RECALL_TRACE.\n',
+          'Point LOOPMEM_WORKER_PG_URI at the loopmem_worker role, or unset LOOPMEM_RECALL_TRACE.\n',
       );
       process.exit(1);
       return;
@@ -405,12 +405,12 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     try {
       const reach = await assertBackgroundPoolCrossWorkspace(workerPool, 'recall_traces');
       process.stderr.write(
-        `themory server: recall-trace retention crosses workspaces as "${reach.role}" ` +
+        `loopmem server: recall-trace retention crosses workspaces as "${reach.role}" ` +
           `via policy "${reach.policy}".\n`,
       );
     } catch (err) {
       process.stderr.write(
-        `themory server: refusing to start recall-trace retention — ${err instanceof Error ? err.message : String(err)}\n`,
+        `loopmem server: refusing to start recall-trace retention — ${err instanceof Error ? err.message : String(err)}\n`,
       );
       await workerPool.end().catch(() => undefined);
       process.exit(1);
@@ -422,7 +422,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   }
 
   const listener = serve({ fetch: app.fetch, port, hostname: host }, (info: { port: number }) => {
-    process.stdout.write(`themory server: listening on ${host}:${String(info.port)}\n`);
+    process.stdout.write(`loopmem server: listening on ${host}:${String(info.port)}\n`);
   }) as unknown as ServerListenerLike;
 
   // Listener error handler + idempotent graceful shutdown (SIGTERM/SIGINT) live in
@@ -440,7 +440,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // process exits non-zero on Memory bootstrap failure.
   warmPromise.catch((err: unknown) => {
     process.stderr.write(
-      `themory server: Memory factory failed to warm (${err instanceof Error ? err.message : String(err)})\n`,
+      `loopmem server: Memory factory failed to warm (${err instanceof Error ? err.message : String(err)})\n`,
     );
     process.exit(1);
   });

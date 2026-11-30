@@ -127,7 +127,7 @@ if (PG_URI === undefined || PG_URI === '') {
   describe('agent-tools CLI subprocess — MCP handshake + tools/list (T7.1)', () => {
     it('spawns the CLI, completes initialize handshake, lists the 14 registered tools', async () => {
       // T2.1: CLI consolidated under commander — invoke `mcp` subcommand
-      // explicitly. The legacy `themory-mcp` basename alias (EC-27) is
+      // explicitly. The legacy `loopmem-mcp` basename alias (EC-27) is
       // covered separately by tests/integration/cli-consolidated.test.ts.
       const { port } = stubProvider.address() as AddressInfo;
       proc = spawn('node', [CLI_PATH, 'mcp'], {

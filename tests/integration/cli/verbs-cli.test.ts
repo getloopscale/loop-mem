@@ -2,8 +2,8 @@
  * T0.1 RED — verbs-as-CLI integration test (19 assertions).
  *
  * Locks the post-implementation behavioral contract for the 4 CLI verbs
- * (themory remember / recall / forget / reflect) per plan
- * verbs-as-cli-themory-remember-recall-forget-reflect v1.1.
+ * (loopmem remember / recall / forget / reflect) per plan
+ * verbs-as-cli-loopmem-remember-recall-forget-reflect v1.1.
  *
  * Pattern: spawnSync('node', ['dist/agent-tools/cli.js', verb, ...args])
  * against real ankane/pgvector. Each test isolates via a unique --user

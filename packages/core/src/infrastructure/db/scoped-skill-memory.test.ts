@@ -507,7 +507,7 @@ describe('LocalScopedSkillMemory.execute — cross-scope isolation (T2.1 IDOR)',
     // MemoryNotFound (404, no existence leak); the executor is never reached.
     // Cross-WORKSPACE isolation for skills is verified at T3.1 against real
     // pgvector: the in-memory adapter's insertSkill does not persist workspace_id
-    // (followup themory-inmemory-skill-workspace-parity).
+    // (followup loopmem-inmemory-skill-workspace-parity).
     const store = new InMemoryVectorStore();
     let called = false;
     const executor: SkillExecutor = {

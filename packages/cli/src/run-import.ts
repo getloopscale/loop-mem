@@ -1,5 +1,5 @@
 /**
- * `themory import claude-code` composition root (M12 T1.2, blueprint D1/D2; review F-arch-5).
+ * `loopmem import claude-code` composition root (M12 T1.2, blueprint D1/D2; review F-arch-5).
  *
  * THIN flag-mapper over the deterministic engine (`./import/migrate-claude-code.mjs`). The D2
  * endpoint/token resolution (`LOOPMEM_MIGRATE_*` → `LOOPMEM_MEMORY_*` env → `~/.claude/loopmem.env`

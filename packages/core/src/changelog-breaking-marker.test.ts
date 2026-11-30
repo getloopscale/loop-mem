@@ -3,7 +3,7 @@
  *
  * The parent plan's stub-removal entry (REST server hard-fail on missing
  * OPENAI_API_KEY + StubLLM/DeterministicStubEmbedder removal) is a behavioral
- * break visible to consumers running `themory server`. `/review` F-dom-api-2
+ * break visible to consumers running `loopmem server`. `/review` F-dom-api-2
  * MAJOR: the [Unreleased] CHANGELOG entry describes the change but lacks the
  * consumer-greppable `**BREAKING:**` marker that Inquebrável Rule 6 calls for
  * (the Keep-a-Changelog spec permits the marker prefix inside the `Changed`

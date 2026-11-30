@@ -6,7 +6,7 @@
  * point therefore copied the `.env` file of the consumer's working directory
  * into `process.env`. In this repository it switched on bearer auth in every
  * integration test that built a server, because the developer `.env` holds
- * `THEMEMORY_API_KEY`. The stemmer is now loaded from its own module.
+ * `LOOPMEM_API_KEY`. The stemmer is now loaded from its own module.
  */
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

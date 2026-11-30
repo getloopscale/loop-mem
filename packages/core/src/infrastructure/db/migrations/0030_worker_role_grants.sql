@@ -1,10 +1,10 @@
 -- Privileges for the cross-workspace role, so its policies mean something.
 --
--- Migration 0029 grants `themory_worker` the `*_worker_cross_workspace`
+-- Migration 0029 grants `loopmem_worker` the `*_worker_cross_workspace`
 -- policies. A policy is not a privilege: it decides which ROWS a role may see
 -- once it is allowed to touch the table at all. Nothing in 0029 issued a single
 -- GRANT, and this package's tables are owned by the application role — so a
--- freshly created `themory_worker` reaches the retention sweep and gets
+-- freshly created `loopmem_worker` reaches the retention sweep and gets
 -- `permission denied for table recall_traces`.
 --
 -- That failure is loud, which is why it is a bug and not an incident. But it
@@ -40,13 +40,13 @@ DECLARE
         'memory_entities'
     ];
 BEGIN
-    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') INTO has_worker;
+    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') INTO has_worker;
     IF NOT has_worker THEN
-        RAISE NOTICE 'themory_worker absent: no grants issued (cross-workspace work stays opt-in)';
+        RAISE NOTICE 'loopmem_worker absent: no grants issued (cross-workspace work stays opt-in)';
         RETURN;
     END IF;
 
-    EXECUTE 'GRANT USAGE ON SCHEMA public TO themory_worker';
+    EXECUTE 'GRANT USAGE ON SCHEMA public TO loopmem_worker';
 
     FOREACH t IN ARRAY scoped_tables LOOP
         IF NOT EXISTS (
@@ -56,7 +56,7 @@ BEGIN
             CONTINUE;
         END IF;
         EXECUTE format(
-            'GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO themory_worker', t
+            'GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO loopmem_worker', t
         );
     END LOOP;
 END $$;

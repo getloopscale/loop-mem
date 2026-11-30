@@ -3,7 +3,7 @@
  *
  * Closes both deferrals from parent cycle end-to-end:
  *   1. Admin REST wired via createServer({ adminApi }) round-trips correctly
- *   2. CLI `themory keys` round-trips against running server
+ *   2. CLI `loopmem keys` round-trips against running server
  *   3. revoke invalidates subsequent verifier calls
  *   4. createOauth4webapiIntrospect against stub RFC 7662 issuer validates active token
  *   5. dualValidationAuth routes loopscale_live_ → apikey, JWT → real OIDC adapter
@@ -117,7 +117,7 @@ if (PG_URI === undefined || PG_URI === '') {
   });
 
   describe('T4.1 fixes-cycle-1 GOAL TEST — 6 e2e scenarios', () => {
-    test('1. themory_server_with_adminApi_serves_admin_keys_routes — POST /v1/admin/keys returns 200 with bootstrap', async () => {
+    test('1. loopmem_server_with_adminApi_serves_admin_keys_routes — POST /v1/admin/keys returns 200 with bootstrap', async () => {
       const app = createServer({
         memory: stubMemory(),
         adminApi: { pool, bootstrapToken: BOOTSTRAP_TOKEN },
@@ -136,7 +136,7 @@ if (PG_URI === undefined || PG_URI === '') {
       expect(body.secret).toMatch(/^loopscale_live_/);
     });
 
-    test('2. themory_keys_cli_create_then_list_round_trips_against_running_server', async () => {
+    test('2. loopmem_keys_cli_create_then_list_round_trips_against_running_server', async () => {
       const app = createServer({
         memory: stubMemory(),
         adminApi: { pool, bootstrapToken: BOOTSTRAP_TOKEN },
@@ -285,7 +285,7 @@ if (PG_URI === undefined || PG_URI === '') {
         oidcDiscovery: {
           issuer: issuer.issuerUrl,
           resource: 'http://localhost:8080',
-          resourceName: 'TheMemory test',
+          resourceName: 'LoopMem test',
           scopesSupported: ['memory:read', 'memory:write', 'memory:delete', 'memory:admin'],
         },
       });

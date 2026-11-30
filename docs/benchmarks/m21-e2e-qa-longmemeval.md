@@ -1,9 +1,9 @@
-# M21 e2e-qa — LongMemEval methodology on TheMemory (counter-proof)
+# M21 e2e-qa — LongMemEval methodology on LoopMem (counter-proof)
 
 A faithful replica of the published LongMemEval end-to-end QA
 eval — ingest → recall → generate → **binary LLM-judge** → accuracy — wired to
-**TheMemory**. Its purpose is a **counter-proof**: cross-validate
-TheMemory's per-stage eval (extraction precision/recall ≈ 0.64/0.72) against an
+**LoopMem**. Its purpose is a **counter-proof**: cross-validate
+LoopMem's per-stage eval (extraction precision/recall ≈ 0.64/0.72) against an
 independent, established end-to-end methodology.
 
 ## Result (real run — every number from an actual execution)
@@ -27,16 +27,16 @@ top-10 for 11/12 (one example had only 2 memories in scope).
 
 **Hits:**
 - *"What was the first issue with my new car after its first service?"* — gold "GPS system
-  not functioning correctly" → TheMemory: "the GPS system, on March 22" → **yes**.
+  not functioning correctly" → LoopMem: "the GPS system, on March 22" → **yes**.
 - *(abstention)* *"How long have I been working before my current job at Google?"* — gold
   "not enough info (haven't started at Google yet)" → "I don't have that information" → **yes**.
 
 **Misses (the actionable findings):**
 - *(abstention)* *"Which did I complete first, fixing the fence or buying three cows from
-  Peter?"* — gold = abstain (the cow purchase was never mentioned) → TheMemory asserted
+  Peter?"* — gold = abstain (the cow purchase was never mentioned) → LoopMem asserted
   "fixing the fence first" → **no**. Recall correctly lacked the cow fact; the **answerer
   failed to abstain** (hallucinated a confident answer).
-- *(knowledge-update)* *"personal best time in the charity 5K?"* — gold 25:50 → TheMemory
+- *(knowledge-update)* *"personal best time in the charity 5K?"* — gold 25:50 → LoopMem
   27:12 → **no**. The **updated** PB was not surfaced above the older value (most-recent-wins
   recall limitation).
 - *(single-session-preference)* Adobe-Premiere-Pro preference rubric not recalled → model
@@ -56,7 +56,7 @@ discipline** and **knowledge-update recency** — which only an end-to-end eval 
 
 - **Model = `openai/gpt-4o-mini`**, a small/cheap model. This number is **NOT
   leaderboard-comparable** to any published figure — different model, different dataset,
-  freshly dim-migrated DB. It measures whether *TheMemory* answers LongMemEval questions.
+  freshly dim-migrated DB. It measures whether *LoopMem* answers LongMemEval questions.
   It is not a comparison against any other system.
 - **Subset N = 12**, deterministic (first-match per bucket: 3 `_abs` + temporal×2 +
   multi-session×2 + knowledge-update×2 + single-session preference/user/assistant×1). Small
@@ -72,7 +72,7 @@ discipline** and **knowledge-update recency** — which only an end-to-end eval 
 
 ```bash
 # .env.local: OPENAI_API_KEY=<sk-or-…> + OPENAI_BASE_URL=https://openrouter.ai/api/v1 + OPENAI_CHAT_MODEL=openai/gpt-4o-mini
-export LOOPMEM_PG_URI=postgresql://themem:themem@localhost:5442/themem
+export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5442/loopmem
 pnpm --filter loopmem-eval eval:e2e-qa      # key-gated; SKIPs cleanly without a key
 ```
 

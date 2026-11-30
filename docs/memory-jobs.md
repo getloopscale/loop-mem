@@ -12,15 +12,15 @@ Provision roles before migration, as in `dev/roles.sql`; the worker checks its r
 Do not supply the migration credential as either runtime URI.
 
 ```sh
-export LOOPMEM_PG_URI=postgresql://themory_app:...@localhost/themem
-export LOOPMEM_WORKER_PG_URI=postgresql://themory_worker:...@localhost/themem
+export LOOPMEM_PG_URI=postgresql://loopmem_app:...@localhost/loopmem
+export LOOPMEM_WORKER_PG_URI=postgresql://loopmem_worker:...@localhost/loopmem
 export LOOPMEM_MEMORY_JOBS=true
 # Configure the normal embedding provider and OPENAI_API_KEY / OPENAI_BASE_URL /
 # OPENAI_CHAT_MODEL for the extraction provider. Dimensions must match the schema.
-themory server
-themory worker --concurrency 2
+loopmem server
+loopmem worker --concurrency 2
 # Or process at most one available job:
-themory worker --once
+loopmem worker --once
 ```
 
 The CLI server injects jobs only when `LOOPMEM_MEMORY_JOBS=true`. Embedders and model I/O
@@ -67,7 +67,7 @@ drafts in infrastructure logs. Monitor queue age, failed jobs, attempts, lease c
 `memory.jobs.processed` counter tagged by result. A retention failure emits a generic message
 and is retried on the next minute. Persistent database failures require operator intervention.
 
-Physical expiry purge is opt-in: `themory worker --purge-expired`. Without it, expired data
+Physical expiry purge is opt-in: `loopmem worker --purge-expired`. Without it, expired data
 is hidden from current context but retained for authorized historical/audit reads. Receipt
 retention bounds the idempotency guarantee; an intentionally new operation should use a new
 key. Source media remains outside this service.

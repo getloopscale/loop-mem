@@ -62,7 +62,7 @@ const QuerySchema = z.object({
    */
   entity: z.string().min(1).max(512).optional(),
   /**
-   * themory-category-filter-server-side T4.1 / ADR D3 — operator-supplied
+   * loopmem-category-filter-server-side T4.1 / ADR D3 — operator-supplied
    * category filter (1-64 chars). Empty string is rejected at the boundary
    * (zod min(1)) per ADR D3; lengths > 64 are rejected per the same ADR.
    * The underlying `LocalScopedMemory.getAll` ALSO normalizes empty-string
@@ -224,7 +224,7 @@ export async function scopesHandler(c: Context, memory: Memory): Promise<Respons
 
   // Legacy path — cursor / date-range filters applied in-memory over the getAll
   // page (pre-existing O(scope≤topK) honesty note); `offset` slices the FILTERED set.
-  // themory-category-filter-server-side T4.1 — thread category into getAll
+  // loopmem-category-filter-server-side T4.1 — thread category into getAll
   // when supplied. zod min(1) already rejected empty string; LocalScopedMemory.getAll
   // performs EC-3 defense-in-depth normalization for direct SDK callers.
   const all = await scoped.getAll({

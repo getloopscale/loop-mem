@@ -1,5 +1,5 @@
 /**
- * M12 T1.2 — `themory import claude-code` endpoint/token resolution (blueprint D2).
+ * M12 T1.2 — `loopmem import claude-code` endpoint/token resolution (blueprint D2).
  * Precedence: LOOPMEM_MIGRATE_* override → LOOPMEM_MEMORY_* env → kit env file → undefined (module default).
  */
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

@@ -29,7 +29,7 @@ import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
 import type { Embedder, LLM, Memory } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_skills_subject_prefix_index';
+const ISOLATED_DB = 'loopmem_skills_subject_prefix_index';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 const INDEX_NAME = 'idx_memories_skill_subject_prefix';

@@ -37,7 +37,7 @@ import type { LLM } from 'loopmem';
 import { ENGLISH, isLanguageIdentification } from './_helpers/language-identification.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_reranker_goal';
+const ISOLATED_DB = 'loopmem_reranker_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 
 const RELEVANT =

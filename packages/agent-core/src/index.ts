@@ -2,7 +2,7 @@
  * Public barrel for `loopmem-agent-core`.
  *
  * Shared agent-runtime helpers consumed by BOTH the CLI (`loopmem-cli`,
- * the `themory` entrypoint) and the MCP server (`loopmem-mcp`). Extracted
+ * the `loopmem` entrypoint) and the MCP server (`loopmem-mcp`). Extracted
  * to this leaf package (depends ONLY on `loopmem` + pg + zod) to break the
  * former `cli ↔ mcp` import cycle: previously `mcp` imported these helpers from the
  * cli via the phantom `loopmem/agent-tools` subpath (which resolved only via

@@ -50,9 +50,9 @@ export type {
 } from 'loopmem-agent-core';
 
 /**
- * Constructs an MCP server bound to a TheMemory runtime.
+ * Constructs an MCP server bound to a LoopMem runtime.
  *
- * @param options server identity + version (defaults: name='themory', version='0.3.0')
+ * @param options server identity + version (defaults: name='loopmem', version='0.3.0')
  * @returns an `McpServer` handle ready for transport binding (T6.1 stdio / T6.2 streamable-HTTP)
  */
 export function createMcpServer(options?: McpServerOptions): McpServer {

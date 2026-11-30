@@ -90,7 +90,7 @@ export class LocalScopedMemory implements ScopedMemory {
       await this.recallCacheStore.invalidateScope(this.scope, this.filters.workspace_id ?? undefined);
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error(`[themory] recall-cache invalidateScope (${source}) failed:`, err);
+      console.error(`[loopmem] recall-cache invalidateScope (${source}) failed:`, err);
     }
   }
 
@@ -223,7 +223,7 @@ export class LocalScopedMemory implements ScopedMemory {
   }
 
   /**
-   * Subject-scoped delete (themory-scoped-forget T1.1, ADR D1). Deletes the row
+   * Subject-scoped delete (loopmem-scoped-forget T1.1, ADR D1). Deletes the row
    * ONLY if it belongs to THIS scope (+ workspace); a cross-scope / cross-workspace
    * / missing id → MemoryNotFound (→ 404, no existence leak). Cache invalidation +
    * history are best-effort (a side-effect failure does NOT undo the delete).

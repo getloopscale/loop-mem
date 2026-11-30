@@ -1,5 +1,5 @@
 /**
- * M12 review F-tests-1/F-arch-4 — dist-boot sentinel for `themory import claude-code`.
+ * M12 review F-tests-1/F-arch-4 — dist-boot sentinel for `loopmem import claude-code`.
  *
  * The shipped path depends on the NEW `postbuild:copy-import` step landing the .mjs engine at
  * `dist/agent-tools/import/` where the compiled run-import.js's relative import resolves. This repo

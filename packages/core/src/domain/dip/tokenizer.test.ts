@@ -2,7 +2,7 @@
  * Tokenizer DIP shape test — v0-8-fixes-cycle-1 T3.1.
  *
  * Verifies the 11th DIP shape after MOVE promotion from
- * src/benchmarks/themory/adapter.ts. MOVE-only refactor per ADR D3 —
+ * src/benchmarks/loopmem/adapter.ts. MOVE-only refactor per ADR D3 —
  * interface body unchanged. This test locks the surface so a future
  * unintentional widening (e.g., async count) surfaces as a compile error
  * here BEFORE it propagates to the 6 production consumers.

@@ -81,7 +81,7 @@ describe.skipIf(PG_URI === '')('T3.1 — REST list temporal fidelity end-to-end'
     await pool.end();
   });
 
-  test('REST list returns real DB created_at per row (NOT now() — themory-issue-4 regression sentinel)', async () => {
+  test('REST list returns real DB created_at per row (NOT now() — loopmem-issue-4 regression sentinel)', async () => {
     // Given: 2 memories inserted via CANONICAL write path (EC-3 absorption).
     // scoped.remember() with infer:false bypasses LLM extraction and persists
     // text verbatim through the 8-phase pipeline, honoring all schema constraints

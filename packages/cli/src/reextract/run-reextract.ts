@@ -1,8 +1,8 @@
 /**
- * `themory reextract` composition root (M13 T3.2, #111 — blueprint ADR D3).
+ * `loopmem reextract` composition root (M13 T3.2, #111 — blueprint ADR D3).
  *
  * THIN flag-mapper over the deterministic engine (./engine.ts), mirroring the
- * `themory import claude-code` precedent. Env-fail discipline reuses the shared
+ * `loopmem import claude-code` precedent. Env-fail discipline reuses the shared
  * `assertEnvOrExit` specs (single source of truth for the stderr strings).
  * Dry-run needs ONLY the DB (zero LLM calls by contract) — OPENAI_API_KEY is
  * asserted exclusively on the real run.
@@ -66,7 +66,7 @@ function renderHuman(report: ReextractReport): string {
     .map(([k, v]) => `  ${k}: ${String(v)}`)
     .join('\n');
   return [
-    'themory reextract — report',
+    'loopmem reextract — report',
     `  targets: ${String(report.targets)}`,
     `  processed: ${String(report.processed)}`,
     `  entities superseded: ${String(report.entitiesSuperseded)}`,
@@ -98,13 +98,13 @@ export async function runReextractCli(opts: ReextractCliOptions): Promise<number
       // /review F-arch-7/F-dom-obs-1/F-wire-1: wire the OTel tracer at the CLI
       // composition root so reextract_noise_retired actually fires in the
       // deployed artifact (global no-op tracer when no provider is registered —
-      // zero cost). Mirrors the `themory server` app.ts:70 precedent.
+      // zero cost). Mirrors the `loopmem server` app.ts:70 precedent.
       const tracer = trace.getTracer('loopmem-cli/reextract', '0.1.0');
       const report = await retireMechanism({ pool: retirePool, tracer }, { commit: opts.commit === true });
       process.stdout.write(
         opts.json === true
           ? `${JSON.stringify(report)}\n`
-          : `themory reextract --retire-mechanism — ${report.dryRun ? 'DRY-RUN' : 'COMMIT'}\n` +
+          : `loopmem reextract --retire-mechanism — ${report.dryRun ? 'DRY-RUN' : 'COMMIT'}\n` +
             `  candidates: ${String(report.candidates)}\n  retired: ${String(report.retired)}\n` +
             `  links removed: ${String(report.linksRemoved)}\n  edges removed: ${String(report.edgesRemoved)}\n`,
       );

@@ -31,7 +31,7 @@ describe.skipIf(PG_URI === undefined || PG_URI === '')('reflect conflict resolut
   let january = '';
 
   beforeAll(async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', undefined);
+    vi.stubEnv('LOOPMEM_API_KEY', undefined);
     db = await createIsolatedDb();
     memory = await createLocalMemory({ vectorStore: new PgvectorStore(db.poolPinnedTo('default')), embedder, llm: noDrafts,
       embeddingDim: MAX_EMBEDDING_DIM, reflectionPolicy: { kind: 'manual' } });

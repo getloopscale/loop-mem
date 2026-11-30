@@ -8,7 +8,7 @@ import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 /**
  * `psql` availability guard: this test drives `apply-trigger-migrations.mjs`, which
  * shells out to the `psql` client. CI runners have Postgres-as-a-service but NOT the
- * psql binary, and the runtime path there is `themory migrate` (not db:push). Skip
+ * psql binary, and the runtime path there is `loopmem migrate` (not db:push). Skip
  * cleanly when psql is absent so the suite stays green; the trigger is independently
  * exercised by the migration integration tests.
  */
@@ -43,7 +43,7 @@ function psqlAvailable(): boolean {
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const TRIGGER_NAME = 'memories_reset_half_life_on_importance_update_trg';
-const TEST_DB = 'themem_db_push_trigger_test';
+const TEST_DB = 'loopmem_db_push_trigger_test';
 
 const helperPath = resolve(__dirname, '..', '..', '..', 'scripts', 'apply-trigger-migrations.mjs');
 const helperUrl = pathToFileURL(helperPath).href;

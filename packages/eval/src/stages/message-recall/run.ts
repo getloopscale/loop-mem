@@ -40,8 +40,8 @@ function requiredEnv(name: string): string {
 const outPath = requiredEnv('MESSAGE_RECALL_OUT');
 const apiKey = requiredEnv('OPENAI_API_KEY');
 const chatModel = requiredEnv('OPENAI_CHAT_MODEL');
-const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://themem:themem@localhost:5442/themem';
-const dbName = process.env['MESSAGE_RECALL_DB'] ?? 'themem_message_recall';
+const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://loopmem:loopmem@localhost:5442/loopmem';
+const dbName = process.env['MESSAGE_RECALL_DB'] ?? 'loopmem_message_recall';
 const withDistractors = process.env['MESSAGE_RECALL_DISTRACTORS'] === '1';
 const distractors = withDistractors
   ? z.object({ messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1) })).length(300) })

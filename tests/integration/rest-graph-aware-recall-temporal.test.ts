@@ -21,7 +21,7 @@ import type { Embedder, LLM, Memory } from 'loopmem';
 import { createServer } from 'loopmem-api';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_rest_graph_temporal';
+const ISOLATED_DB = 'loopmem_rest_graph_temporal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 

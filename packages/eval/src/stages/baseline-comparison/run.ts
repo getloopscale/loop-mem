@@ -19,7 +19,7 @@
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (chat calls, e.g. a cost proxy),
  * OPENAI_CHAT_MODEL (default gpt-4o-mini), LOOPMEM_PG_URI, BASELINE_COMPARISON_OUTPUT (path),
- * BASELINE_COMPARISON_DB (default themem_baseline_comparison; dropped and recreated),
+ * BASELINE_COMPARISON_DB (default loopmem_baseline_comparison; dropped and recreated),
  * BASELINE_COMPARISON_USERS (optional cap on the number of histories, for a smoke run).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -65,7 +65,7 @@ const apiKey = requiredEnv('OPENAI_API_KEY');
 const chatBase = process.env['OPENAI_BASE_URL'] ?? 'https://api.openai.com/v1';
 const chatModel = process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini';
 const output = resolve(requiredEnv('BASELINE_COMPARISON_OUTPUT'));
-const dbName = process.env['BASELINE_COMPARISON_DB'] ?? 'themem_baseline_comparison';
+const dbName = process.env['BASELINE_COMPARISON_DB'] ?? 'loopmem_baseline_comparison';
 if (!/^[a-z_][a-z0-9_]*$/u.test(dbName)) throw new Error(`BASELINE_COMPARISON_DB must be a plain identifier, got '${dbName}'`);
 const userCap = Number(process.env['BASELINE_COMPARISON_USERS'] ?? '0');
 

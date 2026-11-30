@@ -56,7 +56,7 @@ export async function rememberHandler(
   // silent "Memory persisted." regardless of outcome. items=[] happens when the LLM
   // extraction pipeline returns drafts=[] OR fails (catch in pipeline.ts swallows provider
   // errors — see extraction_failed / extraction_zero_facts OTel events for distinction).
-  // Without this, data-loss is invisible to MCP callers (issue #1 in /tmp/themory-issue.md).
+  // Without this, data-loss is invisible to MCP callers (issue #1 in /tmp/loopmem-issue.md).
   if (items.length === 0) {
     return {
       content: [{

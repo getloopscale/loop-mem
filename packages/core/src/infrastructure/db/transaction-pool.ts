@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from 'pg';
 
 import { SCOPED_POOL } from './workspace-write-scope.js';
 
-const TRANSACTION_CLIENT=Symbol.for('themory.transactionClient');
+const TRANSACTION_CLIENT=Symbol.for('loopmem.transactionClient');
 
 /** Reuse the caller's transaction without letting nested adapters commit or release it. */
 export function transactionPool(client:PoolClient):Pool {

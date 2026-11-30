@@ -1,7 +1,7 @@
 /**
  * T1.1 RED tests — BearerAuthVerifier impl + Hono bearer middleware.
  *
- * Absorbs EC-1 (empty/whitespace THEMEMORY_API_KEY ⇒ fail-closed),
+ * Absorbs EC-1 (empty/whitespace LOOPMEM_API_KEY ⇒ fail-closed),
  * EC-2 (case-insensitive `Bearer` scheme per RFC 6750), EC-3 (token compared
  * verbatim, no trim), EC-4 (length-check BEFORE `crypto.timingSafeEqual` to
  * prevent RangeError), EC-5 (env var save/restore between tests via
@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { BearerAuthVerifier, readApiKey } from '../bearer-verifier.js';
 import { bearerAuth } from '../middleware.js';
 
-const ORIGINAL_ENV_VALUE = process.env['THEMEMORY_API_KEY'];
+const ORIGINAL_ENV_VALUE = process.env['LOOPMEM_API_KEY'];
 
 beforeEach(() => {
   vi.unstubAllEnvs();
@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   // EC-5 guard: confirm env restored to the value the suite started with.
-  expect(process.env['THEMEMORY_API_KEY']).toBe(ORIGINAL_ENV_VALUE);
+  expect(process.env['LOOPMEM_API_KEY']).toBe(ORIGINAL_ENV_VALUE);
 });
 
 describe('BearerAuthVerifier — implements AuthVerifier DIP', () => {
@@ -69,30 +69,30 @@ describe('BearerAuthVerifier — implements AuthVerifier DIP', () => {
 });
 
 describe('readApiKey — env var sentinel resolution (EC-1)', () => {
-  test('6. returns undefined when THEMEMORY_API_KEY unset (auth disabled)', () => {
-    vi.stubEnv('THEMEMORY_API_KEY', undefined);
+  test('6. returns undefined when LOOPMEM_API_KEY unset (auth disabled)', () => {
+    vi.stubEnv('LOOPMEM_API_KEY', undefined);
     expect(readApiKey()).toBeUndefined();
   });
 
   test('7. returns empty-string sentinel when env value is empty (fail-closed, EC-1)', () => {
-    vi.stubEnv('THEMEMORY_API_KEY', '');
+    vi.stubEnv('LOOPMEM_API_KEY', '');
     expect(readApiKey()).toBe('');
   });
 
   test('8. returns empty-string sentinel when env value is whitespace-only (fail-closed, EC-1)', () => {
-    vi.stubEnv('THEMEMORY_API_KEY', '   \t  ');
+    vi.stubEnv('LOOPMEM_API_KEY', '   \t  ');
     expect(readApiKey()).toBe('');
   });
 
   test('9. returns the raw value when env is a non-empty token', () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'sk-secret');
+    vi.stubEnv('LOOPMEM_API_KEY', 'sk-secret');
     expect(readApiKey()).toBe('sk-secret');
   });
 });
 
 describe('bearerAuth middleware — Hono middleware factory', () => {
   test('10. passthrough when env unset; downstream handler reached; Authorization header NOT consumed', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', undefined);
+    vi.stubEnv('LOOPMEM_API_KEY', undefined);
     let downstreamReached = false;
     let observedAuthHeader: string | null | undefined;
     const app = new Hono();
@@ -113,7 +113,7 @@ describe('bearerAuth middleware — Hono middleware factory', () => {
   });
 
   test('11. fail-closed when env empty (EC-1) — any request returns 401 with WWW-Authenticate: Bearer', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', '');
+    vi.stubEnv('LOOPMEM_API_KEY', '');
     const app = new Hono();
     app.use('*', bearerAuth());
     app.get('/probe', (c) => c.text('ok'));
@@ -127,7 +127,7 @@ describe('bearerAuth middleware — Hono middleware factory', () => {
   });
 
   test('12. accepts Authorization: bearer xyz (lowercase prefix per RFC 6750 EC-2)', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'sk-secret');
+    vi.stubEnv('LOOPMEM_API_KEY', 'sk-secret');
     const app = new Hono();
     app.use('*', bearerAuth());
     app.get('/probe', (c) => c.text('ok'));
@@ -138,7 +138,7 @@ describe('bearerAuth middleware — Hono middleware factory', () => {
   });
 
   test('13. accepts Authorization: BEARER xyz (uppercase prefix EC-2)', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'sk-secret');
+    vi.stubEnv('LOOPMEM_API_KEY', 'sk-secret');
     const app = new Hono();
     app.use('*', bearerAuth());
     app.get('/probe', (c) => c.text('ok'));
@@ -159,7 +159,7 @@ describe('bearerAuth middleware — Hono middleware factory', () => {
   });
 
   test('15. returns 401 with www-authenticate: Bearer when token missing', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'sk-secret');
+    vi.stubEnv('LOOPMEM_API_KEY', 'sk-secret');
     const app = new Hono();
     app.use('*', bearerAuth());
     app.get('/probe', (c) => c.text('ok'));
@@ -169,7 +169,7 @@ describe('bearerAuth middleware — Hono middleware factory', () => {
   });
 
   test('16. accepts request with matching bearer token (positive path through middleware)', async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', 'sk-secret-token');
+    vi.stubEnv('LOOPMEM_API_KEY', 'sk-secret-token');
     const app = new Hono();
     app.use('*', bearerAuth());
     app.get('/probe', (c) => c.text('authenticated'));

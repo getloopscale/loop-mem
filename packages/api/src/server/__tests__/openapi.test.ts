@@ -58,11 +58,11 @@ describe('T1.4 — GET /v1/openapi.json', () => {
     }
   });
 
-  test('2. accessible WITHOUT bearer token even when THEMEMORY_API_KEY set (EC-19)', async () => {
-    process.env['THEMEMORY_API_KEY'] = 'sk-secret';
+  test('2. accessible WITHOUT bearer token even when LOOPMEM_API_KEY set (EC-19)', async () => {
+    process.env['LOOPMEM_API_KEY'] = 'sk-secret';
     const app = createServer({ memory: stubMemory() });
     const res = await app.fetch(new Request('http://localhost/v1/openapi.json'));
-    delete process.env['THEMEMORY_API_KEY'];
+    delete process.env['LOOPMEM_API_KEY'];
     expect(res.status).toBe(200);
   });
 

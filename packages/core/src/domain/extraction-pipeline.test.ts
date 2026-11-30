@@ -173,7 +173,7 @@ describe('runExtractionPipeline (8-phase write)', () => {
     expect(result[0]?.scope).toEqual({ kind: 'user', userId: 'alice' });
   });
 
-  test('themory-issue-2: coerces linked_memory_ids number[] → string[] before Zod parse (gpt-4o-mini divergence)', async () => {
+  test('loopmem-issue-2: coerces linked_memory_ids number[] → string[] before Zod parse (gpt-4o-mini divergence)', async () => {
     // Pre-fix RED: gpt-4o-mini reads "Use the integer ids in linked_memory_ids"
     // literally and returns [1, 2] (number[]) when the new content relates to
     // existing memories. Zod schema requires string[]; parse fails; catch swallows;

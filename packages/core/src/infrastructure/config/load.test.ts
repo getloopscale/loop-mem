@@ -2,7 +2,7 @@
  * M25 T2.1 + T2.2 RED — file load/save helpers + loadConfig composition.
  *
  * Uses real temp dirs (mkdtemp) as injected home/cwd — no global-state coupling,
- * no touching the operator's real ~/.themory. Malformed JSON must fail LOUD
+ * no touching the operator's real ~/.loopmem. Malformed JSON must fail LOUD
  * (typed ConfigParseError), never a silent empty (plan Failure scenarios).
  *
  */
@@ -29,7 +29,7 @@ function tmp(): string {
   return d;
 }
 function writeGlobal(home: string, obj: unknown): void {
-  mkdirSync(join(home, '.themory'), { recursive: true });
+  mkdirSync(join(home, '.loopmem'), { recursive: true });
   writeFileSync(globalConfigPath(home), JSON.stringify(obj));
 }
 function writeProject(cwd: string, raw: string): void {

@@ -59,7 +59,7 @@ export interface MemoriesRow extends QueryResultRow {
   readonly agent_id: string | null;
   /** v1.1 T2.1: first-class promoted column for multi-peer attribution (NULL on pre-v1.1 rows). */
   readonly attributed_to?: string | null;
-  /** themory-category-filter-server-side T3.2 — first-class promoted column for operator
+  /** loopmem-category-filter-server-side T3.2 — first-class promoted column for operator
    *  category tag (NULL on pre-2026-06-09 rows per ADR D1 honest no-backfill). */
   readonly category?: string | null;
   readonly kind?: string | null;
@@ -114,7 +114,7 @@ export function rowToResult(row: MemoriesRow): VectorStoreResult {
   if (row.attributed_to !== undefined && row.attributed_to !== null) {
     payload['attributed_to'] = row.attributed_to;
   }
-  // themory-category-filter-server-side T3.2 / EC-12 dual-pathway — project the
+  // loopmem-category-filter-server-side T3.2 / EC-12 dual-pathway — project the
   // category column into BOTH the top-level VectorStoreResult.category field
   // AND payload['category'] so consumers reading via either path keep working.
   // NULL rows leave both absent.
@@ -167,7 +167,7 @@ export function rowToResult(row: MemoriesRow): VectorStoreResult {
   const createdAt = row.created_at != null ? row.created_at : undefined;
   // Compose progressively to honor exactOptionalPropertyTypes (omit undefined fields).
   const base: VectorStoreResult = { id: row.id, payload };
-  // themory-category-filter-server-side T3.2 / EC-12 — top-level category projection
+  // loopmem-category-filter-server-side T3.2 / EC-12 — top-level category projection
   // ALONGSIDE the payload projection above. Both pathways surface the same value;
   // redundancy is intentional architectural symmetry (mirrors v1.1 attributed_to).
   const categoryProj =
@@ -263,7 +263,7 @@ function composeFilters(filters: Filters | undefined, startParamIndex: number): 
     params.push(filters.attributed_to);
     idx += 1;
   }
-  // themory-category-filter-server-side T3.2 / EC-3 — empty-string filter
+  // loopmem-category-filter-server-side T3.2 / EC-3 — empty-string filter
   // normalizes to no-filter at the store boundary so pgvector + in-memory +
   // LocalScopedMemory.getAll share identical semantic. Postgres `=` treats
   // empty string and NULL distinctly (`'' = ''` true; `NULL = ''` returns
@@ -474,7 +474,7 @@ export class PgvectorStore implements VectorStore {
       // extracted[i].attributed_to into payload) AND the verbatim infer:false
       // path (pipeline writes options.attributedTo into payload).
       const attributedTo = (payload['attributed_to'] as string | undefined) ?? null;
-      // themory-category-filter-server-side T3.2 — same hoist pattern for the
+      // loopmem-category-filter-server-side T3.2 — same hoist pattern for the
       // operator-supplied category tag. Pipeline writes options.category into
       // payload['category'] at T3.3; this hoist promotes it to the top-level
       // column. Delete from cleanedPayload so it lives in ONE canonical place
@@ -518,7 +518,7 @@ export class PgvectorStore implements VectorStore {
     // RETURNING (xmax = 0) AS inserted is the canonical PG tell-tale for INSERT-vs-UPDATE:
     // xmax = 0 on fresh inserts, non-zero on updates. confirmation_count is RETURNed post-bump.
     //
-    // themory-category-filter-server-side T3.2 / ADR D6 (EC-1 absorbed):
+    // loopmem-category-filter-server-side T3.2 / ADR D6 (EC-1 absorbed):
     // category is INTENTIONALLY OMITTED from the DO UPDATE SET list. First-write
     // wins per ADR-0003 ADD-only spirit — once a row has a category, it is
     // immutable via remember(). Operators wanting to change category use the
@@ -853,7 +853,7 @@ export class PgvectorStore implements VectorStore {
   }
 
   /**
-   * Scope-checked delete (themory-scoped-forget T1.1, ADR D1). Removes the row
+   * Scope-checked delete (loopmem-scoped-forget T1.1, ADR D1). Removes the row
    * ONLY when its `workspace_id` AND every bound scope-tier column in `filters`
    * match — so a cross-subject / cross-workspace id matches 0 rows (the caller
    * maps that to MemoryNotFound → 404, no existence leak; the other row is never

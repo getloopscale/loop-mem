@@ -1,6 +1,6 @@
 /**
  * BACK-COMPAT SHIM (M12 T1.2) — the migrator moved into the shipped package:
- * `packages/cli/src/import/migrate-claude-code.mjs`, surfaced as `themory import claude-code`.
+ * `packages/cli/src/import/migrate-claude-code.mjs`, surfaced as `loopmem import claude-code`.
  * This shim keeps `node scripts/migrate-claude-code-memory.mjs` and every existing
  * `import { ... } from '../scripts/migrate-claude-code-memory.mjs'` working unchanged.
  */

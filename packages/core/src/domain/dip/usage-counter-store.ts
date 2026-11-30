@@ -2,7 +2,7 @@
  * UsageCounterStore DIP — persist + read port for the per-scope cumulative
  * `recall()` counter that backs the metrics endpoint's `retrieval_api_usage`.
  *
- * Phase 2 of themory-scoped-forget-and-retrieval-counter. The recall path
+ * Phase 2 of loopmem-scoped-forget-and-retrieval-counter. The recall path
  * (T2.3) increments fail-soft after serving results; the metrics handler (T2.4)
  * reads the cumulative count instead of hardcoding 0. Scope identity is the
  * 4-tuple `(workspace_id, user_id, session_id, agent_id)` resolved by the impl

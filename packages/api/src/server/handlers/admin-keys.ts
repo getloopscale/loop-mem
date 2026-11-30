@@ -176,7 +176,7 @@ function logAdminKeyFailure(operation: string, err: unknown): void {
   const raw = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
   const sqlstate = typeof code === 'string' ? ` (SQLSTATE ${code})` : '';
   // eslint-disable-next-line no-console -- intentional log sink at the error boundary
-  console.error(redactSecrets(`[themory] admin keys: ${operation} failed: ${raw}${sqlstate}`));
+  console.error(redactSecrets(`[loopmem] admin keys: ${operation} failed: ${raw}${sqlstate}`));
 }
 
 // ============================================================================

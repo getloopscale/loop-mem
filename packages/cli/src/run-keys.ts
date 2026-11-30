@@ -1,17 +1,17 @@
 /**
- * `themory keys` subcommand orchestrator.
+ * `loopmem keys` subcommand orchestrator.
  *
  * Plan: `loopmem-faang-auth-lifecycle` § T2.3.
  *
  * Wraps the admin REST endpoints (T2.1) with a thin CLI surface:
- *   - `themory keys create --name X --scope memory:read [--scope memory:write] [--expires ISO]`
- *   - `themory keys list`
- *   - `themory keys rotate <apk-id> [--grace-hours N]`
- *   - `themory keys revoke <apk-id>`
+ *   - `loopmem keys create --name X --scope memory:read [--scope memory:write] [--expires ISO]`
+ *   - `loopmem keys list`
+ *   - `loopmem keys rotate <apk-id> [--grace-hours N]`
+ *   - `loopmem keys revoke <apk-id>`
  *
  * All actions hit a base URL (default `http://localhost:3000` per the
- * `themory server` default port) using global `fetch` + Bearer auth from
- * `THEMEMORY_API_KEY` env (admin scope required — caller's responsibility
+ * `loopmem server` default port) using global `fetch` + Bearer auth from
+ * `LOOPMEM_API_KEY` env (admin scope required — caller's responsibility
  * to point this at an admin token OR the bootstrap token).
  *
  * `create` prints the raw secret with a one-shot warning ("save now —
@@ -65,12 +65,12 @@ export async function runKeysCreate(ctx: RunKeysContext, args: CreateKeyArgs): P
       body,
     });
   } catch (err) {
-    stderr(`themory keys create: network error: ${String(err)}\n`);
+    stderr(`loopmem keys create: network error: ${String(err)}\n`);
     return 2;
   }
   const text = await res.text();
   if (res.status !== 200) {
-    stderr(`themory keys create: HTTP ${res.status}\n${text}\n`);
+    stderr(`loopmem keys create: HTTP ${res.status}\n${text}\n`);
     return 1;
   }
   const parsed = JSON.parse(text) as {
@@ -98,11 +98,11 @@ export async function runKeysList(ctx: RunKeysContext): Promise<number> {
       headers: authHeader,
     });
   } catch (err) {
-    stderr(`themory keys list: network error: ${String(err)}\n`);
+    stderr(`loopmem keys list: network error: ${String(err)}\n`);
     return 2;
   }
   if (res.status !== 200) {
-    stderr(`themory keys list: HTTP ${res.status}\n${await res.text()}\n`);
+    stderr(`loopmem keys list: HTTP ${res.status}\n${await res.text()}\n`);
     return 1;
   }
   const { keys } = (await res.json()) as { keys: { id: string; name: string; key_prefix: string; scopes: string[]; created_at: string; last_used_at: string | null }[] };
@@ -125,14 +125,14 @@ export async function runKeysRevoke(ctx: RunKeysContext, id: string): Promise<nu
       headers: authHeader,
     });
   } catch (err) {
-    stderr(`themory keys revoke: network error: ${String(err)}\n`);
+    stderr(`loopmem keys revoke: network error: ${String(err)}\n`);
     return 2;
   }
   if (res.status === 204) {
     stdout(`Revoked ${id}\n`);
     return 0;
   }
-  stderr(`themory keys revoke: HTTP ${res.status}\n${await res.text()}\n`);
+  stderr(`loopmem keys revoke: HTTP ${res.status}\n${await res.text()}\n`);
   return 1;
 }
 
@@ -147,11 +147,11 @@ export async function runKeysRotate(ctx: RunKeysContext, id: string, graceHours?
       body,
     });
   } catch (err) {
-    stderr(`themory keys rotate: network error: ${String(err)}\n`);
+    stderr(`loopmem keys rotate: network error: ${String(err)}\n`);
     return 2;
   }
   if (res.status !== 200) {
-    stderr(`themory keys rotate: HTTP ${res.status}\n${await res.text()}\n`);
+    stderr(`loopmem keys rotate: HTTP ${res.status}\n${await res.text()}\n`);
     return 1;
   }
   const parsed = (await res.json()) as {

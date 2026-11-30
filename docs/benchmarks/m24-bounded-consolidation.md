@@ -9,7 +9,7 @@ Real-LLM e2e-qa run (LongMemEval counter-proof harness, `packages/eval/src/stage
 with **bounded per-anchor consolidation** enabled (`E2E_QA_REFLECT=1`, reflect →
 `clusterByProximity` → `LlmJudgedMergeConflictPolicy` per bounded cluster). Same dataset
 (LongMemEval-oracle), same N=12 deterministic subset, same judge, same model
-(`openai/gpt-4o-mini` via OpenRouter). Run date 2026-07-25; isolated DB `themem_e2e_qa`
+(`openai/gpt-4o-mini` via OpenRouter). Run date 2026-07-25; isolated DB `loopmem_e2e_qa`
 (dropped after); key gitignored + deleted.
 
 ## Headline (read the caveat — the number is NOT a clean win)

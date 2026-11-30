@@ -1,7 +1,7 @@
 # Os três papéis do banco, e por que o serviço não usa o dono
 
 Este documento existe porque a mudança tem consequência operacional imediata: a
-partir da migration 0032 e do guard de boot, **`themory server` se recusa a subir
+partir da migration 0032 e do guard de boot, **`loopmem server` se recusa a subir
 com uma conexão de superusuário**, e o `LOOPMEM_PG_URI` do seu ambiente
 provavelmente é uma.
 
@@ -25,9 +25,9 @@ depois repetiu aqui. O serviço deixou de fazer isso no #195; a suíte, no #196
 
 | Papel | Quem usa | Alcance | Como alcança |
 |---|---|---|---|
-| dono (ex.: `themem`) | migrations, DDL | tudo | posse das tabelas; **não** deve atender requisição |
-| `themory_app` | `themory server` | um workspace por vez | contido pelas policies da 0029, via `app.workspace_id` |
-| `themory_worker` | retenção e manutenção | todos os workspaces | policy **nomeada** `*_worker_cross_workspace` |
+| dono (ex.: `loopmem`) | migrations, DDL | tudo | posse das tabelas; **não** deve atender requisição |
+| `loopmem_app` | `loopmem server` | um workspace por vez | contido pelas policies da 0029, via `app.workspace_id` |
+| `loopmem_worker` | retenção e manutenção | todos os workspaces | policy **nomeada** `*_worker_cross_workspace` |
 
 O papel de travessia recebe privilégio de tabela na 0030 e de **sequência** na
 0033 — sem a segunda, qualquer `INSERT` atravessando falha com `permission denied
@@ -55,7 +55,7 @@ psql "$LOOPMEM_PG_URI" -f dev/roles.sql
 ```
 
 Os **privilégios** não estão nesse arquivo. Quem concede são as migrations, e só
-se o papel existir: `0032`/`0034` para `themory_app`, `0030` para `themory_worker`.
+se o papel existir: `0032`/`0034` para `loopmem_app`, `0030` para `loopmem_worker`.
 Criar num lugar e conceder no outro mantém uma verdade só sobre o que cada papel
 alcança — e é por isso que a ordem importa: **crie o papel antes de migrar**, ou
 rode as migrations de novo depois de criá-lo.
@@ -64,10 +64,10 @@ rode as migrations de novo depois de criá-lo.
 
 ```bash
 # atende requisição — contido pelas policies
-export LOOPMEM_PG_URI="postgres://themory_app:themory_app@localhost:5432/themem"
+export LOOPMEM_PG_URI="postgres://loopmem_app:loopmem_app@localhost:5432/loopmem"
 
 # atravessa workspaces de propósito (retenção); só quando a retenção está ligada
-export LOOPMEM_WORKER_PG_URI="postgres://themory_worker:themory_worker@localhost:5432/themem"
+export LOOPMEM_WORKER_PG_URI="postgres://loopmem_worker:loopmem_worker@localhost:5432/loopmem"
 ```
 
 Migrations continuam sendo aplicadas **pelo dono** — DDL não é afetado por RLS, e
@@ -78,11 +78,11 @@ o papel de aplicação deliberadamente não tem DDL.
 O boot recusa, com a mensagem dizendo qual papel usar:
 
 ```
-themory server: a conexão de requisição autentica como "themem", que é SUPERUSUÁRIO —
+loopmem server: a conexão de requisição autentica como "loopmem", que é SUPERUSUÁRIO —
 e nesse papel a segurança de linha da migration 0029 NÃO VALE: `FORCE ROW LEVEL
 SECURITY` é ignorado, o `WITH CHECK` não recusa nada, e um vazamento entre
 inquilinos não produziria erro algum. Aponte LOOPMEM_PG_URI para um papel de
-aplicação (`themory_app`) [...]
+aplicação (`loopmem_app`) [...]
 ```
 
 Recusar é deliberado. Um serviço que sobe sobre um papel que ignora as policies
@@ -97,9 +97,9 @@ contido**:
 
 | Pool | Papel | Alcance |
 |---|---|---|
-| `pool` | `themory_app` | um workspace por vez — **o padrão** |
-| `poolPinnedTo(ws)` | `themory_app` | idem, com `app.workspace_id` já fixado na conexão |
-| `crossWorkspacePool(motivo)` | `themory_worker` | todos os workspaces, por policy nomeada |
+| `pool` | `loopmem_app` | um workspace por vez — **o padrão** |
+| `poolPinnedTo(ws)` | `loopmem_app` | idem, com `app.workspace_id` já fixado na conexão |
+| `crossWorkspacePool(motivo)` | `loopmem_worker` | todos os workspaces, por policy nomeada |
 | `setupPool` | o papel do `LOOPMEM_PG_URI` | DDL, `TRUNCATE`, `admin_config` — **ignora RLS** |
 
 `setupPool` tem o nome honesto: não é "o dono", é o papel que o ambiente aponta,

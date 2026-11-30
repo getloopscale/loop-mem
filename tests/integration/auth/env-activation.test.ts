@@ -1,6 +1,6 @@
 /**
  * T1.1 of red-team-full-system-fixes-cycle-1 — integration test verifying that
- * THEMEMORY_API_KEY env activation enforces bearer auth on verb routes while
+ * LOOPMEM_API_KEY env activation enforces bearer auth on verb routes while
  * keeping health endpoints exempt.
  *
  * F1 root cause: `readApiKey()` returns undefined when env is unset → middleware
@@ -32,14 +32,14 @@ const StubEmbedder: Embedder = {
   }),
 };
 
-describe('T1.1 — THEMEMORY_API_KEY env activation enforces bearer auth', () => {
+describe('T1.1 — LOOPMEM_API_KEY env activation enforces bearer auth', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let app: any;
 
   beforeAll(async () => {
     // Set the env var BEFORE creating the server — readApiKey() reads at
     // middleware invocation time, so the env must be present when requests arrive.
-    vi.stubEnv('THEMEMORY_API_KEY', TEST_API_KEY);
+    vi.stubEnv('LOOPMEM_API_KEY', TEST_API_KEY);
 
     const store = new InMemoryVectorStore();
     const memory = await createLocalMemory({
@@ -54,7 +54,7 @@ describe('T1.1 — THEMEMORY_API_KEY env activation enforces bearer auth', () =>
     vi.unstubAllEnvs();
   });
 
-  test('POST /v1/remember without Bearer returns 401 when THEMEMORY_API_KEY is set', async () => {
+  test('POST /v1/remember without Bearer returns 401 when LOOPMEM_API_KEY is set', async () => {
     const res = await app.fetch(
       new Request('http://localhost/v1/remember', {
         method: 'POST',
@@ -67,7 +67,7 @@ describe('T1.1 — THEMEMORY_API_KEY env activation enforces bearer auth', () =>
     expect(body.code).toBe('UNAUTHORIZED');
   });
 
-  test('POST /v1/remember with correct Bearer returns non-401 when THEMEMORY_API_KEY is set', async () => {
+  test('POST /v1/remember with correct Bearer returns non-401 when LOOPMEM_API_KEY is set', async () => {
     const res = await app.fetch(
       new Request('http://localhost/v1/remember', {
         method: 'POST',

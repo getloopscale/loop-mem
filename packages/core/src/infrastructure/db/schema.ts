@@ -199,7 +199,7 @@ export const memories = pgTable(
      *  pass RememberOptions.attributedTo (EC-2 absorption). N-valent semantic per blueprint Q5
      *  (any peer ID accepted; not restricted to the upstream bivalent "user"/"assistant" vocabulary). */
     attributedTo: text('attributed_to'),
-    /** themory-category-filter-server-side T2.1: operator-supplied category tag promoted to top-level
+    /** loopmem-category-filter-server-side T2.1: operator-supplied category tag promoted to top-level
      *  column per ADR D2 (mirrors v1.1 attributed_to precedent). NULL on pre-2026-06-09 rows and on
      *  remember() calls without RememberOptions.category. ADR D1 honest no-backfill; ADR D6 immutable
      *  via UPSERT (first-write wins; mutation = forget + remember). */
@@ -264,7 +264,7 @@ export const memories = pgTable(
     index('memories_user_id_idx').on(table.userId),
     index('memories_session_id_idx').on(table.sessionId),
     index('memories_agent_id_idx').on(table.agentId),
-    /** themory-category-filter-server-side T2.1 / ADR D2 — btree on category enables O(log n)
+    /** loopmem-category-filter-server-side T2.1 / ADR D2 — btree on category enables O(log n)
      *  server-side filter via `GET /v1/scopes/.../memories?category=X`. Aligns with v1.1
      *  attributed_to precedent index shape (memories_*_idx naming). */
     index('memories_category_idx').on(table.category),
@@ -702,7 +702,7 @@ export const adminConfig = pgTable('admin_config', {
 
 /**
  * scope_usage_counters — per-scope cumulative `recall()` counter
- * (themory-scoped-forget-and-retrieval-counter § T2.1, ADR D2). NOT tied to a
+ * (loopmem-scoped-forget-and-retrieval-counter § T2.1, ADR D2). NOT tied to a
  * memory (a recall is scope-level, not row-level) → no FK to `memories`; a
  * counter outlives individual rows. The UNIQUE on the scope tuple (COALESCE on
  * the nullable tiers — NULL != NULL in a plain UNIQUE) is the ON CONFLICT

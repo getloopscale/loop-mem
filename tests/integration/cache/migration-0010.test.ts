@@ -15,7 +15,7 @@ import pg from 'pg';
  */
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t0_2_recall_cache_migration';
+const TEST_DB = 'loopmem_t0_2_recall_cache_migration';
 
 describe.skipIf(ROOT_PG_URI === '')(
   'T0.2 — migration 0010 recall_cache (v1.5)',

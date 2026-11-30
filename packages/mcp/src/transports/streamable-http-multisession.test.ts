@@ -85,7 +85,7 @@ function initialize(port: number): Promise<Handshake> {
 function newServer(): McpServer {
   // No memoryFactory: `initialize` and `tools/list` never touch the backend, and
   // this test is about session lifecycle, not tool behavior.
-  return new McpServer({ name: 'themory', version: 'test' });
+  return new McpServer({ name: 'loopmem', version: 'test' });
 }
 
 /**

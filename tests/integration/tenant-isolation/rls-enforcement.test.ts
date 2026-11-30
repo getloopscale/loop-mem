@@ -42,7 +42,7 @@ let scoped: pg.Pool;
 beforeAll(async () => {
   db = await createIsolatedDb();
 
-  // `db.pool` is already the role RLS can bind to — `themory_app`, NOSUPERUSER
+  // `db.pool` is already the role RLS can bind to — `loopmem_app`, NOSUPERUSER
   // NOBYPASSRLS, with the grants migration 0032 issues. The file used to mint
   // its own role for this; the harness now guarantees it for every file, which
   // is the whole point of #196.

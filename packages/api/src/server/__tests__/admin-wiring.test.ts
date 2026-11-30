@@ -106,16 +106,16 @@ describe('T1.1 — admin REST wiring via opt-in adminApi option', () => {
   });
 
   test('5. EC-7 — admin route hits requireScope (NOT generic bearerAuth) when both middlewares active', async () => {
-    // Setup: admin key with hash X has memory:admin scope. THEMEMORY_API_KEY is something ELSE
+    // Setup: admin key with hash X has memory:admin scope. LOOPMEM_API_KEY is something ELSE
     // so the generic bearerAuth would reject the admin Bearer if it fired on /v1/admin/*.
     // EC-7 invariant: requireScope MUST resolve first; the admin Bearer routes through requireScope
-    // path (NOT generic bearer) and gets a 200 even though THEMEMORY_API_KEY doesn't match it.
+    // path (NOT generic bearer) and gets a 200 even though LOOPMEM_API_KEY doesn't match it.
     const { createHash } = await import('node:crypto');
     const adminToken = `loopscale_live_${'a'.repeat(40)}`;
     const adminHash = createHash('sha256').update(adminToken).digest('hex');
     const pool = stubPoolWithAdminKey(adminHash, ['memory:admin']);
 
-    process.env['THEMEMORY_API_KEY'] = 'sk-unrelated-env-secret';
+    process.env['LOOPMEM_API_KEY'] = 'sk-unrelated-env-secret';
     try {
       const app = createServer({
         memory: stubMemory(),
@@ -130,7 +130,7 @@ describe('T1.1 — admin REST wiring via opt-in adminApi option', () => {
       // If this returns 401, the generic bearerAuth ate the request (regression).
       expect(res.status).toBe(200);
     } finally {
-      delete process.env['THEMEMORY_API_KEY'];
+      delete process.env['LOOPMEM_API_KEY'];
     }
   });
 });

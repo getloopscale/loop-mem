@@ -1,5 +1,5 @@
 /**
- * T2.4 RED — `themory migrate` runtime contract.
+ * T2.4 RED — `loopmem migrate` runtime contract.
  *
  * Thin wrapper around `runMigrations(pool)` for operator ergonomics —
  * surfaces the same idempotency guarantees the underlying Drizzle journal
@@ -37,7 +37,7 @@ beforeEach(() => {
   mockRunMigrations.mockReset();
   mockRunMigrations.mockResolvedValue(undefined);
   mockPoolEnd.mockResolvedValue(undefined);
-  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://themem:themem@localhost:5432/themem');
+  vi.stubEnv('LOOPMEM_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
 });
 
 afterEach(() => {

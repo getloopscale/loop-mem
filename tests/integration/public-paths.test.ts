@@ -172,7 +172,7 @@ describe('loopmem/embedders/local — subpath resolution (T1.2 + ADR D7)', () =>
 describe('Tokenizer 11th DIP — public path resolution (v0-8-fixes-cycle-1 T3.1 + EC-3 + EC-9)', () => {
   // EC-3 (MUST FIX): per architecture.md § 9, adding a public export requires
   // a unit test importing through the public path. After T3.1 promotes
-  // Tokenizer from src/benchmarks/themory/adapter.ts to src/core/dip/tokenizer.ts,
+  // Tokenizer from src/benchmarks/loopmem/adapter.ts to src/core/dip/tokenizer.ts,
   // the interface becomes part of the public API surface via the existing
   // re-export chain in src/core/index.ts -> src/index.ts (root barrel).
   //

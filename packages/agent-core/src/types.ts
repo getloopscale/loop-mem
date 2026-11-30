@@ -9,7 +9,7 @@ import type { Memory, MemoryEntityStore, RecallTraceStore } from 'loopmem/contra
 /**
  * Transport flavor for the MCP server.
  *
- * Per ADR D1: `stdio` (default — local CLI via `themory mcp`) and
+ * Per ADR D1: `stdio` (default — local CLI via `loopmem mcp`) and
  * `streamable-http` (HTTP deploy paths, LoopScaleCloud v0.5 alignment) are the native
  * transports. `sse` was added by the OpenMemory MCP-compat cycle (Roadmap Item
  * 26): it is NOT used by the native server (which still ships stdio + streamable-
@@ -22,7 +22,7 @@ export type TransportKind = 'stdio' | 'streamable-http' | 'sse';
 /**
  * Tool surface the MCP server exposes.
  *
- * `native` (default) = TheMemory's verbs (`remember`/`recall`/`forget`/`reflect`).
+ * `native` (default) = LoopMem's verbs (`remember`/`recall`/`forget`/`reflect`).
  * `openmemory` = the OpenMemory-shape alias set (`add_memories`/`search_memory`/
  * `list_memories`/`delete_memories`) for drop-in compatibility with OpenMemory-wired
  * MCP clients. Roadmap Item 26 (P0 sub-goal 3).
@@ -38,7 +38,7 @@ export type ToolsetKind = 'native' | 'openmemory';
  * @see ADR D4 — SDK integration via SDK's existing MCP client (no SDK changes)
  */
 export interface McpServerOptions {
-  /** Server identity advertised in MCP `initialize` handshake. Defaults to `'themory'`. */
+  /** Server identity advertised in MCP `initialize` handshake. Defaults to `'loopmem'`. */
   readonly name?: string;
   /** Server version advertised in MCP `initialize` handshake. Defaults to package.json#version. */
   readonly version?: string;

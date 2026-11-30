@@ -60,7 +60,7 @@ export const RememberBody = z
     attributedTo: z.string().min(1).optional(),
     metadata: z.record(z.union([z.string(), z.number(), z.boolean(), z.null()])).optional(),
     /**
-     * themory-category-filter-server-side T4.2 / ADR D3 — operator-supplied
+     * loopmem-category-filter-server-side T4.2 / ADR D3 — operator-supplied
      * category tag (1-64 chars). REST mirror of the SDK RememberOptions.category.
      * Empty string rejected at the boundary; > 64 chars rejected.
      */

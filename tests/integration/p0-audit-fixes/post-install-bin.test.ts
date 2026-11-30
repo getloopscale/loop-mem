@@ -6,7 +6,7 @@
  * lets `node -e "require('./dist/agent-tools/cli.js')"` succeed end-to-end.
  *
  * Background:
- *   - `package.json#bin` points BOTH `themory` and `themory-mcp` at
+ *   - `package.json#bin` points BOTH `loopmem` and `loopmem-mcp` at
  *     `./dist/agent-tools/cli.js`.
  *   - `dist/agent-tools/cli.js` imports its 4 subcommand modules via relative
  *     paths: `./run-mcp-server.js`, `./run-server.js`, `./run-migrate.js`,
@@ -19,7 +19,7 @@
  *     `dist/local/migrations/*.sql` — `runMigrations()` at
  *     `src/local/index.ts:1452-1456` resolves migrationsFolder via
  *     `dirname(fileURLToPath(import.meta.url)) + 'migrations'` which lands at
- *     `dist/local/migrations/`. Without those .sql in the pack, `themory
+ *     `dist/local/migrations/`. Without those .sql in the pack, `loopmem
  *     migrate` post-install reproduces the F-T7-1-3 regression registered in
  *     `architecture.md § 10.1`.
  *
@@ -108,13 +108,13 @@ let extractedPackageDir = '';
 // (complete-workspace-publish-topology ADR D1-a src-only + D2-a no-npm-bin). The
 // dist-in-tarball assertions are obsolete; tracked with that publish-topology
 // follow-up. (Production migrate path is covered by dim-change.test.ts + the
-// `themory migrate` dist-boot fix.)
+// `loopmem migrate` dist-boot fix.)
 describe.skip(
   'T0.1 — post-install bin contract sentinel',
   () => {
     beforeAll(() => {
-      packDir = mkdtempSync(join(tmpdir(), 'themory-pack-'));
-      extractDir = mkdtempSync(join(tmpdir(), 'themory-extract-'));
+      packDir = mkdtempSync(join(tmpdir(), 'loopmem-pack-'));
+      extractDir = mkdtempSync(join(tmpdir(), 'loopmem-extract-'));
 
       const packRun = spawnSync(
         'npm',
@@ -223,7 +223,7 @@ describe.skip(
 
     test('9. EC-1 hotfix (BLOCKER F-dom-cli-blocker-1) — dist/local/migrations/meta/_journal.json exists in extract', () => {
       const journalPath = join(extractedPackageDir, 'dist', 'local', 'migrations', 'meta', '_journal.json');
-      expect(existsSync(journalPath), `expected ${journalPath} post-extract — Drizzle migrate() reads meta/_journal.json BEFORE any .sql file (architecture rule § 10.1); without it themory migrate fails Can't find meta/_journal.json`).toBe(true);
+      expect(existsSync(journalPath), `expected ${journalPath} post-extract — Drizzle migrate() reads meta/_journal.json BEFORE any .sql file (architecture rule § 10.1); without it loopmem migrate fails Can't find meta/_journal.json`).toBe(true);
     });
 
     test('10. EC-1 hotfix — npm pack ships every src/local/migrations/meta/*.json under dist/local/migrations/meta/', () => {

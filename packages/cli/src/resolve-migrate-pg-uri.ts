@@ -1,7 +1,7 @@
 /**
  * A conexão que aplica MIGRATIONS, separada da que atende requisição.
  *
- * O papel de aplicação (`themory_app`) é `NOSUPERUSER NOBYPASSRLS` e não tem DDL
+ * O papel de aplicação (`loopmem_app`) é `NOSUPERUSER NOBYPASSRLS` e não tem DDL
  * — é isso que o torna contido pelas policies. Migrar por ele é impossível por
  * desenho, então o dono do schema entra por aqui.
  *

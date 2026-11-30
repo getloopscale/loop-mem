@@ -29,22 +29,22 @@ DO $$ DECLARE t text; BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = t AND policyname = t || '_workspace_isolation') THEN
       EXECUTE format('CREATE POLICY %I ON %I USING (workspace_id = current_setting(''app.workspace_id'', true)) WITH CHECK (workspace_id = current_setting(''app.workspace_id'', true))', t || '_workspace_isolation', t);
     END IF;
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_app') THEN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_app') THEN
       -- Append and erase only: the log is immutable, so the application role gets no UPDATE.
-      EXECUTE format('GRANT SELECT, INSERT, DELETE ON %I TO themory_app', t);
+      EXECUTE format('GRANT SELECT, INSERT, DELETE ON %I TO loopmem_app', t);
     END IF;
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') THEN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') THEN
       IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = t AND policyname = t || '_worker_cross_workspace') THEN
-        EXECUTE format('CREATE POLICY %I ON %I TO themory_worker USING (true) WITH CHECK (true)', t || '_worker_cross_workspace', t);
+        EXECUTE format('CREATE POLICY %I ON %I TO loopmem_worker USING (true) WITH CHECK (true)', t || '_worker_cross_workspace', t);
       END IF;
-      EXECUTE format('GRANT SELECT, INSERT, DELETE ON %I TO themory_worker', t);
+      EXECUTE format('GRANT SELECT, INSERT, DELETE ON %I TO loopmem_worker', t);
     END IF;
   END LOOP;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_app') THEN
-    GRANT USAGE ON SEQUENCE memory_messages_seq_seq TO themory_app;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_app') THEN
+    GRANT USAGE ON SEQUENCE memory_messages_seq_seq TO loopmem_app;
   END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') THEN
-    GRANT USAGE ON SEQUENCE memory_messages_seq_seq TO themory_worker;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') THEN
+    GRANT USAGE ON SEQUENCE memory_messages_seq_seq TO loopmem_worker;
   END IF;
 END $$;
 --> statement-breakpoint

@@ -2,7 +2,7 @@
  * `add_skill` tool — input schema, metadata, description.
  *
  * Authors a reusable code-as-skill under a Repo-tier scope (skills-write-surface
- * T2.3 / D3). The skill is stored verbatim — TheMemory NEVER executes it
+ * T2.3 / D3). The skill is stored verbatim — LoopMem NEVER executes it
  * (store-only, D2). Scope is the `repoId` ARGUMENT (Repo tier), not the
  * AsyncLocalStorage user/session/agent scope.
  *

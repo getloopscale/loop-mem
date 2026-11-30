@@ -11,9 +11,9 @@
  * Measured here against a real database, with three connections over the same
  * two workspaces' rows:
  *
- *   themory_app, no context     -> 0 rows  (fail-closed)
- *   themory_app, one context    -> 1 row   (its own workspace)
- *   themory_worker              -> 2 rows  (via a NAMED policy)
+ *   loopmem_app, no context     -> 0 rows  (fail-closed)
+ *   loopmem_app, one context    -> 1 row   (its own workspace)
+ *   loopmem_worker              -> 2 rows  (via a NAMED policy)
  *
  * The setup connection is refused for a third reason, asserted below: it is the
  * role in LOOPMEM_PG_URI, a superuser here, and the guard refuses reach that
@@ -34,7 +34,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createIsolatedDb, type IsolatedDb } from '../_helpers/isolated-db.js';
 
 /** The name is not a choice: migration 0029 looks for exactly this role. */
-const WORKER_ROLE = 'themory_worker';
+const WORKER_ROLE = 'loopmem_worker';
 
 const WS_A = 'ws-reach-a';
 const WS_B = 'ws-reach-b';

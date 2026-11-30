@@ -22,7 +22,7 @@ import pg from 'pg';
  */
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t0_3_dim_change';
+const TEST_DB = 'loopmem_t0_3_dim_change';
 
 async function getColumnDim(pool: pg.Pool, tableName: string): Promise<number> {
  // pgvector v0.5.1 stores `vector(N)` dimension in pg_attribute.atttypmod
@@ -302,7 +302,7 @@ describe.skipIf(ROOT_PG_URI === '')(
  // destructive cascade on a populated DB, so it opts into the fail-closed
  // data-loss guard (/review post-v0.5.0 F-dom-cli-1) that otherwise refuses
  // to wipe a non-empty database.
- process.env['THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE'] = '1';
+ process.env['LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE'] = '1';
  await m.runMigrations(pool, { embeddingDim: 384 });
 
  // (a) row count is 0 post-ALTER (DELETE FROM memories ran — wipes
@@ -329,7 +329,7 @@ describe.skipIf(ROOT_PG_URI === '')(
  expect(afterConsolidation.rows[0]?.c).toBe(1);
  expect(afterConsolidation.rows[0]?.kept).toBeNull();
  } finally {
- delete process.env['THEMEMORY_ALLOW_DESTRUCTIVE_DIM_CHANGE'];
+ delete process.env['LOOPMEM_ALLOW_DESTRUCTIVE_DIM_CHANGE'];
  await pool.end();
  }
  });

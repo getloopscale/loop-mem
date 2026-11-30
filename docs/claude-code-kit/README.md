@@ -64,7 +64,7 @@ Run `/onboard` once in a project to seed loopmem with the project's context. It 
 `CLAUDE.md` and `AGENTS.md` from the working directory and imports them as profile memories,
 scoped to the Principal `(workspace, user)` resolved from your token server-side. It is
 **idempotent** — re-running with unchanged content imports nothing (dedup by content hash),
-so it is safe to invoke on every clone. This reuses the M12 `themory import claude-code`
+so it is safe to invoke on every clone. This reuses the M12 `loopmem import claude-code`
 concept, adapted to the kit's `post()` path.
 
 ## Setup
@@ -148,7 +148,7 @@ does not duplicate. Prints `PASS` / `FAIL`.
 
 The kit ships the `/migrate-loopmem` skill (installed to `~/.claude/skills/` by `install.sh`).
 In any Claude Code session, type `/migrate-loopmem` — it dry-runs
-`themory import claude-code` (nothing written), shows you the scrub/import report, asks for your
+`loopmem import claude-code` (nothing written), shows you the scrub/import report, asks for your
 explicit confirmation, then commits and verifies via a live `recall`. Secrets never leave the
 machine: the same fail-closed scrub the hooks use redacts them before any write. Re-running is safe
 (idempotent — re-imports report `deduped`, never duplicate).

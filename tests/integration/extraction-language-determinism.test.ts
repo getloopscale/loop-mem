@@ -17,7 +17,7 @@ import { OpenAILLM } from 'loopmem/llms/openai';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const HAS_KEY = (process.env['OPENAI_API_KEY'] ?? '') !== '';
-const ISOLATED_DB = 'themem_extraction_language_goal';
+const ISOLATED_DB = 'loopmem_extraction_language_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 

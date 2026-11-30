@@ -35,7 +35,7 @@ import { __resetRecallCacheMetricsForTesting } from '../../../packages/core/src/
 import { NEAR_DUPLICATE_QUERY_PAIRS } from '../../fixtures/cache/near-duplicate-query-pairs.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t5_1_semantic_recall_cache_goal';
+const TEST_DB = 'loopmem_t5_1_semantic_recall_cache_goal';
 
 interface CapturedObservation {
   readonly instrument: string;
@@ -187,7 +187,7 @@ describe.skipIf(ROOT_PG_URI === '')(
       } finally {
         stderrSpy.mockRestore();
       }
-      const cacheLines = writes.filter((w) => w.startsWith('themory cache:'));
+      const cacheLines = writes.filter((w) => w.startsWith('loopmem cache:'));
       expect(cacheLines).toHaveLength(3);
       expect(cacheLines[0]).toMatch(/DeterministicStubEmbedder/);
     });

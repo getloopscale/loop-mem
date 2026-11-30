@@ -1,7 +1,7 @@
 /**
- * `themory recall` handler — queries Memory.scoped.recall() and renders.
+ * `loopmem recall` handler — queries Memory.scoped.recall() and renders.
  *
- * Per plan verbs-as-cli-themory-remember-recall-forget-reflect v1.1 § T2.2
+ * Per plan verbs-as-cli-loopmem-remember-recall-forget-reflect v1.1 § T2.2
  * + ADRs D2 + D4. EC-3 absorbed via createAgentToolsMemory. EC-6 absorbed: bounds
  * validators for --top-k (int 1-100), --threshold (float 0-1), --diversify
  * (float 0-1). EC-7 absorbed: BEFORE rendering, the handler strips the

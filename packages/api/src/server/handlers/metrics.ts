@@ -21,7 +21,7 @@
  *                           honest no-store fallback (in-memory adapter / tests).
  *  - `add_events`         = active rows (each surviving row is one add)
  *  - `retrieval_api_usage`= cumulative `recall()` calls for the scope, read from
- *                           the persisted counter (themory-scoped-forget-and-retrieval-counter
+ *                           the persisted counter (loopmem-scoped-forget-and-retrieval-counter
  *                           T2.4). 0 when no counter store is wired (in-memory
  *                           adapter / tests) — honest fallback, never fabricated.
  */

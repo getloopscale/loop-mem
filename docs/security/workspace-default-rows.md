@@ -49,7 +49,7 @@ implantações:
 
 | banco | linhas em `default` | leitura |
 |---|---|---|
-| `themem` (pgvector local) | 1, em `workspace_users` | a semente deliberada `default-owner`, a ponte single-tenant |
+| `loopmem` (pgvector local) | 1, em `workspace_users` | a semente deliberada `default-owner`, a ponte single-tenant |
 | `loopscale_test` (engine) | 0 | nenhuma linha escopada foi criada por essa via |
 
 Nenhuma linha mal-arquivada. O número que importaria — o de uma implantação real —

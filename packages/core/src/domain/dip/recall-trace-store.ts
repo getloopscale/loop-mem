@@ -63,7 +63,7 @@ export type DropReason =
  * v0.1 until M15.
  *
  * Two honest caveats when reading it. Memories written before M13 have no extracted
- * entities at all and therefore always score `0` here; `themory reextract` is the
+ * entities at all and therefore always score `0` here; `loopmem reextract` is the
  * remediation. And when the entity store is unreachable the whole query degrades to a zero
  * boost, which is visible as the `entity_boost_degraded` event rather than in this column.
  */

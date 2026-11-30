@@ -26,9 +26,9 @@ test('VectorStore has required persistence, scoped-retirement, and retrieval met
   >();
 });
 
-test('VectorStoreResult shape: id + payload + optional score + optional similarity + optional createdAt (T1.1) + optional category (themory-category-filter T3.1)', () => {
+test('VectorStoreResult shape: id + payload + optional score + optional similarity + optional createdAt (T1.1) + optional category (loopmem-category-filter T3.1)', () => {
   // T1.1 of dashboard-memories added optional createdAt?: Date.
-  // T3.1 of themory-category-filter-server-side added optional category?: string
+  // T3.1 of loopmem-category-filter-server-side added optional category?: string
   // (additive per ADR D2 + EC-12 dual-pathway).
   expectTypeOf<VectorStoreResult>().toEqualTypeOf<{
     readonly id: string;

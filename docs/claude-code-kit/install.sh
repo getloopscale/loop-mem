@@ -37,7 +37,7 @@ chmod +x "${HOOKS_DIR}/loopscale-recall.mjs" "${HOOKS_DIR}/loopscale-remember.mj
 echo "  copied 7 hook files → ${HOOKS_DIR}"
 
 # --- 1b. copy the kit skills (M12) -------------------------------------------
-# /migrate-loopmem — orchestrates `themory import claude-code` (dry-run →
+# /migrate-loopmem — orchestrates `loopmem import claude-code` (dry-run →
 # report → confirm → commit → recall verification). Mirrors the hooks copy
 # semantics; user-level skills dir is Claude Code's standard discovery path.
 if [[ -d "${KIT_DIR}/skills" ]]; then

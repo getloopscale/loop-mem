@@ -10,9 +10,9 @@ From the repository root:
 pnpm install --frozen-lockfile
 pnpm build
 docker compose -f examples/wishlist/compose.yaml up -d --wait
-export LOOPMEM_MIGRATE_PG_URI=postgresql://themem:themem@127.0.0.1:55440/themem_wishlist
-export LOOPMEM_PG_URI=postgresql://themory_app:themory_app@127.0.0.1:55440/themem_wishlist
-export LOOPMEM_WORKER_PG_URI=postgresql://themory_worker:themory_worker@127.0.0.1:55440/themem_wishlist
+export LOOPMEM_MIGRATE_PG_URI=postgresql://loopmem:loopmem@127.0.0.1:55440/loopmem_wishlist
+export LOOPMEM_PG_URI=postgresql://loopmem_app:loopmem_app@127.0.0.1:55440/loopmem_wishlist
+export LOOPMEM_WORKER_PG_URI=postgresql://loopmem_worker:loopmem_worker@127.0.0.1:55440/loopmem_wishlist
 export LOOPMEM_EMBEDDER=local
 node examples/wishlist/setup.mjs
 node examples/wishlist/run.mjs enqueue

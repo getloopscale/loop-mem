@@ -124,8 +124,8 @@ describe('connectStreamableHttp TLS plumbing (ADR-0015 #3)', () => {
   beforeAll(() => {
     // Ephemeral self-signed dev cert in a tmp dir — NEVER committed (Rule 9: use
     // openssl, do not reinvent X.509 issuance). SAN covers the hosts the gateway
-    // reaches the themory MCP on in dev (localhost / host.docker.internal loopbacks).
-    certDir = mkdtempSync(join(tmpdir(), 'themory-mcp-tls-'));
+    // reaches the loopmem MCP on in dev (localhost / host.docker.internal loopbacks).
+    certDir = mkdtempSync(join(tmpdir(), 'loopmem-mcp-tls-'));
     const keyPath = join(certDir, 'key.pem');
     const certPath = join(certDir, 'cert.pem');
     execFileSync('openssl', [

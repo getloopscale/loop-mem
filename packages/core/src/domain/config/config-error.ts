@@ -6,8 +6,8 @@
  * pattern: a stable `name` literal + `Object.setPrototypeOf` so `instanceof`
  * survives ESM/CJS + dynamic-import boundaries.
  *
- * Thrown when a layered-config file (`~/.themory/config.json` or
- * `./.themory.json`) exists but cannot be read/parsed (malformed JSON, or an
+ * Thrown when a layered-config file (`~/.loopmem/config.json` or
+ * `./.loopmem.json`) exists but cannot be read/parsed (malformed JSON, or an
  * unreadable/permission-denied read). Fail-loud at the config boundary
  * (Rule 8): a corrupt config MUST NOT degrade to a silent empty `{}` — the
  * operator would unknowingly run on defaults. The offending `path` is named in

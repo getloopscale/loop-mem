@@ -80,7 +80,7 @@ export interface LocalMemoryConfig extends MemoryConfig {
    * persists gets one short LLM rating of its future relevance, stored in [0, 1] as
    * `llmImportanceScore` and read by the eviction policy. A failed rating leaves the fact stored
    * and unscored and emits `importance_scoring_failed`. Costs one LLM call per new fact. Durable
-   * jobs (`themory worker`) do not score.
+   * jobs (`loopmem worker`) do not score.
    */
   readonly importanceScoring?: boolean;
   /**
@@ -93,7 +93,7 @@ export interface LocalMemoryConfig extends MemoryConfig {
   /** How many preceding turns the extractor sees (default 10, DEFAULT_CONTEXT_MESSAGE_COUNT). */
   readonly contextMessageCount?: number;
   /**
-   * themory-scoped-forget-and-retrieval-counter T2.2 — per-scope recall counter
+   * loopmem-scoped-forget-and-retrieval-counter T2.2 — per-scope recall counter
    * port (`retrieval_api_usage`). Built by `createLocalMemory` (PgUsageCounterStore)
    * under the same gate as the entity/graph ports. The recall path increments it
    * fail-soft (T2.3); the metrics handler reads it (T2.4). A consumer MAY inject
@@ -239,4 +239,4 @@ export class EvictionNotSupported extends Error {
   }
 }
 
-export const PROBE_TEXT = '__themem_probe__';
+export const PROBE_TEXT = '__loopmem_probe__';

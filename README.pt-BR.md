@@ -92,7 +92,7 @@ const facts = await memory.user('alice').recall('UI preferences');
 - **Ciclo de vida de auth** — bearer tokens, chaves de API no formato Stripe, ponte OIDC
 - **Multi-tenant + RBAC** — isolamento por workspace (acesso cross-tenant é `404`, nunca `403`) + membros/papéis (`owner`/`admin`/`member`) com guardas de último-owner e anti-escalação — veja [Multi-tenancy e RBAC](#multi-tenancy-e-rbac)
 - **Três superfícies** — API REST (Hono + OpenAPI 3.1) · servidor MCP · CLI
-- **Drop-in de OpenMemory** — `themory mcp --compat openmemory` serve a superfície de ferramentas do OpenMemory sobre SSE para Cursor / Claude Desktop / Windsurf / Cline
+- **Drop-in de OpenMemory** — `loopmem mcp --compat openmemory` serve a superfície de ferramentas do OpenMemory sobre SSE para Cursor / Claude Desktop / Windsurf / Cline
 - **Embedder selecionável** — `LOOPMEM_EMBEDDER=local` (Xenova MiniLM on-device) ou `openai` (`text-embedding-3-small`, sem modelo local)
 - **Pronto para Docker** — imagem distroless (~170 MB comprimida / ~541 MB descomprimida no disco) com healthcheck
 - **Observável** — 56 eventos OpenTelemetry tipados + spans por handler
@@ -112,18 +112,18 @@ const facts = await memory.user('alice').recall('UI preferences');
 ## Início rápido
 
 > **Como isto é distribuído hoje.** São dois artefatos diferentes. O **SDK** está no npm —
-> `npm install loopmem`. O **servidor, o servidor MCP e o CLI `themory`** vêm na
-> **imagem Docker**; não há binário npm para eles, então `npx themory` não existe.
+> `npm install loopmem`. O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
+> **imagem Docker**; não há binário npm para eles, então `npx loopmem` não existe.
 > Rode-os a partir da imagem, ou de um clone — veja [Contribuindo](#contribuindo).
 
 ```bash
 # 1. Suba Postgres + pgvector
-docker run -d --name pgvector -e POSTGRES_USER=themem -e POSTGRES_PASSWORD=themem \
-  -e POSTGRES_DB=themem -p 5432:5432 pgvector/pgvector:0.8.7-pg18
+docker run -d --name pgvector -e POSTGRES_USER=loopmem -e POSTGRES_PASSWORD=loopmem \
+  -e POSTGRES_DB=loopmem -p 5432:5432 pgvector/pgvector:0.8.7-pg18
 
 # 2. Suba o servidor — ele aplica as migrations pendentes antes de abrir a porta
 docker run -p 8080:8080 \
-  -e LOOPMEM_PG_URI=postgresql://themem:themem@host.docker.internal:5432/themem \
+  -e LOOPMEM_PG_URI=postgresql://loopmem:loopmem@host.docker.internal:5432/loopmem \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
   ghcr.io/getloopscale/loopmem:0.1.0-alpha
@@ -207,7 +207,7 @@ Construída sobre [Hono](https://hono.dev), com spec [OpenAPI 3.1](https://swagg
 | `GET` | `/v1/health` | Liveness (isento de auth) |
 | `GET` | `/v1/openapi.json` | Spec (isenta de auth) |
 
-**Segurança** — auth Bearer (`THEMEMORY_API_KEY`), rate limiting (30 escritas/min, 100 leituras/min), CORS, corpo limitado a 1 MB, ponte OIDC para multi-tenant.
+**Segurança** — auth Bearer (`LOOPMEM_API_KEY`), rate limiting (30 escritas/min, 100 leituras/min), CORS, corpo limitado a 1 MB, ponte OIDC para multi-tenant.
 
 ### Esquecimento auditável (opt-in)
 
@@ -235,7 +235,7 @@ Toda chave de API resolve para um `workspace`. O `AuthVerifier` resolve um `Prin
 - **Como o isolamento é aplicado** — em nível de aplicação: uma coluna `workspace_id` desnormalizada em toda tabela consultada diretamente (`memories`, `entities`, `history`, `recall_cache`, …), composta primeiro em todo `WHERE`. O índice de dedup de `memories` começa por `workspace_id` (o mesmo fato, sob o mesmo usuário, em dois workspaces são duas linhas distintas).
 - **Acesso cross-tenant é `404`, nunca `403`** — um `forget`/`GET` por id de linha de outro workspace não revela nada (sem vazamento de existência); a linha é invisível porque o filtro de `workspace_id` a exclui.
 - **Toda superfície é coberta** — o caminho primário dos 4 verbos (`remember`/`recall`/`forget`/`reflect`) **e** o cache de recall opcional (a chave é prefixada com o workspace, `ws:<id>|…` → nenhum hit cruzado), o store de skills e as passadas de eviction (COUNT + candidatos + vizinho mais próximo são todos limitados ao workspace).
-- **Ponte legada** — sem credencial / com a env `THEMEMORY_API_KEY`, tudo colapsa num único workspace `default`, então deploys single-tenant existentes continuam funcionando sem mudança.
+- **Ponte legada** — sem credencial / com a env `LOOPMEM_API_KEY`, tudo colapsa num único workspace `default`, então deploys single-tenant existentes continuam funcionando sem mudança.
 
 ```ts
 // SDK: vincule um workspace; toda operação escopada abaixo fica isolada nele.
@@ -281,16 +281,16 @@ curl -X POST $BASE/v1/admin/keys \
 
 Funciona com [Claude Code](https://claude.ai/claude-code), Claude Desktop, Cursor, e qualquer agente compatível com [MCP](https://modelcontextprotocol.io). O servidor MCP conecta os provedores **reais** (`LocalTransformerEmbedder` + `OpenAILLM`) — **não há stubs no caminho de produção**, então `OPENAI_API_KEY` é obrigatória no boot.
 
-Adicione `themory` ao seu `.mcp.json` local do projeto (o Claude Code lê este arquivo da raiz do repositório — veja [`.mcp.json.example`](./.mcp.json.example)):
+Adicione `loopmem` ao seu `.mcp.json` local do projeto (o Claude Code lê este arquivo da raiz do repositório — veja [`.mcp.json.example`](./.mcp.json.example)):
 
 ```json
 {
   "mcpServers": {
-    "themory": {
+    "loopmem": {
       "command": "node",
       "args": ["/caminho/absoluto/para/loopmem/dist/agent-tools/cli.js", "mcp"],
       "env": {
-        "LOOPMEM_PG_URI": "postgresql://themem:themem@localhost:5432/themem",
+        "LOOPMEM_PG_URI": "postgresql://loopmem:loopmem@localhost:5432/loopmem",
         "OPENAI_API_KEY": "sk-..."
       }
     }
@@ -328,7 +328,7 @@ token sem `tenant_id` é recusado. O documento de metadados é servido sem auten
 `/.well-known/oauth-protected-resource` e na forma com sufixo de caminho
 (`/.well-known/oauth-protected-resource/mcp/memory`), e todo `401` aponta para ele.
 
-Nesse caminho a conexão com o banco precisa ser o papel de aplicação contido (`themory_app`): o
+Nesse caminho a conexão com o banco precisa ser o papel de aplicação contido (`loopmem_app`): o
 servidor recusa subir como superusuário ou papel com `BYPASSRLS`. Aponte `LOOPMEM_MIGRATE_PG_URI`
 para o dono do schema para as migrations.
 
@@ -336,7 +336,7 @@ para o dono do schema para as migrations.
 LOOPMCP_RESOURCE=https://app.example.com/mcp/memory \
 LOOPSCALE_OAUTH_ISSUER=https://auth.example.com/ \
 LOOPMCP_TLS_TERMINATED_UPSTREAM=true \
-themory mcp --transport streamable-http --auth oauth --host 0.0.0.0 --port 18091
+loopmem mcp --transport streamable-http --auth oauth --host 0.0.0.0 --port 18091
 ```
 
 Sem gateway terminando TLS, um bind fora de localhost exige par cert/key
@@ -348,10 +348,10 @@ recusado. Bind em localhost segue em HTTP puro, e `--auth none` é só para dese
 Rode o servidor em modo drop-in de OpenMemory, para que clientes MCP já configurados para o OpenMemory MCP Server (Cursor, Claude Desktop, Windsurf, Cline) funcionem sem mudança:
 
 ```bash
-themory mcp --compat openmemory      # ou env LOOPMEM_MCP_COMPAT=openmemory
+loopmem mcp --compat openmemory      # ou env LOOPMEM_MCP_COMPAT=openmemory
 ```
 
-Isso expõe a superfície de ferramentas do OpenMemory — `add_memories` · `search_memory` · `list_memories` · `delete_memories` — como alias sobre os verbos nativos, servida pela convenção SSE do OpenMemory em `http://localhost:8765/{client}/sse/{user}` (`LOOPMEM_MCP_HTTP_PORT` sobrescreve a porta). O escopo vem do caminho da URL (`{user}`); o isolamento por usuário vale nas quatro ferramentas, inclusive no delete (um usuário só apaga as próprias memórias). Sem dependência nova — reaproveita o `SSEServerTransport` do SDK de MCP. O `themory mcp` nativo permanece inalterado.
+Isso expõe a superfície de ferramentas do OpenMemory — `add_memories` · `search_memory` · `list_memories` · `delete_memories` — como alias sobre os verbos nativos, servida pela convenção SSE do OpenMemory em `http://localhost:8765/{client}/sse/{user}` (`LOOPMEM_MCP_HTTP_PORT` sobrescreve a porta). O escopo vem do caminho da URL (`{user}`); o isolamento por usuário vale nas quatro ferramentas, inclusive no delete (um usuário só apaga as próprias memórias). Sem dependência nova — reaproveita o `SSEServerTransport` do SDK de MCP. O `loopmem mcp` nativo permanece inalterado.
 
 ## Docker
 
@@ -393,23 +393,6 @@ cosign verify ghcr.io/getloopscale/loopmem:<tag> \
 | tag semver `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **assinada com cosign** + SBOM/SLSA |
 | dispatch manual | smoke | mesmo build do `develop`, **assinado com cosign** (a assinatura é incondicional) |
 
-> **Imagem renomeada (2026-07-28): `themory` → `loopmem`.** A imagem passa a carregar o nome do
-> repositório, como em todos os projetos irmãos (`looptrace`, `looprag`, `loopdb`).
->
-> **O caminho antigo deixa de resolver — reaponte agora.** Uma versão anterior desta nota afirmava
-> que as tags antigas seguiam baixáveis. Estava errado, e a medição corrigiu o registro: depois da
-> renomeação, `ghcr.io/getloopscale/themory` não resolve tag alguma — nem `:develop`, nem `:0.56.0`,
-> nem `:0.27.0`. O host de dev provou isso em produção, falhando toda reconciliação por 26 minutos
-> até ser reapontado. Se você fixa o caminho antigo, fixe um **digest** que já tenha localmente;
-> tag de lá não resolve.
-
-> **Namespace mudou (2026-07-27).** As imagens eram publicadas em `ghcr.io/getloopscale/themory`. O
-> repositório passou para a organização `getloopscale`, e um workflow rodando lá não consegue dar push
-> no namespace da conta anterior, então as imagens novas vão para `ghcr.io/getloopscale/loopmem`. **O
-> pacote antigo não foi apagado** — tags históricas (por exemplo `:0.27.0`) seguem baixáveis pelo
-> caminho antigo. O que o caminho antigo deixou de receber são builds novos, então fixe em
-> `ghcr.io/getloopscale/...` daqui em diante.
-
 Todo build roda um **gate do Trivy** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
 com SHA fixado no reusable): o job falha diante de qualquer CVE CRITICAL/HIGH com correção
 disponível na imagem, então uma imagem vulnerável nunca é publicada. Exceções passam pelo
@@ -418,21 +401,21 @@ ignore genérico.
 
 ## CLI
 
-O `themory` é distribuído **dentro da imagem Docker**, não como binário npm. Rode-o a partir de um
+O `loopmem` é distribuído **dentro da imagem Docker**, não como binário npm. Rode-o a partir de um
 clone (`node dist/agent-tools/cli.js <subcomando>`) ou contra a imagem, sobrescrevendo o entrypoint
-— veja [Docker](#docker). Os comandos abaixo aparecem como `themory <subcomando>` por legibilidade.
+— veja [Docker](#docker). Os comandos abaixo aparecem como `loopmem <subcomando>` por legibilidade.
 
 ```bash
-themory server                      # Sobe a API REST
-themory mcp                         # Sobe o servidor MCP (verbos nativos)
-themory mcp --compat openmemory     # Servidor MCP compatível com OpenMemory sobre SSE (porta 8765)
-themory migrate                     # Aplica migrations pendentes
-themory health --deep               # Sonda embedder + LLM + banco
+loopmem server                      # Sobe a API REST
+loopmem mcp                         # Sobe o servidor MCP (verbos nativos)
+loopmem mcp --compat openmemory     # Servidor MCP compatível com OpenMemory sobre SSE (porta 8765)
+loopmem migrate                     # Aplica migrations pendentes
+loopmem health --deep               # Sonda embedder + LLM + banco
 
-themory keys create --name app --scope memory:read,memory:write
-themory keys list
-themory keys revoke <id>
-themory keys rotate <id>
+loopmem keys create --name app --scope memory:read,memory:write
+loopmem keys list
+loopmem keys revoke <id>
+loopmem keys rotate <id>
 ```
 
 ### Verbos de memória
@@ -440,10 +423,10 @@ themory keys rotate <id>
 Os quatro verbos de memória são subcomandos de primeira classe — `remember`, `recall`, `forget`, `reflect`:
 
 ```bash
-themory remember 'Likes espresso' --user alice
-themory recall 'coffee' --user alice --top-k 5
-themory forget <id> --hard
-themory reflect --user alice
+loopmem remember 'Likes espresso' --user alice
+loopmem recall 'coffee' --user alice --top-k 5
+loopmem forget <id> --hard
+loopmem reflect --user alice
 ```
 
 ### Rotação de chave de API
@@ -452,16 +435,16 @@ Rotação sem downtime em 3 passos:
 
 ```bash
 # 1. Crie uma chave nova (a antiga continua valendo)
-themory keys create --name app-v2 --scope memory:read,memory:write
+loopmem keys create --name app-v2 --scope memory:read,memory:write
 
 # 2. Aponte seu consumidor para a chave nova
-#    (defina THEMEMORY_API_KEY no ambiente da sua aplicação)
+#    (defina LOOPMEM_API_KEY no ambiente da sua aplicação)
 
 # 3. Revogue a antiga assim que os consumidores migrarem
-themory keys revoke <old-key-id>
+loopmem keys revoke <old-key-id>
 ```
 
-As duas chaves valem ao mesmo tempo entre os passos 1 e 3 — sem janela de indisponibilidade. Para rotação atômica (criar + revogar numa chamada só), use `themory keys rotate <id>`.
+As duas chaves valem ao mesmo tempo entre os passos 1 e 3 — sem janela de indisponibilidade. Para rotação atômica (criar + revogar numa chamada só), use `loopmem keys rotate <id>`.
 
 ## Arquitetura
 
@@ -477,7 +460,7 @@ packages/
 │       └── infrastructure/db/   Postgres + pgvector (29 migrations)
 ├── api/               REST em Hono + auth + rate-limit + CORS
 ├── mcp/               servidor MCP (stdio + HTTP + SSE compatível com OpenMemory)
-├── cli/               CLI themory (distribuído na imagem Docker, não no npm)
+├── cli/               CLI loopmem (distribuído na imagem Docker, não no npm)
 ├── agent-core/        helpers compartilhados por cli e mcp
 └── eval/              harness de qualidade de retrieval
 ```
@@ -557,7 +540,7 @@ puro**. O LoopMem em si está em
 | — | Embedder selecionável (`LOOPMEM_EMBEDDER` local / OpenAI) | **Entregue** |
 | v1.0 | Contrato estável / production-ready | Em andamento |
 | — | Tool-use agêntico + sandbox de injeção/comando | Planejado |
-| — | Config em camadas + subcomando `themory config` | Planejado |
+| — | Config em camadas + subcomando `loopmem config` | Planejado |
 | — | Reranker cross-encoder opcional (DIP `Reranker`) | Planejado |
 | — | Registro de embedders + provedores adicionais | Planejado |
 | v2.0 | Retrieval adaptativo + backend de grafo | Planejado |

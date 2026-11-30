@@ -31,12 +31,12 @@ DO $$ DECLARE t text; BEGIN
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY',t);
     EXECUTE format('CREATE POLICY %I ON %I USING (workspace_id=current_setting(''app.workspace_id'',true)) WITH CHECK (workspace_id=current_setting(''app.workspace_id'',true))',t||'_workspace_isolation',t);
-    IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='themory_app') THEN
-      EXECUTE format('GRANT SELECT,INSERT,UPDATE,DELETE ON %I TO themory_app',t);
+    IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='loopmem_app') THEN
+      EXECUTE format('GRANT SELECT,INSERT,UPDATE,DELETE ON %I TO loopmem_app',t);
     END IF;
-    IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='themory_worker') THEN
-      EXECUTE format('CREATE POLICY %I ON %I TO themory_worker USING(true) WITH CHECK(true)',t||'_worker_cross_workspace',t);
-      EXECUTE format('GRANT SELECT,INSERT,UPDATE,DELETE ON %I TO themory_worker',t);
+    IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='loopmem_worker') THEN
+      EXECUTE format('CREATE POLICY %I ON %I TO loopmem_worker USING(true) WITH CHECK(true)',t||'_worker_cross_workspace',t);
+      EXECUTE format('GRANT SELECT,INSERT,UPDATE,DELETE ON %I TO loopmem_worker',t);
     END IF;
   END LOOP;
 END $$;

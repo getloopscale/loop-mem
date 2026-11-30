@@ -89,7 +89,7 @@ const INITIALIZE = {
 };
 const TOOLS_LIST = { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} };
 
-const newServer = (): McpServer => new McpServer({ name: 'themory', version: 'test' });
+const newServer = (): McpServer => new McpServer({ name: 'loopmem', version: 'test' });
 
 describe('connectStreamableHttp behind the OAuth gate', () => {
   it('test_request_without_a_token_is_401_with_the_resource_metadata_challenge', async () => {

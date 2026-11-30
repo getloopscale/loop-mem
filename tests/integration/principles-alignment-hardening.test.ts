@@ -29,7 +29,7 @@ import { DeterministicStubLLM } from 'loopmem/llms/stub';
 import { distinctFacts, nearParaphrases } from '../fixtures/principles/near-paraphrases.js';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t5_1_principles_alignment';
+const TEST_DB = 'loopmem_t5_1_principles_alignment';
 
 // LLM stub: echoes the user message as a single extracted fact. Same shape
 // the cache integration tests use — keeps the extraction path deterministic

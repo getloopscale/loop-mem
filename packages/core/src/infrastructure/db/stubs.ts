@@ -21,7 +21,7 @@ import type { Embedder } from '../../domain/dip/embedder.js';
 import type { LLM } from '../../domain/dip/llm.js';
 import type { LLMResponse, Message } from '../../domain/message.js';
 
-const PROBE_TEXT_LITERAL = '__themem_probe__';
+const PROBE_TEXT_LITERAL = '__loopmem_probe__';
 
 function zeroVector(): number[] {
   return new Array<number>(MAX_EMBEDDING_DIM).fill(0);

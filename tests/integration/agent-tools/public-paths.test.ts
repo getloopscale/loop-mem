@@ -66,9 +66,9 @@ describe('loopmem — main barrel isolation from agent-tools (ADR D8 tripwire)',
 });
 
 describe('package.json — agent-tools bin entry (ADR D8)', () => {
-  test('bin["themory-mcp"] points to ./dist/agent-tools/cli.js', () => {
+  test('bin["loopmem-mcp"] points to ./dist/agent-tools/cli.js', () => {
     const pkg = readPackageJson();
-    expect(pkg.bin?.['themory-mcp']).toBe('./dist/agent-tools/cli.js');
+    expect(pkg.bin?.['loopmem-mcp']).toBe('./dist/agent-tools/cli.js');
   });
 });
 

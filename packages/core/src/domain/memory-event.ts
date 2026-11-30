@@ -51,7 +51,7 @@ export const MEMORY_EVENTS = [
   // fails and the run degrades gracefully. Princípio 3 — the cleanup's decisions are auditable.
   'write_quality_cleanup_forgot',
   'write_quality_cleanup_skipped',
-  // M13 T3.1 (#111) — `themory reextract` observability: fires once per chunk
+  // M13 T3.1 (#111) — `loopmem reextract` observability: fires once per chunk
   // with processed/skipped counters so the operator can watch backfill progress
   // (Princípio 3 — the job's IGNORE decisions are visible, never silent).
   'reextract_chunk_done',
@@ -134,7 +134,7 @@ export const MEMORY_EVENTS = [
   // sustained across a busy scope is the alarm.
   // @see CLAUDE.md § Princípio 3
   'entity_boost_applied',
-  // themory-scoped-forget-and-retrieval-counter T2.3 — the per-scope recall
+  // loopmem-scoped-forget-and-retrieval-counter T2.3 — the per-scope recall
   // counter increment failed (non-fatal; fail-soft per Princípio 3 — a recall()
   // MUST NEVER fail because `retrieval_api_usage` could not be bumped). Mirrors
   // history_persist_failed. @see CLAUDE.md § IMPORTANTE Princípio 3

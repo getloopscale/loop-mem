@@ -33,7 +33,7 @@ apply only when wiring through to the real OpenAI calls (T3.3 GOAL TEST):
 2. **`LOOPMEM_PG_URI` env var pointing at the container**
 
    ```bash
-   export LOOPMEM_PG_URI=postgresql://themem:themem@localhost:5432/themem
+   export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5432/loopmem
    ```
 
 3. **`OPENAI_API_KEY` in `.env.local` (for LlmJudgedMerge path)**

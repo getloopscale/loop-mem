@@ -1,7 +1,7 @@
 /**
  * `loopmem/config` subpath — M25 layered-config public surface.
  *
- * Consumers (the `themory config` CLI, `themory server`, external SDK users)
+ * Consumers (the `loopmem config` CLI, `loopmem server`, external SDK users)
  * import the resolver + loader + secret helpers from here:
  *
  *   import { loadConfig, isSecretKey } from 'loopmem/config';

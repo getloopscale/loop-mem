@@ -20,7 +20,7 @@ Two facts surfaced during the fix that the plan's soft-delete assumption did not
 2. **The entity graph is a DERIVED, RE-EXTRACTABLE projection of the memories.** The source
    `memories` are NOT touched by `forgetEntity` (only the `memory_entities` links, `entity_edges`,
    and `entities` node rows are removed). The graph can be fully rebuilt from the memories via the
-   M13 re-extraction path (`themory reextract`). Unlike a memory (source data, soft-deleted so its
+   M13 re-extraction path (`loopmem reextract`). Unlike a memory (source data, soft-deleted so its
    audit/bi-temporal history survives), an entity node is a projection — a tombstone adds no
    recoverable information the memories don't already hold.
 
@@ -53,7 +53,7 @@ only destructive graph operation observable.
   from the untouched memories). Documented so consumers do not expect a tombstone.
 - The `entity_forgotten` event is a no-op when no OTel exporter is configured (API default tracer),
   so local/dev runs pay nothing; production observability lights up when a tracer is wired
-  (`run-mcp-server` injects `trace.getTracer('themory-memory-entity-store')`).
+  (`run-mcp-server` injects `trace.getTracer('loopmem-memory-entity-store')`).
 - Tests: `test_forget_entity_emits_typed_event` + `test_forget_entity_no_event_when_nothing_removed`
   pin the auditability contract; the plan's `test_forget_entity_soft_deletes_scoped` is intentionally
   NOT written (soft-delete is not the chosen semantics).

@@ -9,7 +9,7 @@
  *  2. A tool call made with a token for tenant A writes into tenant A and nowhere else, and a
  *     token for tenant B cannot read it back. The request goes over real HTTP, through the
  *     real JWT gate (RS256 token, in-process JWKS), into the real tenant-scoped pool, under
- *     the contained `themory_app` role.
+ *     the contained `loopmem_app` role.
  */
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
@@ -77,13 +77,13 @@ if (PG_URI === undefined || PG_URI === '') {
     test('test_mcp_path_refuses_to_start_as_a_superuser', async () => {
       await expect(
         openTenantScopedPools({ pgUri: iso.setupUri, skipMigrations: true, embeddingDim: 384 }),
-      ).rejects.toThrow(/row-level security[\s\S]*themory_app/);
+      ).rejects.toThrow(/row-level security[\s\S]*loopmem_app/);
     });
 
     test('test_mcp_path_starts_as_the_contained_application_role', async () => {
       const pools = await openTenantScopedPools({ pgUri: iso.uri, skipMigrations: true, embeddingDim: 384 });
       try {
-        expect(pools.role).toBe('themory_app');
+        expect(pools.role).toBe('loopmem_app');
       } finally {
         await pools.end();
       }
@@ -151,7 +151,7 @@ if (PG_URI === undefined || PG_URI === '') {
         LOOPSCALE_OAUTH_JWKS_URI: `http://127.0.0.1:${String(jwksPort)}/jwks.json`,
       });
       handle = await connectStreamableHttp(
-        () => new McpServer({ name: 'themory', version: 'it', memoryFactory: () => memory }),
+        () => new McpServer({ name: 'loopmem', version: 'it', memoryFactory: () => memory }),
         {
           port: 0,
           host: '127.0.0.1',

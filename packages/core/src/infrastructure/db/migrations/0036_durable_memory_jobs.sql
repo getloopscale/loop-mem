@@ -27,13 +27,13 @@ CREATE POLICY memory_jobs_workspace_isolation ON memory_jobs
   USING(workspace_id=current_setting('app.workspace_id',true))
   WITH CHECK(workspace_id=current_setting('app.workspace_id',true));
 DO $$ BEGIN
-  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='themory_app') THEN
-    GRANT SELECT,INSERT,UPDATE,DELETE ON memory_jobs TO themory_app;
+  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='loopmem_app') THEN
+    GRANT SELECT,INSERT,UPDATE,DELETE ON memory_jobs TO loopmem_app;
   END IF;
-  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='themory_worker') THEN
+  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='loopmem_worker') THEN
     DROP POLICY IF EXISTS memory_jobs_worker_cross_workspace ON memory_jobs;
-    CREATE POLICY memory_jobs_worker_cross_workspace ON memory_jobs TO themory_worker USING(true) WITH CHECK(true);
-    GRANT SELECT,INSERT,UPDATE,DELETE ON memory_jobs TO themory_worker;
+    CREATE POLICY memory_jobs_worker_cross_workspace ON memory_jobs TO loopmem_worker USING(true) WITH CHECK(true);
+    GRANT SELECT,INSERT,UPDATE,DELETE ON memory_jobs TO loopmem_worker;
   END IF;
 END $$;
 

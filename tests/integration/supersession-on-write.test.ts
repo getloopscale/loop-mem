@@ -35,7 +35,7 @@ describe.skipIf(PG_URI === undefined || PG_URI === '')('supersession on write ov
   let memory: Memory;
 
   beforeAll(async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', undefined);
+    vi.stubEnv('LOOPMEM_API_KEY', undefined);
     db = await createIsolatedDb();
     const pool = db.poolPinnedTo('default');
     memory = await createLocalMemory({ vectorStore: new PgvectorStore(pool), embedder, llm: residenceLlm, embeddingDim: MAX_EMBEDDING_DIM,

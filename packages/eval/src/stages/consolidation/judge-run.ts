@@ -37,8 +37,8 @@ function requiredEnv(name: string): string {
 const outPath = requiredEnv('CONSOLIDATION_JUDGE_OUT');
 const apiKey = requiredEnv('OPENAI_API_KEY');
 requiredEnv('OPENAI_CHAT_MODEL');
-const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://themem:themem@localhost:5442/themem';
-const dbName = process.env['CONSOLIDATION_JUDGE_DB'] ?? 'themem_consolidation_judge';
+const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://loopmem:loopmem@localhost:5442/loopmem';
+const dbName = process.env['CONSOLIDATION_JUDGE_DB'] ?? 'loopmem_consolidation_judge';
 if (!/^[a-z_][a-z0-9_]*$/.test(dbName)) throw new Error(`CONSOLIDATION_JUDGE_DB must be a plain identifier, got '${dbName}'`);
 
 const caseFile = process.env['CONSOLIDATION_JUDGE_CASES'] ?? 'judge-cases.json';

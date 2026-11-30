@@ -2,14 +2,14 @@
   "_README": "Project-local MCP server registration for Claude Code. Copy to .mcp.json AND fill in OPENAI_API_KEY before restarting Claude Code. .mcp.json is gitignored so the secret never reaches git. OPENAI_BASE_URL points at OpenRouter (chat completions only); embedder runs locally via Xenova MiniLM (no API key, 384-dim). Per the dogfood-anchor-scenario-launch plan v1.1 + PRIORITY 0 hardening directive 2026-06-04 (no stubs in production path).",
 
   "mcpServers": {
-    "themory": {
+    "loopmem": {
       "command": "node",
       "args": [
         "/absolute/path/to/loopmem/dist/agent-tools/cli.js",
         "mcp"
       ],
       "env": {
-        "LOOPMEM_PG_URI": "postgresql://themem:themem@localhost:5432/themem",
+        "LOOPMEM_PG_URI": "postgresql://loopmem:loopmem@localhost:5432/loopmem",
         "LOOPMEM_MCP_DEFAULT_USER_ID": "claude-code-loopmem",
         "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
         "OPENAI_CHAT_MODEL": "openai/gpt-4o-mini",

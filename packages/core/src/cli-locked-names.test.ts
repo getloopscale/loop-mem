@@ -12,7 +12,7 @@
  *
  * Closes M6 + EC-4 from `/review verbs-as-cli-fixes-cycle-1` 2026-06-04.
  *
- * @see CLAUDE.md § Locked names → `themory CLI verbs` + `themory CLI flags (stable)`
+ * @see CLAUDE.md § Locked names → `loopmem CLI verbs` + `loopmem CLI flags (stable)`
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

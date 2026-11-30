@@ -18,7 +18,7 @@
 -- permission denied" — reaparecendo um nível abaixo, no objeto que o INSERT
 -- consulta e a policy não cobre.
 --
--- A 0032 já emitiu o grant equivalente para `themory_app`; esta migration
+-- A 0032 já emitiu o grant equivalente para `loopmem_app`; esta migration
 -- alinha o papel de travessia, com a mesma forma condicional: sem o papel, nada
 -- é emitido.
 --
@@ -28,10 +28,10 @@
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'themory_worker') THEN
-        RAISE NOTICE 'themory_worker ausente: nenhum grant de sequencia emitido.';
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'loopmem_worker') THEN
+        RAISE NOTICE 'loopmem_worker ausente: nenhum grant de sequencia emitido.';
         RETURN;
     END IF;
 
-    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO themory_worker';
+    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO loopmem_worker';
 END $$;

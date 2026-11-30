@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
-    "themory": "./dist/agent-tools/cli.js"
+    "loopmem": "./dist/agent-tools/cli.js"
   },
   "exports": {
     ".": "./dist/agent-tools/cli.js"

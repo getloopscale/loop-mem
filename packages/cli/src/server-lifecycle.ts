@@ -1,5 +1,5 @@
 /**
- * @internal Server process-lifecycle for `themory server` — the listener error
+ * @internal Server process-lifecycle for `loopmem server` — the listener error
  * handler + idempotent graceful shutdown. Extracted from `run-server.ts` (SRP,
  * architecture.md § 3): composing/binding the server is one responsibility;
  * reacting to OS signals + draining resources on exit is another.
@@ -42,11 +42,11 @@ export function installServerLifecycle(deps: ServerLifecycleDeps): () => void {
   if (listener.on !== undefined) {
     listener.on('error', (err: NodeJS.ErrnoException) => {
       if (err.code === 'EADDRINUSE') {
-        process.stderr.write(`themory server: Port ${String(port)} already in use\n`);
+        process.stderr.write(`loopmem server: Port ${String(port)} already in use\n`);
         process.exit(1);
         return;
       }
-      process.stderr.write(`themory server: listen error: ${err.message}\n`);
+      process.stderr.write(`loopmem server: listen error: ${err.message}\n`);
       process.exit(1);
     });
   }

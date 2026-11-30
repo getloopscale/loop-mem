@@ -4,7 +4,7 @@
  * per plan T2.1 + SRP). Pre-T2.1, this body lived inline in `cli.ts::main()`;
  * the existing v0.3 EC-7 behavior (env-var hard-fail + dual SIGINT/SIGTERM
  * handlers + 5s shutdown timeout) is preserved verbatim. Only the call site
- * changed (now invoked via `themory mcp` OR the `themory-mcp` alias).
+ * changed (now invoked via `loopmem mcp` OR the `loopmem-mcp` alias).
  *
  * Composition root (DIP-allowed): this file wires src/local/ (pgvector +
  * LocalTransformerEmbedder + OpenAILLM real providers) into the
@@ -98,7 +98,7 @@ const REMOVED_AUTH_MODES = new Set(['api-keys', 'oidc', 'both']);
 
 function removedAuthMode(mode: string, source: string): Error {
   return new Error(
-    `themory mcp: auth mode "${mode}" (${source}) was removed from the MCP transport — API keys and ` +
+    `loopmem mcp: auth mode "${mode}" (${source}) was removed from the MCP transport — API keys and ` +
       'token introspection are no longer accepted there. Use --auth oauth with LOOPMCP_RESOURCE and ' +
       'LOOPSCALE_OAUTH_ISSUER (getloopscale/loop-runtime#477).',
   );
@@ -117,7 +117,7 @@ function hasResourceEnv(): boolean {
  * (3) `LOOPMCP_RESOURCE` presence — a server that has a resource URI is a network server
  * Fallback: `'stdio'` (embedded subprocess use case, Claude Code etc.)
  *
- * `THEMEMORY_API_KEY` used to be tier 3. API keys are no longer accepted by this transport,
+ * `LOOPMEM_API_KEY` used to be tier 3. API keys are no longer accepted by this transport,
  * so their presence says nothing about how it should listen.
  */
 function resolveTransport(opt?: RunMcpServerOptions['transport']): 'stdio' | 'streamable-http' {
@@ -161,7 +161,7 @@ function resolveTlsTerminatedUpstream(): boolean {
   const raw = process.env['LOOPMCP_TLS_TERMINATED_UPSTREAM']?.trim();
   if (raw === undefined || raw === '' || raw === 'false') return false;
   if (raw === 'true') return true;
-  throw new Error(`themory mcp: LOOPMCP_TLS_TERMINATED_UPSTREAM="${raw}" must be "true" or "false".`);
+  throw new Error(`loopmem mcp: LOOPMCP_TLS_TERMINATED_UPSTREAM="${raw}" must be "true" or "false".`);
 }
 
 /**
@@ -290,11 +290,11 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
     const pools = await openTenantScopedPools({
       pgUri,
       ...(migratePgUri !== undefined ? { migratePgUri } : {}),
-      skipMigrations: process.env['THEMEMORY_SKIP_MIGRATIONS'] === 'true',
+      skipMigrations: process.env['LOOPMEM_SKIP_MIGRATIONS'] === 'true',
       embeddingDim: embedderDim,
     });
     process.stderr.write(
-      `themory mcp: request connection contained by row-level security (role "${pools.role}").\n`,
+      `loopmem mcp: request connection contained by row-level security (role "${pools.role}").\n`,
     );
     pool = pools.pool;
   } else {
@@ -307,12 +307,12 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
       ? `OpenAIEmbedder (text-embedding-3-small, dim=${String(embedderDim)})`
       : `LocalTransformerEmbedder (Xenova MiniLM, dim=${String(embedderDim)})`;
   process.stderr.write(
-    `themory mcp: real providers wired — ${embedderLabel} + OpenAILLM via OPENAI_BASE_URL.\n`,
+    `loopmem mcp: real providers wired — ${embedderLabel} + OpenAILLM via OPENAI_BASE_URL.\n`,
   );
 
   // T3.1 — ADR D3 transport+auth disclosure (Princípio 3 auditability).
   // Suppressed when the operator was EXPLICIT (CLI flag OR scoped env) OR
-  // when LOOPMEM_MCP_QUIET=1 (EC-6 embedded-use escape). THEMEMORY_API_KEY
+  // when LOOPMEM_MCP_QUIET=1 (EC-6 embedded-use escape). LOOPMEM_API_KEY
   // is intentionally EXCLUDED from `wasExplicit` — its presence IS the
   // Tier-3 heuristic this disclosure exists to announce; including it would
   // mute the line in exactly the scenario ADR D3 requires disclosed.
@@ -335,11 +335,11 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
   if (compat === undefined && !wasExplicit && !quiet) {
     if (transport === 'streamable-http' && authMode === 'oauth') {
       process.stderr.write(
-        'themory mcp: transport=streamable-http + auth=oauth (LOOPMCP_RESOURCE present; pass --transport=stdio to override).\n',
+        'loopmem mcp: transport=streamable-http + auth=oauth (LOOPMCP_RESOURCE present; pass --transport=stdio to override).\n',
       );
     } else if (transport === 'stdio') {
       process.stderr.write(
-        'themory mcp: transport=stdio (default; set LOOPMCP_RESOURCE for the OAuth-protected HTTP transport).\n',
+        'loopmem mcp: transport=stdio (default; set LOOPMCP_RESOURCE for the OAuth-protected HTTP transport).\n',
       );
     }
   }
@@ -360,13 +360,13 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
     const compatPort = resolveCompatPort(options?.port);
     const compatHost = resolveHost(options?.host);
     process.stderr.write(
-      `themory mcp: compat=openmemory transport=sse on http://${compatHost}:${String(compatPort)}/{client}/sse/{user}\n`,
+      `loopmem mcp: compat=openmemory transport=sse on http://${compatHost}:${String(compatPort)}/{client}/sse/{user}\n`,
     );
     const handle = await connectSse({
       host: compatHost,
       port: compatPort,
       serverFactory: () =>
-        new McpServer({ name: 'themory', version: '0.3.0', memoryFactory: () => memory, toolset: 'openmemory' }),
+        new McpServer({ name: 'loopmem', version: '0.3.0', memoryFactory: () => memory, toolset: 'openmemory' }),
     });
     installShutdown(() => handle.close());
     return;
@@ -379,7 +379,7 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
   // `pool` are captured, not rebuilt.
   const makeServer = (): McpServer =>
     new McpServer({
-      name: 'themory',
+      name: 'loopmem',
       version: '0.3.0',
       memoryFactory: () => memory,
       // M4 — back explain_recall with the recall-trace store, opt-in under the same
@@ -388,7 +388,7 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
       // M14 T2.2 — back list_entities with the entity read port (pool-backed). The tracer
       // makes delete_entities' `entity_forgotten` event observable (Princípio 3); it is the
       // OTel API no-op tracer unless an SDK exporter is configured, so this is always safe.
-      memoryEntityStore: new PgMemoryEntityStore(pool, trace.getTracer('themory-memory-entity-store')),
+      memoryEntityStore: new PgMemoryEntityStore(pool, trace.getTracer('loopmem-memory-entity-store')),
     });
 
   // What SIGTERM must tear down differs per transport, and it is only known after

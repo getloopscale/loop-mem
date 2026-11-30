@@ -1,7 +1,7 @@
 /**
  *
  * @see ADR-0008 — DIP method counts (VectorStore: 13 required — 11 original +
- *   `deleteInScope` (themory-scoped-forget) + `listEpisodes` (first-class-episodes M2);
+ *   `deleteInScope` (loopmem-scoped-forget) + `listEpisodes` (first-class-episodes M2);
  *   both additive read/scoped methods on the store that owns `memories`).
  * @see ADR-0001 — upstream-shape architecture (nine-step search requires keywordSearch BM25 fallback).
  *
@@ -41,7 +41,7 @@ export interface VectorStoreResult {
    */
   readonly createdAt?: Date;
   /**
-   * themory-category-filter-server-side T3.1 — operator-supplied category tag
+   * loopmem-category-filter-server-side T3.1 — operator-supplied category tag
    * projected from the adapter's underlying store (PgvectorStore SELECTs `category`
    * column; InMemoryVectorStore reads `payload['category']`). NULL on rows
    * persisted without a category (per ADR D1 honest no-backfill).
@@ -155,7 +155,7 @@ export interface VectorStore {
   delete(vectorId: string): Promise<void>;
 
   /**
-   * Scope-checked delete (themory-scoped-forget T1.1, ADR D1): delete the row by
+   * Scope-checked delete (loopmem-scoped-forget T1.1, ADR D1): delete the row by
    * id ONLY when its `workspace_id` AND every bound scope-tier column in `filters`
    * match. Returns whether a row matched (0 → caller maps to MemoryNotFound → 404,
    * no existence leak; the non-matching row is never touched). `hard=false` is a

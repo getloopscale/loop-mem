@@ -6,7 +6,7 @@
  *
  * Env: OPENAI_API_KEY, OPENAI_CHAT_MODEL, CONSOLIDATION_WRITE_OUT (output JSON),
  * CONSOLIDATION_JUDGE_CASES (default judge-cases.json), LOOPMEM_PG_URI,
- * CONSOLIDATION_WRITE_DB (default themem_consolidation_write; dropped and recreated).
+ * CONSOLIDATION_WRITE_DB (default loopmem_consolidation_write; dropped and recreated).
  */
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -32,8 +32,8 @@ function requiredEnv(name: string): string {
 const outPath = requiredEnv('CONSOLIDATION_WRITE_OUT');
 const apiKey = requiredEnv('OPENAI_API_KEY');
 requiredEnv('OPENAI_CHAT_MODEL');
-const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://themem:themem@localhost:5442/themem';
-const dbName = process.env['CONSOLIDATION_WRITE_DB'] ?? 'themem_consolidation_write';
+const adminUri = process.env['LOOPMEM_PG_URI'] ?? 'postgresql://loopmem:loopmem@localhost:5442/loopmem';
+const dbName = process.env['CONSOLIDATION_WRITE_DB'] ?? 'loopmem_consolidation_write';
 if (!/^[a-z_][a-z0-9_]*$/.test(dbName)) throw new Error(`CONSOLIDATION_WRITE_DB must be a plain identifier, got '${dbName}'`);
 const caseFile = process.env['CONSOLIDATION_JUDGE_CASES'] ?? 'judge-cases.json';
 // Optional JSON-lines log of every LLM call (start of the system prompt, user content, answer), to see

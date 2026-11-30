@@ -21,7 +21,7 @@ import pg from 'pg';
 import { PgvectorStore, runMigrations } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_recall_scoped_exact_goal';
+const ISOLATED_DB = 'loopmem_recall_scoped_exact_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 // Many more nearer rows than the default hnsw.ef_search (40), so the lone target-scope

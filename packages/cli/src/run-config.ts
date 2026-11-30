@@ -1,11 +1,11 @@
 /**
- * `themory config` subcommand orchestrator — M25 T3.1.
+ * `loopmem config` subcommand orchestrator — M25 T3.1.
  *
  * The operator surface for the layered-config resolver:
- *   - `themory config init`          — write a skeleton `./.themory.json` (non-secret keys)
- *   - `themory config set <k> <v>`   — persist a non-secret key to the project file
- *   - `themory config get <k>`       — print a resolved value + its winning source layer
- *   - `themory config list`          — print every resolved key = value (source: layer)
+ *   - `loopmem config init`          — write a skeleton `./.loopmem.json` (non-secret keys)
+ *   - `loopmem config set <k> <v>`   — persist a non-secret key to the project file
+ *   - `loopmem config get <k>`       — print a resolved value + its winning source layer
+ *   - `loopmem config list`          — print every resolved key = value (source: layer)
  *
  * Security line (ADR-3): `set` REFUSES secret keys (env-only); `get`/`list` mask
  * secret values. Mirrors the `run-keys.ts` context/injection shape. cwd/home/env
@@ -27,9 +27,9 @@ import {
 import type { Command } from 'commander';
 
 export interface RunConfigContext {
-  /** Project working dir (holds `.themory.json`). */
+  /** Project working dir (holds `.loopmem.json`). */
   readonly cwd: string;
-  /** Home dir (holds `~/.themory/config.json`). */
+  /** Home dir (holds `~/.loopmem/config.json`). */
   readonly home: string;
   /** Env map used for resolution. */
   readonly env: Record<string, string | undefined>;
@@ -66,7 +66,7 @@ export function runConfigInit(ctx: RunConfigContext): number {
   }
   const skeleton: Record<string, unknown> = {
     _comment:
-      'themory config — non-secret keys only. Secrets (API keys / tokens / passwords) are env-only; set the environment variable instead. Precedence: defaults < this file < ~/.themory/config.json < env < CLI flags.',
+      'loopmem config — non-secret keys only. Secrets (API keys / tokens / passwords) are env-only; set the environment variable instead. Precedence: defaults < this file < ~/.loopmem/config.json < env < CLI flags.',
   };
   for (const key of nonSecretKeys()) skeleton[key] = '';
   saveProjectConfig(ctx.cwd, skeleton);
@@ -119,7 +119,7 @@ function processConfigCtx(): RunConfigContext {
 }
 
 /**
- * Register the `themory config init/set/get/list` command group on `program`.
+ * Register the `loopmem config init/set/get/list` command group on `program`.
  * Kept here (not inlined in cli.ts) so the router stays thin — the config
  * surface is one cohesive module (SRP).
  */
@@ -127,15 +127,15 @@ export function registerConfigCommand(program: Command): void {
   const config = program
     .command('config')
     .description(
-      'Manage layered config (precedence: defaults < ~/.themory/config.json < ./.themory.json < env < flags).',
+      'Manage layered config (precedence: defaults < ~/.loopmem/config.json < ./.loopmem.json < env < flags).',
     );
   config
     .command('init')
-    .description('Write a ./.themory.json skeleton (non-secret keys; refuses to overwrite).')
+    .description('Write a ./.loopmem.json skeleton (non-secret keys; refuses to overwrite).')
     .action(() => process.exit(runConfigInit(processConfigCtx())));
   config
     .command('set <key> <value>')
-    .description('Persist a non-secret key to ./.themory.json (secret keys refused — env-only).')
+    .description('Persist a non-secret key to ./.loopmem.json (secret keys refused — env-only).')
     .action((key: string, value: string) => process.exit(runConfigSet(processConfigCtx(), key, value)));
   config
     .command('get <key>')

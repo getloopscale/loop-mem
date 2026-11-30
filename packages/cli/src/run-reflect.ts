@@ -1,10 +1,10 @@
 /**
- * `themory reflect` handler — invokes Memory.scoped.reflect() and renders
+ * `loopmem reflect` handler — invokes Memory.scoped.reflect() and renders
  * the RAW `ReflectionResult` shape (3-way contract parity with MCP + REST).
  *
  * Per plan verbs-as-cli-fixes-cycle-1 § T1.2 + ADR D2. Closes F-dom-api-1
  * (CLI reflect projection broke 3-way parity vs REST: consumers piping
- * `themory reflect --json | jq .higherOrderMemories` got `null` because the
+ * `loopmem reflect --json | jq .higherOrderMemories` got `null` because the
  * projection renamed it to `derived`).
  *
  */

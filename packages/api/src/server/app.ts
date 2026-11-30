@@ -56,13 +56,13 @@ export interface CreateServerOptions {
    * middleware refuses the no-credential / verify-only DEFAULT_PRINCIPAL collapse
    * (returns 401) so a multi-tenant deployment cannot silently grant the shared
    * `default` owner workspace. Defaults to `false` (single-tenant dev unchanged);
-   * the composition root may resolve it from `THEMEMORY_REQUIRE_CREDENTIAL` via
+   * the composition root may resolve it from `LOOPMEM_REQUIRE_CREDENTIAL` via
    * {@link parseRequireCredentialEnv}.
    */
   readonly requireCredential?: boolean;
   /**
    * Optional DB liveness probe injected by the composition root (CLI's
-   * `themory server` subcommand at T2.3) without forcing `src/server/` to
+   * `loopmem server` subcommand at T2.3) without forcing `src/server/` to
    * import `pg` — DIP discipline per ADR D11 + `architecture.md § 3`.
    * Wraps a single `pool.query('SELECT 1')` in a 2s timeout (per EC-17).
    * When omitted, `GET /v1/health/db` returns 503 with `no_probe_configured`.
@@ -116,7 +116,7 @@ export interface CreateServerOptions {
    * When supplied, `GET /v1/scopes/:type/:id/entities` serves REAL entities from
    * the `entities`/`memory_entities` tables. When omitted, the handler keeps the
    * `attributed_to`-derived fallback (no regression for servers without entity
-   * linking). The composition root (CLI `themory server`) injects the
+   * linking). The composition root (CLI `loopmem server`) injects the
    * `PgMemoryEntityStore` here, mirroring the `adminApi.pool` wiring precedent.
    */
   readonly memoryEntityStore?: MemoryEntityStore;
@@ -124,15 +124,15 @@ export interface CreateServerOptions {
    * entity-relation-extraction-slice2 T3.1 (ADR D4/D6) — optional edges read port.
    * When supplied, `GET /v1/scopes/:type/:id/graph` serves REAL relation edges
    * from `entity_edges`. When omitted, `/graph` returns `{nodes, edges:[]}` (D6).
-   * The composition root (`themory server`) injects `PgMemoryGraphStore` here.
+   * The composition root (`loopmem server`) injects `PgMemoryGraphStore` here.
    */
   readonly memoryGraphStore?: MemoryGraphStore;
   /**
-   * themory-scoped-forget-and-retrieval-counter T2.4 (ADR D4 + EC-2) — optional
+   * loopmem-scoped-forget-and-retrieval-counter T2.4 (ADR D4 + EC-2) — optional
    * recall-counter read port. When supplied, `GET /v1/scopes/:type/:id/metrics`
    * serves the REAL `retrieval_api_usage` from `scope_usage_counters`. When
    * omitted, the field falls back to 0 (in-memory adapter / tests — no regression).
-   * The composition root (`themory server`) injects `PgUsageCounterStore` here,
+   * The composition root (`loopmem server`) injects `PgUsageCounterStore` here,
    * mirroring the `memoryEntityStore` wiring precedent.
    */
   readonly usageCounterStore?: UsageCounterStore;
@@ -140,7 +140,7 @@ export interface CreateServerOptions {
    * explainable-recall-read S2 (ADR D4) — optional recall-trace READ port. When
    * supplied, `GET /v1/recall-traces/:recallId` serves the dropped candidates of
    * a recall (workspace-scoped). When omitted, the route is NOT mounted (opt-in;
-   * existing deployments unaffected). The composition root (`themory server`)
+   * existing deployments unaffected). The composition root (`loopmem server`)
    * injects the same `PgRecallTraceStore` it wired for the SDK trace write,
    * mirroring the `memoryEntityStore` wiring precedent.
    */
@@ -149,7 +149,7 @@ export interface CreateServerOptions {
    * M11 T3.1 (ADR D1/D3) — optional routing-policy READ/WRITE port. When supplied,
    * `GET/PUT /v1/routing-policy` are mounted (PUT is admin-scoped); when omitted the routes
    * are NOT mounted (opt-in; existing deployments unaffected). The composition root
-   * (`themory server`) injects `PgRoutingPolicyStore`, mirroring the `recallTraceStore` precedent.
+   * (`loopmem server`) injects `PgRoutingPolicyStore`, mirroring the `recallTraceStore` precedent.
    */
   readonly routingPolicyStore?: RoutingPolicyStore;
   /**

@@ -55,7 +55,7 @@ describe.skipIf(PG_URI === '')('createIsolatedDb (T0.1)', () => {
   it('dropDb() removes the specific cloned database', async () => {
     const { uri, dropDb } = await createIsolatedDb();
     const dbName = (uri.split('/').pop() ?? '').split('?')[0] ?? '';
-    expect(dbName).toMatch(/^themem_it_/);
+    expect(dbName).toMatch(/^loopmem_it_/);
     await dropDb();
 
     const admin = new pg.Pool({ connectionString: siblingUri(PG_URI, 'postgres'), max: 1 });
@@ -64,7 +64,7 @@ describe.skipIf(PG_URI === '')('createIsolatedDb (T0.1)', () => {
       `SELECT COUNT(*)::text AS count FROM pg_database WHERE datname = $1`,
       [dbName],
     );
-    // Assert THIS test's specific DB is gone (not a global themem_it_* count,
+    // Assert THIS test's specific DB is gone (not a global loopmem_it_* count,
     // which would be polluted by other files' in-flight isolated DBs).
     expect(Number(rows[0]?.count ?? '0')).toBe(0);
   });
@@ -91,7 +91,7 @@ describe.skipIf(PG_URI === '')('createIsolatedDb — the role behind each pool (
         ).rows[0];
 
       const app = await posture(db.pool);
-      expect(app?.role).toBe('themory_app');
+      expect(app?.role).toBe('loopmem_app');
       expect(app?.superuser, 'a superuser default would make every isolation test vacuous').toBe(
         false,
       );

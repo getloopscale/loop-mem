@@ -2,7 +2,7 @@
  * Type-level shape assertion for the 12th DIP: AuthVerifier.
  *
  * @see Plan loopmem-standalone-p0 § ADR D3 (amended 2026-06-03) — Bearer auth
- *      via THEMEMORY_API_KEY with empty/whitespace fail-closed (EC-1), case-insensitive
+ *      via LOOPMEM_API_KEY with empty/whitespace fail-closed (EC-1), case-insensitive
  *      Bearer scheme per RFC 6750 (EC-2), token compared verbatim (EC-3).
  * @see Plan loopmem-standalone-p0 § T0.1 + T1.1 (BearerAuthVerifier impl).
  * @see EC-4 — verify(token) MUST length-check BEFORE crypto.timingSafeEqual to

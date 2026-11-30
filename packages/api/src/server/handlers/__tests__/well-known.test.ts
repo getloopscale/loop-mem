@@ -57,7 +57,7 @@ describe('T4.2 — /.well-known/oauth-protected-resource (RFC 9728)', () => {
       oidcDiscovery: {
         issuer: 'https://auth.example.com',
         resource: 'https://memory.example.com',
-        resourceName: 'TheMemory MCP',
+        resourceName: 'LoopMem MCP',
         scopesSupported: ['memory:read', 'memory:write', 'memory:delete', 'memory:admin'],
       },
     });
@@ -73,7 +73,7 @@ describe('T4.2 — /.well-known/oauth-protected-resource (RFC 9728)', () => {
     };
     // RFC 9728 § 2 mandatory + recommended fields.
     expect(body.resource).toBe('https://memory.example.com');
-    expect(body.resource_name).toBe('TheMemory MCP');
+    expect(body.resource_name).toBe('LoopMem MCP');
     expect(body.authorization_servers).toEqual(['https://auth.example.com']);
     expect(body.scopes_supported).toEqual([
       'memory:read',
@@ -85,15 +85,15 @@ describe('T4.2 — /.well-known/oauth-protected-resource (RFC 9728)', () => {
     expect(body.bearer_methods_supported).toContain('header');
   });
 
-  test('3. is accessible WITHOUT Bearer even when THEMEMORY_API_KEY is set (auth-exempt)', async () => {
-    process.env['THEMEMORY_API_KEY'] = 'sk-secret';
+  test('3. is accessible WITHOUT Bearer even when LOOPMEM_API_KEY is set (auth-exempt)', async () => {
+    process.env['LOOPMEM_API_KEY'] = 'sk-secret';
     try {
       const app = createServer({
         memory: stubMemory(),
         oidcDiscovery: {
           issuer: 'https://auth.example.com',
           resource: 'https://memory.example.com',
-          resourceName: 'TheMemory MCP',
+          resourceName: 'LoopMem MCP',
           scopesSupported: ['memory:read'],
         },
       });
@@ -103,7 +103,7 @@ describe('T4.2 — /.well-known/oauth-protected-resource (RFC 9728)', () => {
       expect(res.status).toBe(200);
       expect(res.status).not.toBe(401);
     } finally {
-      delete process.env['THEMEMORY_API_KEY'];
+      delete process.env['LOOPMEM_API_KEY'];
     }
   });
 });

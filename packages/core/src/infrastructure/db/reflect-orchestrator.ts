@@ -233,7 +233,7 @@ export async function runReflection(
         await recallCacheStore.invalidateScope(scope);
       } catch (err) {
         // eslint-disable-next-line no-console
-        console.error('[themory] recall-cache invalidateScope (reflect) failed:', err);
+        console.error('[loopmem] recall-cache invalidateScope (reflect) failed:', err);
       }
     }
     return result;

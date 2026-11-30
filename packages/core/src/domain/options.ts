@@ -79,7 +79,7 @@ export interface RememberOptions {
   readonly attributedTo?: string;
 
   /**
-   * themory-category-filter-server-side T1.1: operator-supplied category tag
+   * loopmem-category-filter-server-side T1.1: operator-supplied category tag
    * for downstream server-side filtering via `GET /v1/scopes/.../memories?category=X`.
    *
    * **Length contract**: MUST be 1-64 chars when supplied (ADR D3). The pipeline
@@ -185,7 +185,7 @@ export interface GetAllOptions {
   readonly includeSuperseded?: boolean;
 
   /**
-   * themory-category-filter-server-side T1.1: server-side filter — return ONLY
+   * loopmem-category-filter-server-side T1.1: server-side filter — return ONLY
    * rows whose `category` column EXACTLY equals this value.
    *
    * **Byte-equality contract (EC-4 + EC-5)**: case-sensitive; NO Unicode

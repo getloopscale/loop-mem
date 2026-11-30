@@ -1,5 +1,5 @@
 /**
- * T2.1 of themory-category-filter-server-side plan v1.2 — integration test
+ * T2.1 of loopmem-category-filter-server-side plan v1.2 — integration test
  * for migration 0014 (category text column + btree index per ADR D2).
  *
  * Verifies:
@@ -18,10 +18,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const TEST_DB = 'themem_t2_1_migration_0014';
+const TEST_DB = 'loopmem_t2_1_migration_0014';
 
 describe.skipIf(ROOT_PG_URI === '')(
-  'themory-category-filter-server-side T2.1 — migration 0014 (ADR D2 + ADR D1 + EC-11)',
+  'loopmem-category-filter-server-side T2.1 — migration 0014 (ADR D2 + ADR D1 + EC-11)',
   () => {
     const adminUri = ROOT_PG_URI.replace(/\/[^/]*$/, '/postgres');
     const testUri = ROOT_PG_URI.replace(/\/[^/]*$/, `/${TEST_DB}`);

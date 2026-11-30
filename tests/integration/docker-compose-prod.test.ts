@@ -48,22 +48,22 @@ describe.skipIf(!hasDockerCompose() || !existsSync(COMPOSE_FILE))(
       expect(result.stderr).toBe('');
     }, 15_000);
 
-    test('43. compose declares themory image with ${VERSION:-default} substitution', () => {
+    test('43. compose declares loopmem image with ${VERSION:-default} substitution', () => {
       const result = spawnSync('docker', ['compose', '-f', COMPOSE_FILE, 'config'], {
         cwd: REPO_ROOT,
         encoding: 'utf-8',
       });
       expect(result.status).toBe(0);
       // Default version interpolation must surface in resolved output.
-      // Docker Hub is now the primary registry (THEMORY_IMAGE default
-      // `getloopscale/themory:<version>`); GHCR is the documented alternative.
+      // Docker Hub is now the primary registry (LOOPMEM_IMAGE default
+      // `getloopscale/loopmem:<version>`); GHCR is the documented alternative.
       // `ghcr.io/getloopscale/loopmem` — o nome do repositorio, que e o que o `publish` empurra e o
-      // que o host de fato roda. MEDIDO: `ghcr.io/getloopscale/themory:develop` NAO existe. O Docker Hub
-      // (`getloopscale/themory`) esta dormente: nenhum irmao publica la, por falta de `DOCKERHUB_TOKEN`.
+      // que o host de fato roda. MEDIDO: `ghcr.io/getloopscale/loopmem:develop` NAO existe. O Docker Hub
+      // (`getloopscale/loopmem`) esta dormente: nenhum irmao publica la, por falta de `DOCKERHUB_TOKEN`.
       expect(result.stdout).toMatch(/getloopscale\/loopmem:\S+/);
     }, 15_000);
 
-    test('44. compose declares pgvector + themory services with healthchecks', () => {
+    test('44. compose declares pgvector + loopmem services with healthchecks', () => {
       const result = spawnSync('docker', ['compose', '-f', COMPOSE_FILE, 'config'], {
         cwd: REPO_ROOT,
         encoding: 'utf-8',
@@ -71,7 +71,7 @@ describe.skipIf(!hasDockerCompose() || !existsSync(COMPOSE_FILE))(
       expect(result.status).toBe(0);
       // Both services present.
       expect(result.stdout).toMatch(/pgvector:/);
-      expect(result.stdout).toMatch(/themory:/);
+      expect(result.stdout).toMatch(/loopmem:/);
       // Healthchecks declared for EC-41 `--wait --wait-timeout` semantics.
       const healthchecks = result.stdout.match(/healthcheck:/g) ?? [];
       expect(healthchecks.length).toBeGreaterThanOrEqual(2);

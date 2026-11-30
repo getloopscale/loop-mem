@@ -82,7 +82,7 @@ export interface SessionSummary {
  * Inherits the scope at construction time; downstream calls compose Filters from the captured scope.
  *
  * Excludes `update` (ADR-0003 ADD-only). `forget` IS available here as a
- * SUBJECT-SCOPED delete (themory-scoped-forget T1.1, ADR D1): unlike the
+ * SUBJECT-SCOPED delete (loopmem-scoped-forget T1.1, ADR D1): unlike the
  * workspace-only `Memory.forget`, this variant deletes a memory ONLY when it
  * belongs to THIS scope (cross-scope id → MemoryNotFound → 404, no existence
  * leak), so a multi-tenant gateway can delete-by-id without an O(scope)
@@ -168,7 +168,7 @@ export interface ScopedMemory {
    * (+ workspace); a cross-scope / cross-workspace / missing id throws
    * `MemoryNotFound` (→ 404 at the REST layer, never 403 — no existence leak).
    * Soft by default (`t_invalid` on the Pg runtime); `{ hard: true }` for
-   * GDPR-style physical erasure. @see ADR D1 of themory-scoped-forget plan.
+   * GDPR-style physical erasure. @see ADR D1 of loopmem-scoped-forget plan.
    */
   forget(memoryId: string, options?: ForgetOptions): Promise<void>;
 }

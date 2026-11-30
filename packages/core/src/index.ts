@@ -70,7 +70,7 @@ export type { LoggedMessage, MessageLog, MessageSearchOptions, ScoredLoggedMessa
 export { PgMemoryGraphStore } from './infrastructure/db/index.js';
 export { PgGraphExpansionStore } from './infrastructure/db/index.js';
 /**
- * themory-scoped-forget-and-retrieval-counter — default per-scope recall-counter
+ * loopmem-scoped-forget-and-retrieval-counter — default per-scope recall-counter
  * adapter backing `retrieval_api_usage`, wired under the same gate.
  *
  */
@@ -197,7 +197,7 @@ export type {
 export * from './domain/index.js';
 
 // M27 T4.1 — one-shot write-quality cleanup (reversible soft-delete of pre-fix pollution).
-// Exported so the `themory cleanup-write-quality` CLI (and any ops caller) can run it — the
+// Exported so the `loopmem cleanup-write-quality` CLI (and any ops caller) can run it — the
 // wiring-triad pillar (a) caller the review required.
 export {
   cleanupWriteQuality,

@@ -91,7 +91,7 @@ test('Memory does NOT expose update at the type level (ADR-0003 invariant)', () 
   type _ = Memory['update'];
 });
 
-test('ScopedMemory.forget is the subject-scoped delete (themory-scoped-forget T1.1, ADR D1)', () => {
+test('ScopedMemory.forget is the subject-scoped delete (loopmem-scoped-forget T1.1, ADR D1)', () => {
   expectTypeOf<ScopedMemory['forget']>().parameters.toEqualTypeOf<[string, ForgetOptions?]>();
   expectTypeOf<ScopedMemory['forget']>().returns.resolves.toEqualTypeOf<void>();
 });

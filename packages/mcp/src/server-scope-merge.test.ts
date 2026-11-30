@@ -42,7 +42,7 @@ function toolsCallHandler(server: McpServer): ToolsCallHandler {
 async function scopeAtBackend(outer: ScopedContext): Promise<ScopedContext | undefined> {
   let seen: ScopedContext | undefined;
   const server = new McpServer({
-    name: 'themory',
+    name: 'loopmem',
     version: 'test',
     memoryFactory: () => {
       seen = getScope();

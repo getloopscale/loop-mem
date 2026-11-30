@@ -149,7 +149,7 @@ export interface Filters {
    */
   readonly excludeSuperseded?: boolean;
   /**
-   * themory-category-filter-server-side T1.1: server-side category filter.
+   * loopmem-category-filter-server-side T1.1: server-side category filter.
    * When set (non-empty), list/recall return ONLY rows where `category = :category`
    * (exact byte equality; case-sensitive; NULL rows do NOT match — SQL three-valued
    * logic — per ADR D5 + EC-9).

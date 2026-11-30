@@ -53,5 +53,5 @@ entity+attribute, not only when their embeddings are ≥0.9-similar. Filed as a 
 - Model `openai/gpt-4o-mini`, a small/cheap model → NOT leaderboard-comparable to any published figure.
 - N=12 deterministic subset; per-type cells are single/low-count; the judge is non-deterministic enough
   to flip a same-answer verdict (see `8a2466db`). Both fixes ON; baseline had both OFF.
-- Run date 2026-07-25; isolated DB `themem_e2e_qa` (dropped after). Cost ~US$ few cents.
+- Run date 2026-07-25; isolated DB `loopmem_e2e_qa` (dropped after). Cost ~US$ few cents.
 - Reproduce: `.env.local` with an OpenRouter key + `pnpm --filter loopmem-eval eval:e2e-qa`.

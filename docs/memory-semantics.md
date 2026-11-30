@@ -85,7 +85,7 @@ source expiry; inaccessible or expired sources cannot create new derived context
 
 Deduplication and retries preserve the persisted deadline. Once an expired occurrence is
 reasserted, its old version is closed at its expiry and a new version is inserted. Expiration
-normally retains historical rows. `themory worker --purge-expired` optionally deletes them
+normally retains historical rows. `loopmem worker --purge-expired` optionally deletes them
 physically, making historical reads of those rows unavailable.
 
 ```ts

@@ -36,7 +36,7 @@ if (PG_URI === undefined || PG_URI === '') {
     let db: IsolatedDb;
 
     beforeAll(async () => {
-      vi.stubEnv('THEMEMORY_API_KEY', undefined);
+      vi.stubEnv('LOOPMEM_API_KEY', undefined);
       db = await createIsolatedDb();
       await db.setupPool.query("INSERT INTO workspaces (id, name) VALUES ('reset-ws', 'Reset') ON CONFLICT DO NOTHING");
     }, 30_000);

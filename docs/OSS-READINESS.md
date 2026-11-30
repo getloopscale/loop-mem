@@ -71,14 +71,14 @@ the numbers. They were removed. Two reasons, and the second matters more than th
    claim, and a claim that cannot be defended is worse than no claim.
 
 The generator that produced them (`packages/eval/scripts/aggregate-longmemeval.py`) was rewritten
-to emit TheMemory's own measurement only — otherwise the next run would recreate the report.
+to emit LoopMem's own measurement only — otherwise the next run would recreate the report.
 
 The project's own LongMemEval measurements (M21–M24) survive in `docs/benchmarks/`, now stating
 plainly that they are not comparable to any published leaderboard figure.
 
 ### The README comparison table
 
-`## How it compares` scored TheMemory against three named projects. It was replaced by
+`## How it compares` scored LoopMem against three named projects. It was replaced by
 `## What's distinctive`, which describes this project's own capabilities.
 
 The removed table was, in fairness, an honest one — sourced per project, explicitly marked as a
@@ -115,8 +115,8 @@ longer exists.
 ## What was deliberately kept
 
 **`openmemory` — 134 mentions, all intentional.** This is not a leak. It is the name of a
-third-party MCP tool surface that TheMemory implements for interoperability
-(`themory mcp --compat openmemory`, Roadmap Item 26), so that clients already wired to that
+third-party MCP tool surface that LoopMem implements for interoperability
+(`loopmem mcp --compat openmemory`, Roadmap Item 26), so that clients already wired to that
 surface work against this server unchanged. The flag is a locked name; removing the term would
 break the feature and every consumer depending on it. Naming another project in order to
 interoperate with it is nominative use, and it is the correct thing to do here.
@@ -190,7 +190,7 @@ back exactly what the rewrite took out. The authoritative list lives in the audi
 (`.claude/check-licence-evidence.db`, gitignored) and in the replacement file used for the run.
 
 `openmemory` was preserved deliberately — it is a locked name and a shipped interop surface
-(`themory mcp --compat openmemory`); removing it would break the feature. `compromise` was
+(`loopmem mcp --compat openmemory`); removing it would break the feature. `compromise` was
 preserved as a declared npm dependency.
 
 Two things were preserved by precision rather than by luck: `São Paulo` (1107 lines, a city name

@@ -29,7 +29,7 @@ import type { Embedder, Memory } from 'loopmem/contract';
 // NOTE: `LocalTransformerEmbedder` (@xenova/transformers) and `OpenAILLM` (openai)
 // are backed by OPTIONAL dependencies. They are dynamically imported inside
 // `wireMemoryFromPool` (the single construction site) so that merely importing
-// this module — e.g. when `themory --help` loads the CLI router — does NOT pull
+// this module — e.g. when `loopmem --help` loads the CLI router — does NOT pull
 // the heavy optional-dep graph. The deps load only when a Memory is actually
 // built (mcp / server / verb handlers at runtime).
 import { Pool } from 'pg';
@@ -239,7 +239,7 @@ export async function wireMemoryFromPool(pool: Pool): Promise<Memory> {
 
 /**
  * @internal Lazily construct the selected embedder (imports only the chosen
- * backend). Exported (M13 T3.2) so `themory reextract` composes the SAME
+ * backend). Exported (M13 T3.2) so `loopmem reextract` composes the SAME
  * provider tuple as server/MCP without duplicating the lazy-import logic —
  * NOT part of the public `loopmem/agent-tools` API surface.
  */

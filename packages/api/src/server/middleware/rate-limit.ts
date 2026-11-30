@@ -3,8 +3,8 @@
  * red-team-full-system-fixes-cycle-1.
  *
  * Single-process; resets on restart. Configurable via env:
- * - THEMORY_RATE_LIMIT_WRITES (default 30/min)
- * - THEMORY_RATE_LIMIT_READS  (default 100/min)
+ * - LOOPMEM_RATE_LIMIT_WRITES (default 30/min)
+ * - LOOPMEM_RATE_LIMIT_READS  (default 100/min)
  *
  * EC-1: IPv6 key normalization — strips `::ffff:` prefix so
  * `::ffff:127.0.0.1` and `127.0.0.1` map to the same bucket.
@@ -23,7 +23,7 @@ function parseEnvLimit(envKey: string, fallback: number): number {
   const n = Number(raw);
   if (!Number.isFinite(n) || n <= 0 || !Number.isInteger(n)) {
     process.stderr.write(
-      `[themory] WARN: ${envKey}=${raw} is invalid; falling back to ${String(fallback)}\n`,
+      `[loopmem] WARN: ${envKey}=${raw} is invalid; falling back to ${String(fallback)}\n`,
     );
     return fallback;
   }
@@ -105,8 +105,8 @@ function extractKey(c: { req: { header: (name: string) => string | undefined; ra
 
 export function rateLimitMiddleware(kind: 'write' | 'read'): MiddlewareHandler {
   const limit = kind === 'write'
-    ? parseEnvLimit('THEMORY_RATE_LIMIT_WRITES', DEFAULT_WRITES)
-    : parseEnvLimit('THEMORY_RATE_LIMIT_READS', DEFAULT_READS);
+    ? parseEnvLimit('LOOPMEM_RATE_LIMIT_WRITES', DEFAULT_WRITES)
+    : parseEnvLimit('LOOPMEM_RATE_LIMIT_READS', DEFAULT_READS);
   const limiter = new SlidingWindowRateLimiter(limit);
 
   return async (c, next) => {

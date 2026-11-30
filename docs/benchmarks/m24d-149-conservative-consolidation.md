@@ -1,9 +1,9 @@
 # M24 + #149 bench — knowledge-update FIXED, reflect no longer crushes recall
 
-Real-LLM e2e-qa run (LongMemEval harness → TheMemory) with **all three fixes** on:
+Real-LLM e2e-qa run (LongMemEval harness → LoopMem) with **all three fixes** on:
 `#148` (honest judge guard) + `#149` (conservative consolidation prompt) + M24 bounded
 consolidation. `E2E_QA_REFLECT=1`, N=12 deterministic subset, `openai/gpt-4o-mini` via
-OpenRouter, isolated DB `themem_e2e_qa` (dropped after), key gitignored + deleted.
+OpenRouter, isolated DB `loopmem_e2e_qa` (dropped after), key gitignored + deleted.
 Run 2026-07-25.
 
 ## Headline — an HONEST number (the old 91.7% was a judge illusion)

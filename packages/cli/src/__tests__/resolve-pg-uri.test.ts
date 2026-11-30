@@ -1,7 +1,7 @@
 /**
  * M25 T3.2 RED — real-consumer LOOPMEM_PG_URI resolution via loadConfig.
  *
- * `themory server` resolves the DB URI through the layered resolver (wiring the
+ * `loopmem server` resolves the DB URI through the layered resolver (wiring the
  * resolver into a real caller, DoD bullet 3). Back-compat is the load-bearing
  * assertion: an env-only deployment MUST resolve to the exact same URI as before
  * (env wins over any file per ADR-2).

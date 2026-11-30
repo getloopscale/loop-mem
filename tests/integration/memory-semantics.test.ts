@@ -17,8 +17,8 @@ const embedder: Embedder = { embed: async () => vector, embedBatch: async (texts
 
 describe.skipIf(!process.env['LOOPMEM_PG_URI'])('memory evidence and session lifecycle on Postgres', () => {
   // The REST cases run the server with no credential configured (single-tenant default
-  // workspace). A developer .env that defines THEMEMORY_API_KEY must not turn them into 401s.
-  beforeEach(() => { vi.stubEnv('THEMEMORY_API_KEY', undefined); });
+  // workspace). A developer .env that defines LOOPMEM_API_KEY must not turn them into 401s.
+  beforeEach(() => { vi.stubEnv('LOOPMEM_API_KEY', undefined); });
   afterEach(() => { vi.unstubAllEnvs(); });
   let db: IsolatedDb;
   let memory: Memory;
@@ -37,7 +37,7 @@ describe.skipIf(!process.env['LOOPMEM_PG_URI'])('memory evidence and session lif
     await db.setupPool.query(`CREATE TABLE wishlist (
       item_id text PRIMARY KEY, user_id text NOT NULL, item_name text NOT NULL
     )`);
-    await db.setupPool.query('GRANT SELECT, INSERT ON wishlist TO themory_app');
+    await db.setupPool.query('GRANT SELECT, INSERT ON wishlist TO loopmem_app');
   });
   afterAll(async () => { if (db !== undefined) await db.dropDb(); });
 

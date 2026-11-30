@@ -7,30 +7,30 @@
 import './cli-preload.js';
 
 /**
- * CLI router for `themory` — consolidated multi-subcommand entry per
+ * CLI router for `loopmem` — consolidated multi-subcommand entry per
  * Roadmap Item 18 + plan T2.1.
  *
  * Subcommands (4):
- *  - `themory mcp`     — start MCP server (T2.2; alias `themory-mcp` per EC-27)
- *  - `themory server`  — start REST server (T2.3 — stub at T2.1)
- *  - `themory migrate` — run pending Drizzle migrations (T2.4 — stub at T2.1)
- *  - `themory health`  — DI graph + DB ping readiness check (T2.5 — stub at T2.1)
+ *  - `loopmem mcp`     — start MCP server (T2.2; alias `loopmem-mcp` per EC-27)
+ *  - `loopmem server`  — start REST server (T2.3 — stub at T2.1)
+ *  - `loopmem migrate` — run pending Drizzle migrations (T2.4 — stub at T2.1)
+ *  - `loopmem health`  — DI graph + DB ping readiness check (T2.5 — stub at T2.1)
  *
- * EC-27 backward-compat alias (`themory-mcp` → `themory mcp`):
- * When the bin entry is invoked via the legacy `themory-mcp` basename
+ * EC-27 backward-compat alias (`loopmem-mcp` → `loopmem mcp`):
+ * When the bin entry is invoked via the legacy `loopmem-mcp` basename
  * (detected via regex on `process.argv[1]`), the router emits a one-time
  * DEPRECATED stderr warning and rewrites `process.argv` to insert `mcp` as
  * the first positional, so commander dispatches to `.command('mcp')` as if
- * the user typed `themory mcp` directly. Regex covers `.js`, `.mjs`, `.cjs`
+ * the user typed `loopmem mcp` directly. Regex covers `.js`, `.mjs`, `.cjs`
  * and pathless invocations from npm exec / npx / direct paths.
  *
  * EC-29 absorption — `process.argv.splice(2, 0, 'mcp')` mutates the
  * process-global argv before commander parses it. Idempotent-guarded:
- * if `process.argv[2] === 'mcp'` already (user typed `themory-mcp mcp`
+ * if `process.argv[2] === 'mcp'` already (user typed `loopmem-mcp mcp`
  * explicitly), the splice is SKIPPED to avoid double-injection producing
- * `['themory-mcp', 'mcp', 'mcp']`.
+ * `['loopmem-mcp', 'mcp', 'mcp']`.
  *
- * EC-28 — `package.json#bin` maps BOTH `themory` and `themory-mcp` to this
+ * EC-28 — `package.json#bin` maps BOTH `loopmem` and `loopmem-mcp` to this
  * same compiled entry (`./dist/agent-tools/cli.js`); the alias detection
  * here is the only behavior switch.
  *
@@ -65,7 +65,7 @@ import { runRemember } from './run-remember.js';
 import { runServer } from './run-server.js';
 import type { RunServerOptions } from './run-server.js';
 
-const ALIAS_PATTERN = /themory-mcp(?:\.(?:js|mjs|cjs|ts))?$/;
+const ALIAS_PATTERN = /loopmem-mcp(?:\.(?:js|mjs|cjs|ts))?$/;
 
 export function detectMcpAlias(argv1: string | undefined): boolean {
   if (typeof argv1 !== 'string') return false;
@@ -147,7 +147,7 @@ export function buildProgram(): Command {
 
   const program = new Command();
   program
-    .name('themory')
+    .name('loopmem')
     .description('loopmem CLI — managed three-tier memory layer')
     .version(CLI_VERSION);
 
@@ -165,7 +165,7 @@ export function buildProgram(): Command {
     process.exit(err.exitCode);
   });
 
-  // EC-5 absorption — URL parser shared by `themory server` AND `themory mcp` for --issuer.
+  // EC-5 absorption — URL parser shared by `loopmem server` AND `loopmem mcp` for --issuer.
   const parseIssuerUrl = (raw: string): string => {
     try {
       new URL(raw);
@@ -245,8 +245,8 @@ export function buildProgram(): Command {
     .description('Start the REST API server on PORT (default 8080).')
     .option('--port <number>', 'Port to bind (1..65535)', parseIntInRange('--port', 1, 65_535))
     .option('--host <address>', 'Bind host (default 0.0.0.0)')
-    .option('--issuer <url>', 'OIDC issuer URL for RFC 7662 introspection (or env THEMORY_OIDC_ISSUER)', parseIssuerUrl)
-    .option('--client-id <id>', 'OIDC client_id (or env THEMORY_OIDC_CLIENT_ID). Secret env-only via THEMORY_OIDC_CLIENT_SECRET (ADR D4)')
+    .option('--issuer <url>', 'OIDC issuer URL for RFC 7662 introspection (or env LOOPMEM_OIDC_ISSUER)', parseIssuerUrl)
+    .option('--client-id <id>', 'OIDC client_id (or env LOOPMEM_OIDC_CLIENT_ID). Secret env-only via LOOPMEM_OIDC_CLIENT_SECRET (ADR D4)')
     .action(async (opts: { port?: number; host?: string; issuer?: string; clientId?: string }) => {
       const options: RunServerOptions = {
         ...(opts.port !== undefined ? { port: opts.port } : {}),
@@ -308,13 +308,13 @@ export function buildProgram(): Command {
       process.exit(exitCode);
     });
 
-  // ─── Camada 2 admin: `themory keys ...` per plan loopmem-faang-auth-lifecycle T2.3 ───
-  // Hits the admin REST surface (T2.1) at $THEMORY_BASE_URL (default localhost:3000)
-  // using $THEMEMORY_API_KEY for Bearer auth. Caller's responsibility to point
+  // ─── Camada 2 admin: `loopmem keys ...` per plan loopmem-faang-auth-lifecycle T2.3 ───
+  // Hits the admin REST surface (T2.1) at $LOOPMEM_BASE_URL (default localhost:3000)
+  // using $LOOPMEM_API_KEY for Bearer auth. Caller's responsibility to point
   // these at an admin-scoped key OR the env-bootstrap token (ADR D7).
   const buildKeysCtx = () => ({
-    baseUrl: process.env['THEMORY_BASE_URL'] ?? 'http://localhost:3000',
-    bearerToken: process.env['THEMEMORY_API_KEY'] ?? '',
+    baseUrl: process.env['LOOPMEM_BASE_URL'] ?? 'http://localhost:3000',
+    bearerToken: process.env['LOOPMEM_API_KEY'] ?? '',
   });
 
   const keys = program
@@ -365,7 +365,7 @@ export function buildProgram(): Command {
       process.exit(code);
     });
 
-  // ─── M25: `themory config init/set/get/list` (layered config) ────────────
+  // ─── M25: `loopmem config init/set/get/list` (layered config) ────────────
   // Registered via a helper in run-config.ts so the router stays thin (SRP).
   registerConfigCommand(program);
 
@@ -522,15 +522,15 @@ export function buildProgram(): Command {
 }
 
 export async function main(argv: readonly string[] = process.argv): Promise<void> {
-  // EC-27 backward-compat alias: themory-mcp → themory mcp.
+  // EC-27 backward-compat alias: loopmem-mcp → loopmem mcp.
   // Order is load-bearing per SEPA iter 9 MAJOR — warning to stderr FIRST so
   // users see the deprecation EVERY invocation regardless of parse outcome,
   // then argv splice, then commander dispatch.
   const live = argv as string[];
   if (detectMcpAlias(live[1])) {
     process.stderr.write(
-      'DEPRECATED: `themory-mcp` is an alias for `themory mcp` and will be removed in v1.0. ' +
-        'Update your scripts to invoke `themory mcp` directly.\n',
+      'DEPRECATED: `loopmem-mcp` is an alias for `loopmem mcp` and will be removed in v1.0. ' +
+        'Update your scripts to invoke `loopmem mcp` directly.\n',
     );
     const shimmed = applyAliasArgvShim(live);
     if (shimmed !== live) process.argv = shimmed;
@@ -542,19 +542,19 @@ export async function main(argv: readonly string[] = process.argv): Promise<void
 
 // Invoke when executed directly as the bin entry. Matches three forms:
 //  - `node dist/agent-tools/cli.js` (raw build artifact)
-//  - `themory` / `themory.cmd` (PATH-resolved bin, npm-installed)
-//  - `themory-mcp` (alias bin per EC-27/28 — handled inside main())
+//  - `loopmem` / `loopmem.cmd` (PATH-resolved bin, npm-installed)
+//  - `loopmem-mcp` (alias bin per EC-27/28 — handled inside main())
 // Skip when imported as a module (e.g., from unit tests).
 const isDirectInvocation =
   typeof process !== 'undefined' &&
   typeof process.argv[1] === 'string' &&
-  /(?:agent-tools[\\/]cli\.(?:js|ts)|themory(?:-mcp)?(?:\.(?:js|mjs|cjs|cmd))?)$/.test(
+  /(?:agent-tools[\\/]cli\.(?:js|ts)|loopmem(?:-mcp)?(?:\.(?:js|mjs|cjs|cmd))?)$/.test(
     process.argv[1],
   );
 
 if (isDirectInvocation) {
   main().catch((err: unknown) => {
-    process.stderr.write(`themory CLI failed: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.stderr.write(`loopmem CLI failed: ${err instanceof Error ? err.message : String(err)}\n`);
     process.exit(1);
   });
 }

@@ -26,7 +26,7 @@ import { runMigrations } from 'loopmem';
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
 const OPENROUTER_KEY =
   process.env['OPENROUTER_KEY'] ?? process.env['OPENROUTER_API_KEY'] ?? '';
-const ISOLATED_DB = 'themem_adapters_e2e_smoke';
+const ISOLATED_DB = 'loopmem_adapters_e2e_smoke';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 
 // Demo env-shift mirror: promote OpenRouter key to OPENAI_API_KEY +

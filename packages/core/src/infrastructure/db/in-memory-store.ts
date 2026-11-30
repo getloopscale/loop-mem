@@ -102,7 +102,7 @@ function matchesFilters(payload: Payload, filters: Filters | undefined, includeI
   if (filters.kind !== undefined && payload['kind'] !== filters.kind) {
     return false;
   }
-  // themory-category-filter-server-side T3.1 / EC-3 — empty-string filter
+  // loopmem-category-filter-server-side T3.1 / EC-3 — empty-string filter
   // normalizes to no-filter at the store boundary so in-memory + pgvector +
   // LocalScopedMemory all share identical semantic. The generic loop below
   // would otherwise treat filters.category='' as "filter for rows where
@@ -297,7 +297,7 @@ export class InMemoryVectorStore implements VectorStore {
     return true;
   }
 
-  /** Scope-checked delete (themory-scoped-forget T1.1). In-memory has no
+  /** Scope-checked delete (loopmem-scoped-forget T1.1). In-memory has no
    *  `t_invalid`, so soft and hard both physically remove once the row's
    *  workspace + every bound scope-tier column match `filters`. Returns whether
    *  a row matched (mirrors PgvectorStore.deleteInScope; cross-scope → false). */
@@ -335,7 +335,7 @@ export class InMemoryVectorStore implements VectorStore {
       }
       // dashboard-memories-tab-standardization T2.2 — project createdAt so
       // consumers (LocalScopedMemory.getAll) honor real row-temporal truth.
-      // themory-category-filter-server-side T3.1 — project category from payload
+      // loopmem-category-filter-server-side T3.1 — project category from payload
       // so consumers reading VectorStoreResult.category (top-level) get the same
       // value as those reading payload.category (EC-12 dual-pathway symmetry).
       const rawCategory = row.payload['category'];

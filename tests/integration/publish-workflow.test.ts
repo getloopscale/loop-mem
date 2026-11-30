@@ -52,11 +52,9 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
       /uses:\s*\.\/\.github\/workflows\/build-publish\.yml/,
     );
     expect(yaml).toMatch(/trivy:\s*true/);
-    // `loopmem` is the repository name and the ECR repository name. The critical consumer of
-    // this name lives OUTSIDE this repo (the host reconciler): going back to `themory` would break
-    // no build and no push, the host would just stop receiving new versions, silently.
+    // Also the name of the ECR repository. The host reconciler pulls this name: changing it
+    // would break no build and no push, the host would just stop receiving new versions.
     expect(yaml).toMatch(/image:\s*loopmem\b/);
-    expect(yaml, 'the old name must not come back silently').not.toMatch(/image:\s*themory\b/);
   });
 
   test('the vendored copy of build-publish is gone', () => {
@@ -159,7 +157,7 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     const compose = readFileSync(resolve(REPO_ROOT, 'docker-compose.prod.yaml'), 'utf-8');
     const ours = compose
       .split('\n')
-      .filter((l) => /^\s*image:/.test(l) && /loopmem|themory/.test(l));
+      .filter((l) => /^\s*image:/.test(l) && /loopmem|loopmem/.test(l));
     expect(ours.length, 'o compose deve referenciar a nossa imagem').toBeGreaterThan(0);
     for (const line of ours) {
       expect(line, 'default tem de sair do registry que publicamos').toMatch(

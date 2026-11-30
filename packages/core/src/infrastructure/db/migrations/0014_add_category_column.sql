@@ -1,4 +1,4 @@
--- T2.1 / ADR D2 + EC-11 + ADR D1 — themory-category-filter-server-side:
+-- T2.1 / ADR D2 + EC-11 + ADR D1 — loopmem-category-filter-server-side:
 -- promote `category` to a first-class top-level column on the memories table
 -- with a btree index for O(log n) server-side filter queries via the T4.1
 -- REST handler (`GET /v1/scopes/{type}/{id}/memories?category=X`).

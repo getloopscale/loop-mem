@@ -18,7 +18,7 @@ import { createLocalMemory, PgvectorStore, runMigrations } from 'loopmem';
 import type { Embedder, LLM, Memory } from 'loopmem';
 
 const ROOT_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_skills_cross_repo_goal';
+const ISOLATED_DB = 'loopmem_skills_cross_repo_goal';
 const PG_URI = ROOT_PG_URI.replace(/\/[^/]*$/, `/${ISOLATED_DB}`);
 const DIM = 8;
 

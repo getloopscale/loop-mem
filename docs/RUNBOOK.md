@@ -6,7 +6,7 @@ Consolidated operational runbooks. Each section is a self-contained recovery pro
 
 # Runbook — Roll back v0.4b eviction schema
 
-> **Audience:** on-call operator running TheMemory at scale who needs to revert the v0.4b forgetting-pipeline schema additions (migrations `0003_eviction_columns.sql` + `0004_eviction_half_life_trigger.sql` + the v0.4b-fixes `0005_eviction_partial_indexes.sql` + `0006_drop_dead_index_columns.sql`).
+> **Audience:** on-call operator running LoopMem at scale who needs to revert the v0.4b forgetting-pipeline schema additions (migrations `0003_eviction_columns.sql` + `0004_eviction_half_life_trigger.sql` + the v0.4b-fixes `0005_eviction_partial_indexes.sql` + `0006_drop_dead_index_columns.sql`).
 >
 > **Scope:** local Postgres + pgvector runtime (the `loopmem` v0.4b shipped surface). Cloud-managed runtime (v0.5+) is out of scope here.
 >

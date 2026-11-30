@@ -1,8 +1,8 @@
 /**
  * The admin key API and API-key authentication, run as the role production runs as.
  *
- * `themory server` refuses to boot on a superuser (0032 + the request-pool guard), so
- * in production every admin route and every credential lookup runs as `themory_app`:
+ * `loopmem server` refuses to boot on a superuser (0032 + the request-pool guard), so
+ * in production every admin route and every credential lookup runs as `loopmem_app`:
  * NOSUPERUSER, NOBYPASSRLS, subject to the FORCE ROW LEVEL SECURITY policies on
  * `workspaces` and `workspace_users`. Those policies admit a row only when
  * `app.workspace_id` names its workspace.
@@ -48,7 +48,7 @@ interface MintedKey {
 }
 
 if (PG_URI === undefined || PG_URI === '') {
-  describe.skip('admin keys as themory_app (LOOPMEM_PG_URI not set)', () => {
+  describe.skip('admin keys as loopmem_app (LOOPMEM_PG_URI not set)', () => {
     test('placeholder', () => {
       /* no-op */
     });

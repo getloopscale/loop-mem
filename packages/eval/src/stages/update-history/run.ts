@@ -11,7 +11,7 @@
  * `UPDATE_HISTORY_SUPERSEDE=0` turns supersession on write off, which leaves every value current.
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (chat calls, e.g. a cost proxy), LOOPMEM_PG_URI,
- * UPDATE_HISTORY_OUTPUT (path), UPDATE_HISTORY_CASES (file name in this directory, default histories.json), UPDATE_HISTORY_DB (default themem_update_history; dropped and
+ * UPDATE_HISTORY_OUTPUT (path), UPDATE_HISTORY_CASES (file name in this directory, default histories.json), UPDATE_HISTORY_DB (default loopmem_update_history; dropped and
  * recreated), UPDATE_HISTORY_SUPERSEDE (default 1), UPDATE_HISTORY_PEOPLE (optional cap, for a
  * smoke run), UPDATE_HISTORY_REPETITIONS (default 3).
  */
@@ -57,7 +57,7 @@ function requiredEnv(name: string): string {
 const here = dirname(fileURLToPath(import.meta.url));
 const apiKey = requiredEnv('OPENAI_API_KEY');
 const output = resolve(requiredEnv('UPDATE_HISTORY_OUTPUT'));
-const dbName = process.env['UPDATE_HISTORY_DB'] ?? 'themem_update_history';
+const dbName = process.env['UPDATE_HISTORY_DB'] ?? 'loopmem_update_history';
 if (!/^[a-z_][a-z0-9_]*$/u.test(dbName)) throw new Error(`UPDATE_HISTORY_DB must be a plain identifier, got '${dbName}'`);
 const supersede = process.env['UPDATE_HISTORY_SUPERSEDE'] !== '0';
 const repetitions = Number(process.env['UPDATE_HISTORY_REPETITIONS'] ?? '3');

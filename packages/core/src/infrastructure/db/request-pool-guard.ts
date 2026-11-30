@@ -75,7 +75,7 @@ export function requestPostureRefusal(posture: RequestPosture): string | undefin
     `a conexão de requisição autentica como "${posture.role}", que ${motivo} — e nesse papel ` +
     'a segurança de linha da migration 0029 NÃO VALE: `FORCE ROW LEVEL SECURITY` é ignorado, ' +
     'o `WITH CHECK` não recusa nada, e um vazamento entre inquilinos não produziria erro algum. ' +
-    'Aponte LOOPMEM_PG_URI para um papel de aplicação (`themory_app`) criado com ' +
+    'Aponte LOOPMEM_PG_URI para um papel de aplicação (`loopmem_app`) criado com ' +
     'NOSUPERUSER NOBYPASSRLS e com os privilégios que a migration 0032 concede. ' +
     'No compose local, `dev/roles.sql` já o cria.'
   );

@@ -37,7 +37,7 @@ Há **três populações distintas** com o mesmo prefixo, e revogar na errada n�
 |---|---|---|
 | Cliente | dashboard do control plane | control plane |
 | Platform-admin | bootstrap | `DELETE /v1/admin/keys/{id}` |
-| Por tenant | TheMemory, a pedido do gateway | `DELETE /v1/admin/keys/{id}` |
+| Por tenant | LoopMem, a pedido do gateway | `DELETE /v1/admin/keys/{id}` |
 
 O servidor guarda **hash SHA-256**, não o valor — então não há como recuperar uma chave
 perdida, só cunhar outra. Isso é por design.

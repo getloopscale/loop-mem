@@ -5,7 +5,7 @@ Each input is one run's JSONL (one ExampleResult per line, with `correct`,
 `questionType`, `ingestErrors`). Emits per-run + across-run mean/std, per-type
 breakdown, and an honest ingestError tally.
 
-This reports TheMemory's OWN measurement only. It deliberately emits no
+This reports LoopMem's OWN measurement only. It deliberately emits no
 comparison against another system: a cross-system number is meaningless without
 the same model, the same dataset and the same judge. Incomplete or degraded runs
 are explicitly marked invalid and never presented as a full benchmark score.
@@ -24,7 +24,7 @@ CAVEATS = [
     "published leaderboard figure produced with a different model.",
     "- **Judge:** the judge is STRICT (#148 abstention-is-miss guard short-circuits before the "
     "LLM judge), which LOWERS the number relative to a lenient judge.",
-    "- **Pipeline:** this measures *TheMemory's* extraction/retrieval on LongMemEval. It says "
+    "- **Pipeline:** this measures *LoopMem's* extraction/retrieval on LongMemEval. It says "
     "nothing about any other system.",
     "- **Integrity:** a run is valid only when it contains all 500 unique examples and has zero "
     "ingestion, reflection, or pipeline errors.",
@@ -95,14 +95,14 @@ def _header_block(runs: list[dict], overalls: list[float], metadata: dict[str, s
     else:
         variant_note = "**Variant note:** dataset variant is not identified; do not compare this result with published LongMemEval results."
     return [
-        f"# TheMemory — LongMemEval {variant} reproduction\n",
+        f"# LoopMem — LongMemEval {variant} reproduction\n",
         f"- Dataset: **{dataset_file}** · variant: **{variant}** · SHA-256: **{dataset_sha256}**. {variant_note}\n",
         f"- Runs: **{len(runs)}** · questions/run: **{runs[0]['total']}** · model/provider: "
         f"**{model} / {provider}** · embedder: **{embedder}** · reflection: **{reflection}** · "
         f"top-k: **{top_k}** · turn cap: **{turn_cap}** · concurrency: **{concurrency}**.\n",
         f"- Run integrity: **{'VALID' if valid else 'INVALID'}** "
         f"(each run must contain exactly 500 unique examples and zero stage errors).\n",
-        f"- **TheMemory overall on variant {variant} (diagnostic if invalid): {fmt_mean_std(overalls)}** "
+        f"- **LoopMem overall on variant {variant} (diagnostic if invalid): {fmt_mean_std(overalls)}** "
         f"(per-run: {', '.join(f'{o:.1f}%' for o in overalls)}).\n",
         f"- Ingest errors across all runs: **{sum(r['ingest_errors'] for r in runs)}** "
         f"· Other stage-error examples: **{sum(r['other_stage_errors'] for r in runs)}** "

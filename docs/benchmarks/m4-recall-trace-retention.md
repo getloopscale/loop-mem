@@ -1,6 +1,6 @@
 # Benchmark — M4 recall-trace retention + write overhead
 
-**Date:** 2026-07-20 · **Target:** real `ankane/pgvector:v0.5.1` (local `themem_pgvector`) · **Runs:** 3 each (mean ± stddev).
+**Date:** 2026-07-20 · **Target:** real `ankane/pgvector:v0.5.1` (local `loopmem_pgvector`) · **Runs:** 3 each (mean ± stddev).
 **Harness:** `tests/integration/recall-trace/retention.bench.test.ts` (vitest, real DB).
 
 ## Results
@@ -28,7 +28,7 @@
 ## Reproduction
 
 ```bash
-LOOPMEM_PG_URI="postgresql://themem:themem@localhost:5432/themem" \
+LOOPMEM_PG_URI="postgresql://loopmem:loopmem@localhost:5432/loopmem" \
   npx vitest run --config vitest.integration.config.ts recall-trace/retention.bench --reporter=verbose
 # look for the [BENCH] lines
 ```

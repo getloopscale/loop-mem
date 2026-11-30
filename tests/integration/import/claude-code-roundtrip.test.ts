@@ -1,5 +1,5 @@
 /**
- * M12 T3.1 — THE GOAL TEST: `themory import claude-code` idempotent round-trip on real pgvector.
+ * M12 T3.1 — THE GOAL TEST: `loopmem import claude-code` idempotent round-trip on real pgvector.
  *
  * A temp Claude-Code-shaped source (3 memory nodes, 1 secret-bearing) is imported (`--commit`)
  * against a real `createServer` app backed by ankane/pgvector:
@@ -36,7 +36,7 @@ if (PG_URI === undefined || PG_URI === '') {
     });
   });
 } else {
-  describe('M12 T3.1 — themory import claude-code idempotent round-trip (real pgvector)', () => {
+  describe('M12 T3.1 — loopmem import claude-code idempotent round-trip (real pgvector)', () => {
     let pool: pg.Pool;
     let dropDb: () => Promise<void>;
     let memory: Memory;
@@ -92,7 +92,7 @@ if (PG_URI === undefined || PG_URI === '') {
       const items = plan.items;
 
       // First commit — through the SHIPPED CLI layer (F-tests-3: main() with injected argv), the
-      // exact surface `themory import claude-code --commit` drives.
+      // exact surface `loopmem import claude-code --commit` drives.
       const prevUrl = process.env['LOOPMEM_MIGRATE_URL'];
       const prevUser = process.env['LOOPMEM_MIGRATE_USER_ID'];
       process.env['LOOPMEM_MIGRATE_URL'] = endpoint;

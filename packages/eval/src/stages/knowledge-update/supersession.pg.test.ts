@@ -30,7 +30,7 @@ import {
 } from './supersession-support.js';
 
 const ADMIN_PG_URI = process.env['LOOPMEM_PG_URI'] ?? '';
-const ISOLATED_DB = 'themem_m23_knowledge_update';
+const ISOLATED_DB = 'loopmem_m23_knowledge_update';
 const DIM = 384;
 
 function isolatedUri(): string {

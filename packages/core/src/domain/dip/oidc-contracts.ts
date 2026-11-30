@@ -82,7 +82,7 @@ export interface OidcDiscoveryConfig {
    */
   readonly resource: string;
   /**
-   * Human-friendly resource label shown in client UIs (e.g., "TheMemory MCP").
+   * Human-friendly resource label shown in client UIs (e.g., "LoopMem MCP").
    * RFC 9728 § 2.4 (recommended).
    */
   readonly resourceName?: string;

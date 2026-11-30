@@ -1,11 +1,11 @@
 /**
- * e2e-qa — LongMemEval-inspired 4-phase QA harness wired to TheMemory.
+ * e2e-qa — LongMemEval-inspired 4-phase QA harness wired to LoopMem.
  *
  * Uses the benchmark's session-history/answer/judge structure, with a
  * LoopScale-specific extractor, retriever, answer prompt and judge prompt. This is
  * a diagnostic harness, not a verbatim reproduction of the official protocol;
  * scores must not be presented as directly comparable leaderboard results.
- * The memory layer is TheMemory
+ * The memory layer is LoopMem
  * (`createLocalMemory` + real pgvector + LocalTransformerEmbedder + OpenAILLM
  * harness. See this stage's README section.
  *
@@ -23,7 +23,7 @@
  *
  * Run (key-gated — SKIPs cleanly without a key or the dataset):
  *   # .env.local: OPENAI_API_KEY=... + OPENAI_CHAT_MODEL=gpt-4o-mini-2024-07-18
- *   export LOOPMEM_PG_URI=postgresql://themem:themem@localhost:5442/themem
+ *   export LOOPMEM_PG_URI=postgresql://loopmem:loopmem@localhost:5442/loopmem
  *   pnpm --filter loopmem-eval eval:e2e-qa
  */
 import { appendFileSync, existsSync } from 'node:fs';
@@ -58,8 +58,8 @@ import { assessRunIntegrity, describeIngestError, failedResult, report, type Exa
 
 const ADMIN_PG_URI =
   process.env['LOOPMEM_PG_URI'] ??
-  'postgresql://themem:themem@localhost:5442/themem';
-const ISOLATED_DB = process.env['E2E_QA_DB'] ?? 'themem_e2e_qa'; // overridable → distinct DB per run
+  'postgresql://loopmem:loopmem@localhost:5442/loopmem';
+const ISOLATED_DB = process.env['E2E_QA_DB'] ?? 'loopmem_e2e_qa'; // overridable → distinct DB per run
 // Answer again over a database an earlier run already ingested: no re-creation, no ingestion.
 // Recall and answering can then be compared without the extraction noise of a second ingest.
 const REUSE_DB = process.env['E2E_QA_REUSE_DB'] === '1';

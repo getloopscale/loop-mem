@@ -21,7 +21,7 @@ describe.skipIf(PG_URI === undefined || PG_URI === '')('persist failure cause ov
   let db: IsolatedDb;
 
   beforeAll(async () => {
-    vi.stubEnv('THEMEMORY_API_KEY', undefined);
+    vi.stubEnv('LOOPMEM_API_KEY', undefined);
     db = await createIsolatedDb();
   }, 30_000);
   afterAll(async () => { vi.unstubAllEnvs(); await db.dropDb(); });
