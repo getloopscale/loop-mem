@@ -126,7 +126,7 @@ docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgresql://loopmem:loopmem@host.docker.internal:5432/loopmem \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 On Linux, replace `host.docker.internal` with the host IP or run both containers on one Docker
@@ -358,13 +358,13 @@ This exposes the OpenMemory tool surface — `add_memories` · `search_memory` �
 ## Docker
 
 ```bash
-docker pull ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+docker pull ghcr.io/getloopscale/loopmem:0.1.0-alpha
 
 docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgres://... \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 > The currently published tag is `0.1.0-alpha`; release tags are published to GHCR by CI on each version tag. The default image bundles the local embedder (Xenova/ONNX) — set `LOOPMEM_EMBEDDER=openai` to use the OpenAI embedding API instead (no on-device model, no HuggingFace download at runtime).
@@ -375,7 +375,7 @@ Distroless Node 22 image — ~170 MB compressed (what the registry reports) and 
 # Apply migrations (or `health`) against the distroless image
 docker run --rm --entrypoint /nodejs/bin/node \
   -e LOOPMEM_PG_URI=postgres://... \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
 ```
 
 ## CI/CD
@@ -383,7 +383,7 @@ docker run --rm --entrypoint /nodejs/bin/node \
 Every published image is **cosign-signed (keyless)** and ships an **SBOM + SLSA provenance** — so you can verify what you pull. Images publish to GHCR automatically on each version tag. The signing identity is the org's shared build workflow:
 
 ```sh
-cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
+cosign verify ghcr.io/getloopscale/loopmem:<tag> \
   --certificate-identity-regexp '^https://github\.com/getloopscale/loop-runtime/\.github/workflows/build-publish\.yml@' \
   --certificate-github-workflow-repository getloopscale/loop-mem \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
@@ -391,8 +391,8 @@ cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
 
 | Trigger | Channel | Result |
 |---|---|---|
-| push to `develop` | preview | `ghcr.io/getloopscale/loop-mem:develop` (+ `:develop-<short>`) — **cosign-signed** + SBOM/SLSA |
-| semver tag `v*` | release | `ghcr.io/getloopscale/loop-mem:<version>` — **cosign-signed** + SBOM/SLSA attestations |
+| push to `develop` | preview | `ghcr.io/getloopscale/loopmem:develop` (+ `:develop-<short>`) — **cosign-signed** + SBOM/SLSA |
+| semver tag `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **cosign-signed** + SBOM/SLSA attestations |
 | manual dispatch | smoke | same build as `develop`, **cosign-signed** (signing is unconditional) |
 
 > **Image renamed (2026-07-28): `loopmem` → `loopmem`.** The image now carries the repository
@@ -407,7 +407,7 @@ cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
 
 > **Namespace changed (2026-07-27).** Images used to publish to `ghcr.io/getloopscale/loopmem`. The
 > repository moved to the `getloopscale` organization, and a workflow run there cannot push to the
-> previous account's namespace, so new images go to `ghcr.io/getloopscale/loop-mem`. **The old package
+> previous account's namespace, so new images go to `ghcr.io/getloopscale/loopmem`. **The old package
 > was not deleted** — historical tags (e.g. `:0.27.0`) remain pullable from the old path. What the
 > old path no longer receives is new builds, so pin to `ghcr.io/getloopscale/...` going forward.
 
