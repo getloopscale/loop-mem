@@ -1,5 +1,5 @@
 /**
- * Postbuild — rewrite `loopscale-*` workspace path-aliases in the emitted
+ * Postbuild — rewrite `loopmem*` workspace path-aliases in the emitted
  * `dist/**` artifacts to RELATIVE specifiers pointing at the co-compiled dist
  * output.
  *
@@ -18,7 +18,7 @@
  * (`packages/mcp/src/server.js`). The co-compiled `dist/mcp/src/*.js` is orphaned.
  *
  * This script bridges that gap deterministically (no extra dependency, matching
- * the existing inline-node postbuild idiom): every `loopscale-*` specifier in the
+ * the existing inline-node postbuild idiom): every `loopmem*` specifier in the
  * emitted dist `.js` and `.d.ts` files is rewritten to a relative path that
  * resolves to the compiled dist file.
  *
@@ -52,7 +52,7 @@ const PREFIX = {
   'loopmem/llms/': 'core/src/infrastructure/llms/',
 };
 
-/** Resolve a `loopscale-*` specifier to its dist-root-relative `.js` target, or null. */
+/** Resolve a `loopmem*` specifier to its dist-root-relative `.js` target, or null. */
 function resolveTarget(spec) {
   if (Object.prototype.hasOwnProperty.call(EXACT, spec)) return EXACT[spec];
   for (const [pfx, dir] of Object.entries(PREFIX)) {
@@ -78,7 +78,8 @@ function* walk(dir) {
 
 // Matches the quoted specifier in: import ... from '<spec>'; export ... from '<spec>';
 // import('<spec>'); — captures the quote char and the specifier.
-const SPEC_RE = /(from\s*|import\s*\(\s*)(['"])(loopscale\/[^'"]+)\2/g;
+// A workspace specifier is `loopmem`, `loopmem-<package>` or either with a subpath.
+const SPEC_RE = /(from\s*|import\s*\(\s*)(['"])(loopmem(?:-[a-z-]+)?(?:\/[^'"]+)?)\2/g;
 
 let filesChanged = 0;
 let rewrites = 0;
@@ -106,7 +107,13 @@ for (const file of walk(DIST)) {
 }
 
 if (unresolved > 0) {
-  console.error(`rewrite-dist-aliases: ${unresolved} unresolved loopscale specifier(s) — failing build (fail-loud).`);
+  console.error(`rewrite-dist-aliases: ${unresolved} unresolved workspace specifier(s) — failing build (fail-loud).`);
+  process.exit(1);
+}
+if (rewrites === 0) {
+  // The dist CLI imports workspace packages, so a build that rewrote nothing left every one of
+  // them pointing at TypeScript source: `node dist/agent-tools/cli.js` then dies at import.
+  console.error('rewrite-dist-aliases: no workspace specifier was found in dist. The pattern no longer matches the package names; failing build.');
   process.exit(1);
 }
 console.error(`rewrite-dist-aliases: rewrote ${rewrites} specifier(s) across ${filesChanged} file(s).`);
