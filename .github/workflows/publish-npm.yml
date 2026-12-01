@@ -46,19 +46,23 @@ jobs:
   # Aqui é o oposto — uma versão NOVA apontando para código ANTIGO publica sem conflito
   # e vira `latest` no registry, sem sinal algum. Release de npm sai do head de `main`.
   #
-  # Usa a API de compare em vez de `git merge-base`: dispensa clonar o histórico só para
-  # responder sim/não, e roda em segundos.
+  # A posicao vem de git (`scripts/release-position.sh`), nao da API de compare do GitHub:
+  # o runner do forge da empresa nao tem `gh` nem API do GitHub, e o guard saia com 127 la.
   guard-release-on-main:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: A tag esta no head de main?
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         env:
-          GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          STATUS="$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${SHA}" --jq .status)"
+          STATUS="$(sh scripts/release-position.sh "${SHA}" origin/main)"
           echo "posicao de ${SHA} em relacao a main: ${STATUS}"
           case "${STATUS}" in
             identical)

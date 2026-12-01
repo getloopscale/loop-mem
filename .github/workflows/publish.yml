@@ -84,10 +84,10 @@ jobs:
   # a work branch or a fork merge and publishing `:latest` from it. The release cycle contract
   # (`develop → main` by PR, tag on the merge) was DISCIPLINE, not enforcement.
   #
-  # Uses the API instead of `git merge-base`: no checkout needed (the full history of this repo is
-  # expensive to fetch just to answer yes/no) and it runs in seconds.
+  # The position comes from git (`scripts/release-position.sh`), not from the GitHub compare API:
+  # the company forge's runner has no `gh` and no GitHub API, and the guard exited 127 there.
   #
-  # `compare/main...<sha>` returns the commit's position RELATIVE to main:
+  # The script prints the commit's position RELATIVE to main:
   #   identical -> the tag is exactly the head of main           (ok)
   #   behind    -> the tag is an ancestor of main; main moved on  (ok — it was promoted)
   #   ahead     -> the tag has commits main does not have         (NOT promoted)
@@ -95,14 +95,18 @@ jobs:
   guard-release-on-main:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Is the tag on main?
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         env:
-          GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          STATUS="$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${SHA}" --jq .status)"
+          STATUS="$(sh scripts/release-position.sh "${SHA}" origin/main)"
           echo "position of ${SHA} relative to main: ${STATUS}"
           case "${STATUS}" in
             identical|behind)
