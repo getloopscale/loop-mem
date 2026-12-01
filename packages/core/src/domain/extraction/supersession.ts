@@ -2,7 +2,8 @@
  * Supersession on write (ADR-0029), decided by the update judge (ADR-0036).
  *
  * Each new fact is compared with each existing memory shown for the write, one pair per judge
- * call. When the judge says the later note replaces the earlier one, the earlier of the two ends
+ * call. When the judge says the later note replaces the earlier one, and the pair is not two
+ * facts of different individuals (#252), the earlier of the two ends
  * at the instant the later one began (#253): an existing memory that is older than the new fact is
  * ended by it, and a new fact that arrives after a newer value of the same thing is stored as
  * already ended. A replaced memory is never deleted: the store sets its `t_invalid`, so
@@ -17,6 +18,8 @@ import { emitEvent } from '../memory-event.js';
 import type { MemoryItem } from '../memory-item.js';
 import type { Filters } from '../scope.js';
 
+import { ownerOf, sameOwner } from './fact-owner.js';
+import { nameSetsDiffer } from './name-difference.js';
 import { differentPeriods } from './period-anchor.js';
 import { judgeUpdate } from './update-judge.js';
 
@@ -28,8 +31,29 @@ export interface SupersessionResult {
   readonly history: readonly HistoryBatchRecord[];
 }
 
+/**
+ * The pairs, by index, that two readings agree are facts of different individuals (#252): the two
+ * notes name different people or things beyond a swapped value, and each note, read on its own,
+ * belongs to a different owner. The owner is asked only where the names differ. An owner that
+ * could not be read counts as no agreement.
+ */
+export async function pairsOfDifferentIndividuals(
+  llm: LLM,
+  pairs: readonly (readonly [string, string])[],
+  tracer: Tracer | undefined,
+): Promise<ReadonlySet<number>> {
+  const suspect = pairs.map(([first, second], index) => ({ first, second, index })).filter(({ first, second }) => nameSetsDiffer(first, second));
+  const texts = [...new Set(suspect.flatMap(({ first, second }) => [first, second]))];
+  const owners = new Map((await inBatches(texts, JUDGE_CONCURRENCY, (text) => ownerOf(llm, text, tracer))).map((owner, index) => [texts[index] as string, owner]));
+  return new Set(suspect.filter(({ first, second }) => {
+    const mine = owners.get(first) ?? null;
+    const theirs = owners.get(second) ?? null;
+    return mine !== null && theirs !== null && !sameOwner(mine, theirs);
+  }).map(({ index }) => index));
+}
+
 /** Judge calls of one write that run at the same time. */
-const JUDGE_CONCURRENCY = 8;
+export const JUDGE_CONCURRENCY = 8;
 
 interface Candidate {
   readonly id: string;
@@ -63,7 +87,7 @@ async function currentCandidates(
   return candidates;
 }
 
-async function inBatches<T, R>(items: readonly T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
+export async function inBatches<T, R>(items: readonly T[], size: number, work: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = [];
   for (let start = 0; start < items.length; start += size) {
     results.push(...await Promise.all(items.slice(start, start + size).map(work)));
@@ -116,7 +140,16 @@ export async function judgeSupersessions(
     const arriving = { text: memory.text, saidAt: at };
     return newIsEarlier ? judgeUpdate(llm, arriving, existing, tracer) : judgeUpdate(llm, existing, arriving, tracer);
   });
-  const replaced = pairs.filter((_, index) => verdicts[index] === 'replaces');
+  const judgedReplaced = pairs.filter((_, index) => verdicts[index] === 'replaces');
+  // The judge also says "replaces" for the same kind of fact about someone else (#252). Two
+  // readings that fail in different places have to agree before a pair it would end is kept:
+  // the two notes name different people or things beyond a swapped value, and each note, read on
+  // its own, is the fact of a different individual. The second reading is asked only where the
+  // first one fires. An owner that could not be read counts as no agreement, and the note ends.
+  const declinedAt = await pairsOfDifferentIndividuals(llm, judgedReplaced.map(({ memory, candidate }) => [memory.text, candidate.text] as const), tracer);
+  const declined = new Set(judgedReplaced.filter((_, index) => declinedAt.has(index)));
+  if (declined.size > 0) emitEvent(tracer, 'update_declined', { reason: 'different_owner', count: declined.size });
+  const replaced = judgedReplaced.filter((pair) => !declined.has(pair));
   emitEvent(tracer, 'update_judged', { pairs: pairs.length, replaced: replaced.length });
 
   for (const memory of memories) {

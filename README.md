@@ -103,7 +103,7 @@ For exact application records, contextual evidence, and asynchronous session ext
 | | Version | Why |
 |---|---|---|
 | Node.js | ≥ 20 | Runtime |
-| PostgreSQL | ≥ 14 with [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Storage and vector search — the default image is `ankane/pgvector:v0.5.1` |
+| PostgreSQL | ≥ 14 with [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Storage and vector search. The compose file and CI use `pgvector/pgvector:0.8.7-pg18` |
 | An LLM API key | — | Fact extraction and reflection. Any OpenAI-compatible endpoint works via `OPENAI_BASE_URL` |
 | An embedder | — | On-device by default (no key needed); OpenAI embeddings optional — see [Quickstart](#quickstart) |
 
@@ -111,10 +111,12 @@ For exact application records, contextual evidence, and asynchronous session ext
 
 ## Quickstart
 
-> **How this ships today.** Two different artifacts. The **SDK** is on npm —
-> `npm install loopmem`. The **server, MCP server and `loopmem` CLI** ship in the
+> **How this ships today.** The **server, MCP server and `loopmem` CLI** ship in the
 > **Docker image**; there is no npm binary for them, so `npx loopmem` does not exist.
-> Run them from the image, or from a clone — see [Contributing](#contributing).
+> The **SDK is not on npm right now**: the `loopmem` name holds a `0.0.1` placeholder
+> with no functionality (checked 2026-12-01), so `npm install loopmem` does not give you
+> the SDK. Build it from a clone (`packages/core`) until a release is published. Run the
+> server from the image, or from a clone. See [Contributing](#contributing).
 
 ```bash
 # 1. Start Postgres + pgvector
@@ -126,7 +128,7 @@ docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgresql://loopmem:loopmem@host.docker.internal:5432/loopmem \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 On Linux, replace `host.docker.internal` with the host IP or run both containers on one Docker
@@ -211,7 +213,7 @@ Built on [Hono](https://hono.dev) with auto-generated [OpenAPI 3.1](https://swag
 
 ### Accountable forgetting (opt-in)
 
-Every recall discards candidates — sub-threshold matches, redundant near-duplicates. The *reason* is normally lost. When you enable tracing (`LOOPMEM_RECALL_TRACE=true`), each recall persists one row per **dropped** candidate with its full score breakdown (semantic / bm25 / entity / composite / threshold) and the drop reason (`semantic_gate` / `sub_threshold` / `nan` / `mmr_redundant`), keyed by the `recallId` the recall response returns:
+Every recall discards candidates — sub-threshold matches, redundant near-duplicates. The *reason* is normally lost. When you enable tracing (`LOOPMEM_RECALL_TRACE=true`), each recall persists one row per **dropped** candidate with its full score breakdown (semantic / bm25 / entity / composite / threshold) and the drop reason (`semantic_gate` / `sub_threshold` / `nan` / `mmr_redundant` / `superseded_recency` / `below_top_k`), keyed by the `recallId` the recall response returns:
 
 ```bash
 # recall returns a recallId in its envelope …
@@ -358,13 +360,13 @@ This exposes the OpenMemory tool surface — `add_memories` · `search_memory` �
 ## Docker
 
 ```bash
-docker pull ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+docker pull ghcr.io/getloopscale/loopmem:0.1.0-alpha
 
 docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgres://... \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 > The currently published tag is `0.1.0-alpha`; release tags are published to GHCR by CI on each version tag. The default image bundles the local embedder (Xenova/ONNX) — set `LOOPMEM_EMBEDDER=openai` to use the OpenAI embedding API instead (no on-device model, no HuggingFace download at runtime).
@@ -375,7 +377,7 @@ Distroless Node 22 image — ~170 MB compressed (what the registry reports) and 
 # Apply migrations (or `health`) against the distroless image
 docker run --rm --entrypoint /nodejs/bin/node \
   -e LOOPMEM_PG_URI=postgres://... \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
 ```
 
 ## CI/CD
@@ -383,7 +385,7 @@ docker run --rm --entrypoint /nodejs/bin/node \
 Every published image is **cosign-signed (keyless)** and ships an **SBOM + SLSA provenance** — so you can verify what you pull. Images publish to GHCR automatically on each version tag. The signing identity is the org's shared build workflow:
 
 ```sh
-cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
+cosign verify ghcr.io/getloopscale/loopmem:<tag> \
   --certificate-identity-regexp '^https://github\.com/getloopscale/loop-runtime/\.github/workflows/build-publish\.yml@' \
   --certificate-github-workflow-repository getloopscale/loop-mem \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
@@ -391,25 +393,9 @@ cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
 
 | Trigger | Channel | Result |
 |---|---|---|
-| push to `develop` | preview | `ghcr.io/getloopscale/loop-mem:develop` (+ `:develop-<short>`) — **cosign-signed** + SBOM/SLSA |
-| semver tag `v*` | release | `ghcr.io/getloopscale/loop-mem:<version>` — **cosign-signed** + SBOM/SLSA attestations |
+| push to `develop` | preview | `ghcr.io/getloopscale/loopmem:develop` (+ `:develop-<short>`) — **cosign-signed** + SBOM/SLSA |
+| semver tag `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **cosign-signed** + SBOM/SLSA attestations |
 | manual dispatch | smoke | same build as `develop`, **cosign-signed** (signing is unconditional) |
-
-> **Image renamed (2026-07-28): `loopmem` → `loopmem`.** The image now carries the repository
-> name, matching every sibling project (`looptrace`, `looprag`, `loopdb`).
->
-> **The old path stops resolving — repoint now.** An earlier revision of this note claimed the old
-> tags stayed pullable. That was wrong, and measuring it corrected the record: after the rename,
-> `ghcr.io/getloopscale/loopmem` resolves no tag at all — not `:develop`, not `:0.56.0`, not `:0.27.0`.
-> The dev host proved it in production, failing every reconcile for 26 minutes until it was
-> repointed. If you pin the old path, pin a **digest** you already hold locally; a tag there will
-> not resolve.
-
-> **Namespace changed (2026-07-27).** Images used to publish to `ghcr.io/getloopscale/loopmem`. The
-> repository moved to the `getloopscale` organization, and a workflow run there cannot push to the
-> previous account's namespace, so new images go to `ghcr.io/getloopscale/loop-mem`. **The old package
-> was not deleted** — historical tags (e.g. `:0.27.0`) remain pullable from the old path. What the
-> old path no longer receives is new builds, so pin to `ghcr.io/getloopscale/...` going forward.
 
 Every build runs a **Trivy gate** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
 SHA-pinned in the reusable): the job fails on any fixable CRITICAL/HIGH CVE in the image, so a
@@ -556,15 +542,16 @@ deployment. LoopMem itself is
 | — | OpenMemory MCP-shape compatibility (drop-in over SSE) | **Shipped** |
 | — | Selectable embedder (`LOOPMEM_EMBEDDER` local / OpenAI) | **Shipped** |
 | v1.0 | Contract stable / production-ready | In progress |
-| — | Agentic tool-use + injection/command safety sandbox | Planned |
-| — | Layered config + `loopmem config` subcommand | Planned |
-| — | Optional cross-encoder reranker (`Reranker` DIP) | Planned |
-| — | Embedder registry + additional providers | Planned |
-| v2.0 | Adaptive retrieval + graph backend | Planned |
+| — | Skill execution in an isolated sandbox (opt-in, `LOOPMEM_SKILL_EXECUTION=true`) | **Shipped** |
+| — | Layered config + `loopmem config` subcommand | **Shipped** |
+| — | Optional reranker (`Reranker` DIP, `loopmem/reranker-local`) | **Shipped** |
+| — | Embedder registry + Ollama, Voyage and Google providers | **Shipped** |
+| — | Adaptive retrieval (`loopmem/adaptive-local`) | **Shipped** |
+| — | External graph-database backend | Removed 2026-07-10: the entity graph stays in Postgres |
 
 ## Status
 
-> **Pre-release — and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. The SDK is on npm at `0.2.0`; the contract is not frozen yet, so treat minor versions as breaking. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it — we would just rather say that plainly than print a badge we can't defend yet.
+> **Pre-release, and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. The SDK is not on npm right now (the name holds a placeholder; see [Quickstart](#quickstart)), and the contract is not frozen yet, so treat minor versions as breaking. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it; we would just rather say that plainly than print a badge we can't defend yet.
 
 ## Support
 

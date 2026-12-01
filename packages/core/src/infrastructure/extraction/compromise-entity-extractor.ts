@@ -10,6 +10,8 @@
  * in the write pipeline.
  *
  */
+import { createRequire } from 'node:module';
+
 import type { EntityExtractor, EntityType, ExtractedEntity } from '../../domain/dip/entity-extractor.js';
 import { isEntityNoise } from '../../domain/extraction/entity-noise-filter.js';
 import { detectInputLanguage } from '../../domain/extraction/language.js';
@@ -65,9 +67,10 @@ export interface CompromiseEntityExtractorDeps {
 
 function defaultLoadNlp(): NlpFactory | undefined {
   try {
-    // Lazy, optional: absence degrades to regex-only (no hard dependency).
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod: unknown = require('compromise');
+    // Lazy, optional: absence degrades to regex-only (no hard dependency). The package is
+    // CommonJS and this module is an ES module, which has no `require` of its own: a bare
+    // call threw, was caught, and the extractor ran on word pairs in every published build (#243).
+    const mod: unknown = createRequire(import.meta.url)('compromise');
     const factory = (mod as { default?: unknown }).default ?? mod;
     return typeof factory === 'function' ? (factory as NlpFactory) : undefined;
   } catch {
@@ -79,8 +82,13 @@ function isMeaningful(name: string): boolean {
   return name.trim().length >= MIN_NAME_LENGTH;
 }
 
+/** An English possessive marker at the end of a name: `'s`, `’s`, or the bare apostrophe after s. */
+const TRAILING_POSSESSIVE = /(?:['’]s|(?<=s)['’])$/u;
+
 function pushUnique(acc: Map<string, ExtractedEntity>, type: EntityType, raw: string): void {
   let name = raw.trim();
+  // "Ottoline's" and "Ottoline" are one person; with the marker kept they became two nodes (#323).
+  if (type !== 'QUOTED') name = name.replace(TRAILING_POSSESSIVE, '');
   if (!isMeaningful(name)) return; // EC-2 drop guard
   // Trim function-word edges + drop predicate/clause fragments ("is a", "on the",
   // "project uses", "and commutes", "the machine learning engineer"→"machine learning
@@ -149,8 +157,9 @@ function extractProper(
       const tok = tokens[i] ?? '';
       // Unicode-aware: keep ANY-script letters (don't strip diacritics — "São" must
       // not become "So") and treat any uppercase letter as a capital ("José", "Über").
-      const bare = tok.replace(/[^\p{L}'-]/gu, '');
-      const isCap = /^\p{Lu}[\p{L}'-]+$/u.test(bare);
+      // The typographic apostrophe is kept like the straight one: dropping it turned "Marigold’s" into "Marigolds".
+      const bare = tok.replace(/[^\p{L}'’-]/gu, '');
+      const isCap = /^\p{Lu}[\p{L}'’-]+$/u.test(bare);
       const isGlue = run.length > 0 && PROPER_GLUE.has(bare.toLowerCase());
       if (isCap) {
         if (run.length === 0) runStartIdx = i;
@@ -195,7 +204,8 @@ function extractNlpDerived(
 /** NLP nouns() with crash isolation — shared by the compound + noun paths (hook: no dup blocks). */
 function safeNouns(text: string, nlp: NlpFactory): string[] {
   try {
-    return nlp(text).nouns().out('array');
+    // A phrase at the end of a sentence comes with its full stop ("wasps.").
+    return nlp(text).nouns().out('array').map((phrase) => phrase.replace(/[.,;:!?]+$/u, ''));
   } catch {
     return [];
   }

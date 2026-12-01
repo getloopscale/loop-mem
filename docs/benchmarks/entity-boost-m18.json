@@ -14,10 +14,10 @@
   },
   "k": 1,
   "precisionAtK": {
-    "withoutBoost": 0.2,
+    "withoutBoost": 0.88,
     "withBoost": 1
   },
-  "delta": 0.8,
+  "delta": 0.12,
   "recallSetChurn": 0,
   "recallSetChurnSensitive": {
     "threshold": 0.8,
@@ -34,7 +34,7 @@
   ],
   "boostedCandidateCount": 25,
   "latencyMsPerQuery": {
-    "withoutBoost": 38.61,
-    "withBoost": 67.92
+    "withoutBoost": 11.41,
+    "withBoost": 11.95
   }
 }

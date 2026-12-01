@@ -25,6 +25,9 @@ export const MEMORY_EVENTS = [
   'persist_fallback',
   'history_persisted',
   'entity_linked',
+  // A fact was linked to entities its scope already had and its text names, though the
+  // extraction call returned none for it (#243). Attributes `{links}`.
+  'entity_linked_by_name',
   'messages_saved',
   // principles-alignment-hardening T1.1 — Princípio 3 IGNORE auditability per
   // ADR D2: fires when PgvectorStore.insert's ON CONFLICT branch UPDATEs an
@@ -141,6 +144,11 @@ export const MEMORY_EVENTS = [
   // (embed: the messages were logged without embeddings, findable by their words only; ADR-0031).
   'message_log_failed',
   'memory_superseded',
+  // The judge said "replaces" and two readings agree that the notes are facts of different
+  // individuals; both stay (#252). Attributes `{reason, count}`.
+  'update_declined',
+  // Whose fact a note is could not be read; its pairs are decided as before.
+  'fact_owner_failed',
   'supersession_rejected',
   'supersession_skipped',
   'supersession_failed',
@@ -260,6 +268,10 @@ export const MEMORY_EVENTS = [
   // boundary. Attributes `{scope_tier, promoted_count}`. Princípio 3 — every promotion
   // (a governed placement decision) is observable. @see CLAUDE.md § IMPORTANTE Princípio 3
   'consolidation_promoted',
+  // #255: candidates the promotion policy looked at and left in the session, one event per
+  // reason (`below_threshold`, `expired`). Attributes `{scope_tier, reason, count, threshold,
+  // max_distinct_source_count}`. A decision not to promote is as visible as a promotion.
+  'consolidation_promotion_skipped',
   // M10 (scope-aware recall reweight, T3.1) — the opt-in scopeAwareReweight stage
   // re-ordered the threshold-survivor pool by scope-of-origin (session recency-boost,
   // global stability-boost) before top-K. Attributes `{scope_tier, reweighted_count}`.
@@ -279,6 +291,31 @@ export const MEMORY_EVENTS = [
   'extraction_evidence_downgraded',
   // A fact written about `user` got back the person its own relation names (#257).
   'extraction_subject_restored',
+  // A fact named the speaker with a translated word and got the token `user` back (#258).
+  // Attributes `{restored}`.
+  'extraction_speaker_token_restored',
+  // A Portuguese fact written as "user pai" got its word order back, "O pai de user" (#307).
+  // Attributes `{restored}`.
+  'extraction_possessive_order_restored',
+  // A write carried only reference material, so nothing was extracted (ADR-0039).
+  'extraction_reference_only',
+  // A fact labeled temporary or tentative whose source names no day or moment was stored with
+  // no expiry. Attributes `{durability}`.
+  'short_lived_kept_without_expiry',
+  // The evidence of one fact was malformed and was repaired or dropped; the fact was kept (#277).
+  'extraction_evidence_invalid',
+  // The second look at an empty extraction found facts the author states about themself (#282).
+  'extraction_stated_check_recovered',
+  // That second look failed or returned a malformed response; nothing was recovered.
+  'extraction_stated_check_failed',
+  // The second look at an empty extraction found a lasting decision the author is still weighing (#306).
+  'extraction_weighing_check_recovered',
+  // That second look failed or returned a malformed response; nothing was recovered.
+  'extraction_weighing_check_failed',
+  // A physical delete took the summaries derived from the memory with it (migration 0039).
+  'forget_reached_derived',
+  // A fact written about `user` got the name of the author the caller gave for its message (#244).
+  'extraction_author_named',
   // ADR-0035: a draft the extractor labeled temporary or tentative is stored, not dropped.
   'extraction_short_lived_kept',
   // ADR-0035: the date of a fact's event was counted in code from its quote.

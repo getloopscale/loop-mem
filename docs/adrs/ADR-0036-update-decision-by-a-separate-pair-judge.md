@@ -135,3 +135,123 @@ Limits of this result:
   Measured and rejected for now: 21 wrong endings of 160 with a small model.
 - One judge call over the whole list. Measured on development data and rejected.
 - Leave both values and let the reader decide by date. Measured and rejected (H195, H196).
+
+## Amendment (2026-11-14): measured limits of the judge
+
+Later sets, written for the cases the approval set did not have, show two kinds of pair the judge
+gets wrong (#252). All figures are Observed with `gpt-4o-mini`, three runs, on sets kept in
+`packages/eval/src/stages/update-decision/` and `update-history/`.
+
+- The same attribute of another person. "The user's insurer is A" followed by "the user's aunt's
+  insurer is B": the judge ends the first fact in 37 to 50 of 96 runs across three independent sets.
+- Two values in tension that can both hold. The judge ends the first in 46 to 87 of 96 runs.
+- Updates and corrections are still found: 95 to 100% in every set.
+
+End to end, on 16 histories of 36 dated messages (176 questions, `topK` 5, one reader):
+
+| Question | Ending on write | `supersedeOnWrite: false` |
+|---|---|---|
+| The user's current value (192) | 170 | 90 |
+| A relative's value of the same attribute (144) | 61 | 123 |
+| A relative's current value (48) | 46 | 24 |
+| A fact that never changes (144) | 134 | 132 |
+
+Ending on write stays the default. It gives the reader the current value far more often than
+leaving every value with its date, and a reader given the whole history does no better (162 of
+192). Its cost is the second row: the relative's fact was in the recall result in 72 of 144 runs.
+
+What was tried and not adopted, each against criteria fixed before the run:
+
+- A second call that describes the pair, as a veto. Wrong endings fell from 93 to 9 of 288; updates
+  found fell to 91.3%, under the 95% floor.
+- A second call that reads whose fact each note is, as a veto. Wrong endings fell from 47 to 4 of
+  192; updates found fell to 93.0%, under the same floor.
+- The extractor stating whose fact it is, in the extraction call. On development sets the label was
+  missing or wrong too often to gate anything, and wrong endings did not fall.
+- A larger model on the same judge prompt (development sets, one run): `gpt-4.1` still ended 31 of
+  96 pairs about another person, against 47 for `gpt-4o-mini`. Model size alone does not remove it.
+
+What a caller can do today: an ended fact is never deleted, so `recall({ asOf })` before the ending
+still returns it, and the `history` of the memory names the fact that ended it.
+`createLocalMemory({ supersedeOnWrite: false })` keeps every value current, at the cost shown in
+the first row of the table.
+
+## Amendment (2026-11-15): a pair of facts of two individuals is kept when two readings agree
+
+The first limit above, the same attribute of another person, now has a fix that passed.
+
+After the judge says "replaces", the pair is kept, and nothing ends, when two independent readings
+agree that the notes are facts of different individuals:
+
+- The names differ. Each note has proper names the other lacks, and not the same number of them
+  ("user's insurer is Vida Plena" against "user's aunt Ottoline's insurer is Unimais"). Read from
+  the stored texts, with no model call (`name-difference.ts`).
+- The owners differ. Each note, read on its own by the model, is split into value, attribute and
+  owner, and the two owners are compared in code (`fact-owner.ts`). This call is made only for the
+  pairs where the names differ.
+
+An owner that cannot be read counts as no agreement, and the note ends as before. A kept pair
+emits `update_declined` with `reason: different_owner`.
+
+Why two readings. Each one alone was measured and failed the floor of 95% of updates found, in
+different places: the owner reading takes a mechanic or a doctor named at the start of a note for
+the owner (93.0%), and the name reading fires on a value written with two names. Requiring both
+removes most of each one's mistakes.
+
+Measured on a fresh set (`pairs-owner-confirmation-two.json`, 192 pairs, names and attributes used
+in no other set, written one pair at a time by agents with no access to the repository, read blind
+by another), criteria fixed before the set existed and with the thresholds of the two earlier
+attempts, base and change in one batch, three runs, `gpt-4o-mini`. Observed:
+
+| Family (96 runs each) | Base ended | Now ended | Expected |
+|---|---|---|---|
+| Fact of another person | 23 | 0 | stays |
+| Two relatives | 0 | 0 | stays |
+| Update | 93 | 94 | ends |
+| Update of a relative | 95 | 89 | ends |
+| Correction | 95 | 94 | ends |
+| Switch | 96 | 96 | ends |
+
+- Wrong endings in the two families that stay: 23 of 192 before, none now; fewer in 8 pairs, more
+  in none (p = 0.008).
+- Updates found: 373 of 384 (97.1%), against 379 for the base.
+- Sets already seen, as a guard: the first confirmation set, 372 of 384 updates found and wrong
+  endings from 51 to 18 of 192; the held-out attribute set, 264 of 264 and 88 to 64 of 384; the
+  first pair set, 189 of 189 and 10 to 10 of 480.
+- `memory-semantics`, three runs per side: no forbidden fact on either side.
+
+What this does not fix, and its cost:
+
+- Two values in tension that can both hold are still ended (50 and 51 of 96 on the held-out set).
+- Two different relatives with the same attribute are not told apart by the names (9 of 96 wrong
+  endings on the first confirmation set, 12 for the base).
+- Updates of a relative's fact fall from 95 to 89 of 96 on the fresh set.
+- The name reading depends on capital letters. In a script without them it never fires, and the
+  judge decides alone, as before.
+- One or two more model calls on a write where the judge says "replaces" and the names differ.
+
+## Amendment (2026-11-15, second): the name reading also fires for two different relatives
+
+The amendment above left one case out. Two relatives with the same attribute ("my uncle
+Halvard's dentist is Dr. A", then "my aunt Thora's dentist is Dr. B") each name their own person
+and their own value: two names the other note lacks on each side, the same number, so the name
+reading did not fire and the judge decided alone.
+
+The name reading now also fires when each note has two or more names the other lacks. The owner
+reading is asked as before, and the pair is kept when the owners differ.
+
+Measured against the previous amendment as base, criteria fixed before the fresh set existed,
+one batch, three runs, `gpt-4o-mini`. Observed, wrong endings in the two families that stay, of
+192 runs, and updates found, of 384:
+
+| Set | Wrong endings, base | Wrong endings, now | Updates found, base | Updates found, now |
+|---|---|---|---|---|
+| Fresh (`pairs-owner-confirmation-three.json`) | 1 | 0 | 375 | 376 |
+| Second confirmation set, seen | 0 | 0 | 379 | 375 |
+| First confirmation set, seen | 15 | 0 | 373 | 370 |
+
+How to read it. The criteria passed, and the fresh set says the change does no harm, but it had
+one wrong ending to fix, so it does not show the benefit. The benefit is measured on the first
+confirmation set, 15 to 0 (fewer in 8 pairs, more in none, p = 0.008), and that set is also the
+one the rule was estimated on. Updates found stay above 96% on all three.
+

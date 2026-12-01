@@ -103,7 +103,7 @@ const facts = await memory.user('alice').recall('UI preferences');
 | | Versão | Por quê |
 |---|---|---|
 | Node.js | ≥ 20 | Runtime |
-| PostgreSQL | ≥ 14 com [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Armazenamento e busca vetorial — a imagem padrão é `ankane/pgvector:v0.5.1` |
+| PostgreSQL | ≥ 14 com [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Armazenamento e busca vetorial. O compose e o CI usam `pgvector/pgvector:0.8.7-pg18` |
 | Uma chave de API de LLM | — | Extração de fatos e reflexão. Qualquer endpoint compatível com OpenAI funciona via `OPENAI_BASE_URL` |
 | Um embedder | — | On-device por padrão (sem chave); embeddings da OpenAI são opcionais — veja [Início rápido](#início-rápido) |
 
@@ -111,10 +111,12 @@ const facts = await memory.user('alice').recall('UI preferences');
 
 ## Início rápido
 
-> **Como isto é distribuído hoje.** São dois artefatos diferentes. O **SDK** está no npm —
-> `npm install loopmem`. O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
+> **Como isto é distribuído hoje.** O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
 > **imagem Docker**; não há binário npm para eles, então `npx loopmem` não existe.
-> Rode-os a partir da imagem, ou de um clone — veja [Contribuindo](#contribuindo).
+> O **SDK não está no npm hoje**: o nome `loopmem` guarda um `0.0.1` reservado, sem
+> funcionalidade (verificado em 2026-12-01), então `npm install loopmem` não entrega o SDK.
+> Faça o build a partir de um clone (`packages/core`) até sair uma release. Rode o servidor
+> pela imagem ou por um clone. Veja [Contribuindo](#contribuindo).
 
 ```bash
 # 1. Suba Postgres + pgvector
@@ -126,7 +128,7 @@ docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgresql://loopmem:loopmem@host.docker.internal:5432/loopmem \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 No Linux, troque `host.docker.internal` pelo IP do host ou rode os dois containers na mesma rede
@@ -356,13 +358,13 @@ Isso expõe a superfície de ferramentas do OpenMemory — `add_memories` · `se
 ## Docker
 
 ```bash
-docker pull ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+docker pull ghcr.io/getloopscale/loopmem:0.1.0-alpha
 
 docker run -p 8080:8080 \
   -e LOOPMEM_PG_URI=postgres://... \
   -e OPENAI_API_KEY=sk-... \
   -e LOOPMEM_EMBEDDER=openai \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha
 ```
 
 > A tag publicada no momento é `0.1.0-alpha`; tags de release são publicadas no GHCR pelo CI a cada tag de versão. A imagem padrão embute o embedder local (Xenova/ONNX) — defina `LOOPMEM_EMBEDDER=openai` para usar a API de embedding da OpenAI (sem modelo on-device, sem download do HuggingFace em runtime).
@@ -373,7 +375,7 @@ Imagem distroless Node 22 — ~170 MB comprimida (o que o registry reporta) e ~5
 # Aplique migrations (ou `health`) contra a imagem distroless
 docker run --rm --entrypoint /nodejs/bin/node \
   -e LOOPMEM_PG_URI=postgres://... \
-  ghcr.io/getloopscale/loop-mem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
+  ghcr.io/getloopscale/loopmem:0.1.0-alpha /app/dist/agent-tools/cli.js migrate
 ```
 
 ## CI/CD
@@ -381,7 +383,7 @@ docker run --rm --entrypoint /nodejs/bin/node \
 Toda imagem publicada é **assinada com cosign (keyless)** e acompanha **SBOM + proveniência SLSA** — então dá para verificar o que você baixa. As imagens são publicadas no GHCR automaticamente a cada tag de versão. A identidade da assinatura é o workflow de build compartilhado da organização:
 
 ```sh
-cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
+cosign verify ghcr.io/getloopscale/loopmem:<tag> \
   --certificate-identity-regexp '^https://github\.com/getloopscale/loop-runtime/\.github/workflows/build-publish\.yml@' \
   --certificate-github-workflow-repository getloopscale/loop-mem \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
@@ -389,26 +391,9 @@ cosign verify ghcr.io/getloopscale/loop-mem:<tag> \
 
 | Gatilho | Canal | Resultado |
 |---|---|---|
-| push em `develop` | preview | `ghcr.io/getloopscale/loop-mem:develop` (+ `:develop-<short>`) — **assinado com cosign** + SBOM/SLSA |
-| tag semver `v*` | release | `ghcr.io/getloopscale/loop-mem:<version>` — **assinada com cosign** + SBOM/SLSA |
+| push em `develop` | preview | `ghcr.io/getloopscale/loopmem:develop` (+ `:develop-<short>`) — **assinado com cosign** + SBOM/SLSA |
+| tag semver `v*` | release | `ghcr.io/getloopscale/loopmem:<version>` — **assinada com cosign** + SBOM/SLSA |
 | dispatch manual | smoke | mesmo build do `develop`, **assinado com cosign** (a assinatura é incondicional) |
-
-> **Imagem renomeada (2026-07-28): `loopmem` → `loopmem`.** A imagem passa a carregar o nome do
-> repositório, como em todos os projetos irmãos (`looptrace`, `looprag`, `loopdb`).
->
-> **O caminho antigo deixa de resolver — reaponte agora.** Uma versão anterior desta nota afirmava
-> que as tags antigas seguiam baixáveis. Estava errado, e a medição corrigiu o registro: depois da
-> renomeação, `ghcr.io/getloopscale/loopmem` não resolve tag alguma — nem `:develop`, nem `:0.56.0`,
-> nem `:0.27.0`. O host de dev provou isso em produção, falhando toda reconciliação por 26 minutos
-> até ser reapontado. Se você fixa o caminho antigo, fixe um **digest** que já tenha localmente;
-> tag de lá não resolve.
-
-> **Namespace mudou (2026-07-27).** As imagens eram publicadas em `ghcr.io/getloopscale/loopmem`. O
-> repositório passou para a organização `getloopscale`, e um workflow rodando lá não consegue dar push
-> no namespace da conta anterior, então as imagens novas vão para `ghcr.io/getloopscale/loop-mem`. **O
-> pacote antigo não foi apagado** — tags históricas (por exemplo `:0.27.0`) seguem baixáveis pelo
-> caminho antigo. O que o caminho antigo deixou de receber são builds novos, então fixe em
-> `ghcr.io/getloopscale/...` daqui em diante.
 
 Todo build roda um **gate do Trivy** (`severity: CRITICAL,HIGH`, `ignore-unfixed`, `exit-code: 1`,
 com SHA fixado no reusable): o job falha diante de qualquer CVE CRITICAL/HIGH com correção
@@ -556,15 +541,16 @@ puro**. O LoopMem em si está em
 | — | Compatibilidade com o formato MCP do OpenMemory (drop-in sobre SSE) | **Entregue** |
 | — | Embedder selecionável (`LOOPMEM_EMBEDDER` local / OpenAI) | **Entregue** |
 | v1.0 | Contrato estável / production-ready | Em andamento |
-| — | Tool-use agêntico + sandbox de injeção/comando | Planejado |
-| — | Config em camadas + subcomando `loopmem config` | Planejado |
-| — | Reranker cross-encoder opcional (DIP `Reranker`) | Planejado |
-| — | Registro de embedders + provedores adicionais | Planejado |
-| v2.0 | Retrieval adaptativo + backend de grafo | Planejado |
+| — | Execução de skills em sandbox isolado (opt-in, `LOOPMEM_SKILL_EXECUTION=true`) | **Entregue** |
+| — | Config em camadas + subcomando `loopmem config` | **Entregue** |
+| — | Reranker opcional (DIP `Reranker`, `loopmem/reranker-local`) | **Entregue** |
+| — | Registro de embedders + provedores Ollama, Voyage e Google | **Entregue** |
+| — | Retrieval adaptativo (`loopmem/adaptive-local`) | **Entregue** |
+| — | Backend externo de banco de grafos | Removido em 2026-07-10: o grafo de entidades fica no Postgres |
 
 ## Status
 
-> **Pré-release — e honesto quanto a isso.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de contrato/unidade e 540+ testes de integração contra um pgvector real, além de evidência contínua de uso real: nosso próprio time roda em cima dele. O SDK está no npm em `0.2.0`; o contrato ainda não está congelado, então trate versões minor como breaking. O rótulo `production-ready` espera a v1.0, quando congelarmos o contrato. Até lá você pode rodar, auto-hospedar e construir em cima — só preferimos dizer isso com todas as letras a estampar um selo que ainda não conseguimos defender.
+> **Pré-release, e honesto quanto a isso.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de contrato/unidade e 540+ testes de integração contra um pgvector real, além de evidência contínua de uso real: nosso próprio time roda em cima dele. O SDK não está no npm hoje (o nome guarda um pacote reservado; veja [Início rápido](#início-rápido)), e o contrato ainda não está congelado, então trate versões minor como breaking. O rótulo `production-ready` espera a v1.0, quando congelarmos o contrato. Até lá você pode rodar, auto-hospedar e construir em cima; só preferimos dizer isso com todas as letras a estampar um selo que ainda não conseguimos defender.
 
 ## Suporte
 

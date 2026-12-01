@@ -4,6 +4,7 @@ import { emitEvent } from '../memory-event.js';
 
 import { resolveEventTime, type EventTime, type TimeDirection } from './event-time.js';
 import type { ExtractedEvidence } from './evidence.js';
+import { saysThisMoment } from './this-moment.js';
 
 /**
  * The time of an extracted fact (ADR-0035, stage 1): when its event is, and how long a passing
@@ -78,7 +79,15 @@ export function timeOfFact(draft: TimedDraft, observedAt: Date, language: string
   }
 
   // A plan or a past event stays true as a statement. Only a state of the moment stops holding.
-  const passes = evidence.durability !== 'durable' && evidence.time !== 'future' && evidence.time !== 'past' && eventTime === null;
+  // A `temporary` or `tentative` fact ends with the day only when its source says it is about the
+  // day. The labels alone are also given to things that last: `temporary` to a habit, `tentative`
+  // to advice someone gave ("my doctor said I should cut down on salt", #304), and ending those
+  // loses them. Without the day word the fact is kept, and recall returns it with the date it was
+  // said and its durability (ADR-0041).
+  const shortLived = evidence.durability === 'temporary' || evidence.durability === 'tentative';
+  const undated = evidence.time !== 'future' && evidence.time !== 'past' && eventTime === null;
+  const passes = shortLived && undated && saysThisMoment(source);
+  if (shortLived && undated && !passes) emitEvent(tracer, 'short_lived_kept_without_expiry', { durability: evidence.durability });
   if (passes) emitEvent(tracer, 'short_lived_expiry_set', { durability: evidence.durability });
 
   return {

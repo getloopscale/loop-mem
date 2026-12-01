@@ -32,6 +32,7 @@ import type { RememberOptions } from '../options.js';
 import type { Filters } from '../scope.js';
 import { attachWriteContext, validateWriteContext, writeRequestHash } from '../write-context.js';
 
+import { nameAuthorAsSubject, nameAuthorInGraph, showAuthorNames, soleAuthor } from './author-name.js';
 import { keepAnnotationsNamedBy, linkEntities, type RelationTriple } from './entity-linking.js';
 import { prepareExtractedEvidence, extractedMemoryEvidence } from './evidence.js';
 import { applyFactGate } from './fact-gate.js';
@@ -40,13 +41,18 @@ import { scoreNewFacts } from './importance-scoring.js';
 import { correctEntityRelationLanguage } from './label-language.js';
 import { identifyInputLanguage } from './language-identification.js';
 import { detectInputLanguage, type DetectedLanguage } from './language.js';
-import { coerceExtractionResponse } from './normalize.js';
+import { coerceExtractionResponse, type InvalidEvidenceReason } from './normalize.js';
 import { applyOntologyToEntities, boundedAutoCategory, buildPayload, embedBatchWithFallback, extractResponseText, patchItemsWithOutcomes, persistWithFallback, runInferFalsePath, scopeFromFilters, toMemoryItem } from './pipeline-helpers.js';
 import type { ExtractionDeps, Payload } from './pipeline-helpers.js';
+import { restorePossessiveOrder } from './possessive-order.js';
 import { AdditiveExtractionSchema, generateAdditiveExtractionPrompt, type AdditiveExtractionResponse } from './prompt.js';
+import { splitReference } from './reference-material.js';
+import { namesSpeaker, restoreSpeakerToken } from './speaker-token.js';
+import { recoverStatedFacts } from './stated-check.js';
 import { restoreNamedSubject } from './subject-restore.js';
 import { judgeSupersessions } from './supersession.js';
 import { DEFAULT_CATEGORY_TAXONOMY, classifyCategorySource } from './taxonomy.js';
+import { recoverWeighedMatters } from './weighing-check.js';
 
 function isExtractionParseError(error: unknown): boolean {
   return error instanceof SyntaxError
@@ -82,6 +88,11 @@ export async function runExtractionPipeline(
   deps: ExtractionDeps,
   options?: RememberOptions,
 ): Promise<readonly MemoryItem[]> {
+  // A named author is written into the text once, here: the extractor, the evidence check and the
+  // message log all see the same `Name: text` line.
+  messages = showAuthorNames(messages);
+  // Reference material is not something said: it is neither logged nor embedded.
+  const { said } = splitReference(messages);
   const log = deps.messageLog;
   if (log === undefined) return extractAndPersist(messages, filters, deps, options, []);
   let previous: readonly Message[] = [];
@@ -97,12 +108,12 @@ export async function runExtractionPipeline(
   // still logged and found by its words, so an embedding failure is reported, never fatal.
   let embeddings: readonly (readonly number[])[] | undefined;
   try {
-    embeddings = await deps.embedder.embedBatch(messages.map((m) => m.content));
+    embeddings = await deps.embedder.embedBatch(said.map((m) => m.content));
   } catch (err) {
     emitEvent(deps.tracer, 'message_log_failed', { operation: 'embed', error: err instanceof Error ? err.name : 'UnknownError' });
   }
   try {
-    const messageIds = await log.append(filters, messages, options?.observedAt, embeddings);
+    const messageIds = await log.append(filters, said, options?.observedAt, embeddings);
     await log.linkSources(filters, items.map((item) => item.id), messageIds);
   } catch (err) {
     emitEvent(deps.tracer, 'message_log_failed', { operation: 'append', error: err instanceof Error ? err.name : 'UnknownError' });
@@ -134,7 +145,13 @@ async function extractAndPersist(
   const sourceEvidence = options?.evidence === undefined ? undefined : validateMemoryEvidence(options.evidence);
   if (sourceEvidence !== undefined) options = { ...options, evidence: sourceEvidence };
   validateWriteContext(options, true);
-  messages=messages.map(message=>({...message}));
+  // Only what the author said is extracted. Material passed along with it stops here (ADR-0039).
+  const { said, reference } = splitReference(showAuthorNames(messages));
+  if (said.length === 0) {
+    if (reference.length > 0) emitEvent(deps.tracer, 'extraction_reference_only', { messages: reference.length });
+    return [];
+  }
+  messages = said.map((message) => ({ ...message }));
   if(options!==undefined)options={...options,
     ...(options.expiresAt!==undefined?{expiresAt:new Date(options.expiresAt)}:{}),
     ...(options.observedAt instanceof Date?{observedAt:new Date(options.observedAt)}:{}),
@@ -244,11 +261,12 @@ async function extractAndPersist(
       { role: 'user' as const, content: messages.map((m) => `${m.role}: ${m.content}`).join('\n') },
     ];
     let parsed: AdditiveExtractionResponse;
+    const reportInvalidEvidence = (reason: InvalidEvidenceReason): void => emitEvent(tracer, 'extraction_evidence_invalid', { reason });
     const raw = await deps.llm.generateResponse(extractionMessages, { type: 'json' });
     try {
       // Normalize the raw response (numeric ids, fact-under-`fact`, missing id) before the
       // strict parse — see `extraction/normalize.ts` (extracted for single responsibility).
-      parsed = AdditiveExtractionSchema.parse(coerceExtractionResponse(raw));
+      parsed = AdditiveExtractionSchema.parse(coerceExtractionResponse(raw, reportInvalidEvidence));
     } catch (error) {
       if (!isExtractionParseError(error)) throw error;
       // Provider JSON mode can still return malformed content. Make one bounded repair
@@ -262,11 +280,22 @@ async function extractAndPersist(
         extractionMessages[1] as { role: 'user'; content: string },
       ];
       const retriedRaw = await deps.llm.generateResponse(retryMessages, { type: 'json' });
-      parsed = AdditiveExtractionSchema.parse(coerceExtractionResponse(retriedRaw));
+      parsed = AdditiveExtractionSchema.parse(coerceExtractionResponse(retriedRaw, reportInvalidEvidence));
     }
     extracted = parsed.memory;
     relations = parsed.relations;
     llmEntities = parsed.entities;
+    // An empty extraction gets one narrow second look: a question or a request can state a fact
+    // about its author, and the extractor returns nothing for most of them (#282).
+    if (extracted.length === 0) {
+      // The two questions are asked together. A stated fact is what the person said is true; only
+      // when there is none does an undecided matter stand for the message (#306).
+      const [statedFacts, weighed] = await Promise.all([
+        recoverStatedFacts(deps.llm, messages, tracer),
+        recoverWeighedMatters(deps.llm, messages, tracer),
+      ]);
+      extracted = statedFacts.length > 0 ? [...statedFacts] : [...weighed];
+    }
     emitEvent(tracer, 'extraction_completed', { facts: extracted.length });
 
     // EG-4 fixes-cycle-1 (D3): fail-soft post-extraction language guard + correction.
@@ -290,6 +319,8 @@ async function extractAndPersist(
         if (factsLanguage !== null && factsLanguage.iso6391 !== lang.iso6391) {
           const result: AdditiveExtractionResponse['memory'] = [];
           let correctedCount = 0;
+          let speakerLost = 0;
+          const said = messages.map((message) => message.content).join('\n');
           for (const fact of extracted) {
             let text = fact.text;
             try {
@@ -306,7 +337,11 @@ async function extractAndPersist(
               // The LLM DIP returns a bare string (stubs) OR `{ text }` (OpenAILLM
               // text-mode wraps the content — openai.ts). Extract robustly.
               const candidate = extractResponseText(rewritten).trim();
-              if (candidate.length > 0) {
+              // A rewrite that dropped the speaker is no rewrite of the fact: it has no subject.
+              const [repaired] = restoreSpeakerToken([{ text: candidate }], said, undefined);
+              if (candidate.length > 0 && namesSpeaker(fact.text) && !namesSpeaker(repaired?.text ?? '')) {
+                speakerLost += 1;
+              } else if (candidate.length > 0) {
                 text = candidate;
                 correctedCount += 1;
               }
@@ -323,6 +358,7 @@ async function extractAndPersist(
             facts_language: factsLanguage.iso6391,
             fact_count: extracted.length,
             corrected: correctedCount,
+            speaker_lost: speakerLost,
           });
           if (correctedCount > 0) {
             extracted = result;
@@ -365,9 +401,18 @@ async function extractAndPersist(
     }
   }
 
+  // The speaker written in the message's language ("o usuário") goes back to the token (#258).
+  extracted = [...restoreSpeakerToken(extracted, messages.map((message) => message.content).join('\n'), tracer)];
+  // A Portuguese fact about something of the speaker's goes back to Portuguese word order (#307).
+  extracted = [...restorePossessiveOrder(extracted, messages.map((message) => message.content).join('\n'), tracer)];
+
   // A third-person fact sometimes comes back with `user` in place of the person its own
   // relation names, which would record that person's attribute as the user's (#257).
   extracted = [...restoreNamedSubject(extracted, llmEntities, relations, tracer)];
+
+  // The speaker of a message whose author the caller named is that person, not `user` (#244).
+  extracted = [...nameAuthorAsSubject(extracted, messages, tracer)];
+  ({ entities: llmEntities, relations } = nameAuthorInGraph(llmEntities, relations, soleAuthor(messages)));
 
   // M27 T2.1 — deterministic durable-fact backstop gate (infer:true only; audit per drop).
   const extractedCount = extracted.length;

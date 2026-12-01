@@ -8,8 +8,8 @@ import { MEMORY_EVENTS, emitEvent } from './memory-event.js';
 import type { MemoryEvent } from './memory-event.js';
 
 describe('MEMORY_EVENTS', () => {
-  test('has 75 values including evidence drop, downgrade, retry, message log, supersession and importance decisions', () => {
-    expect(MEMORY_EVENTS).toHaveLength(75);
+  test('has 90 values including evidence drop, downgrade, retry, message log, supersession and importance decisions', () => {
+    expect(MEMORY_EVENTS).toHaveLength(90);
     expect(MEMORY_EVENTS).toContain('update_judged');
     expect(MEMORY_EVENTS).toContain('update_judge_failed');
     expect(MEMORY_EVENTS).toContain('memory_ended_on_arrival');
@@ -18,6 +18,13 @@ describe('MEMORY_EVENTS', () => {
     expect(MEMORY_EVENTS).toContain('event_time_ambiguous');
     expect(MEMORY_EVENTS).toContain('short_lived_expiry_set');
     expect(MEMORY_EVENTS).toContain('extraction_subject_restored');
+    expect(MEMORY_EVENTS).toContain('extraction_author_named');
+    expect(MEMORY_EVENTS).toContain('forget_reached_derived');
+    expect(MEMORY_EVENTS).toContain('extraction_reference_only');
+    expect(MEMORY_EVENTS).toContain('extraction_stated_check_recovered');
+    expect(MEMORY_EVENTS).toContain('extraction_stated_check_failed');
+    expect(MEMORY_EVENTS).toContain('extraction_evidence_invalid');
+    expect(MEMORY_EVENTS).toContain('short_lived_kept_without_expiry');
     expect(MEMORY_EVENTS).toContain('importance_scored');
     expect(MEMORY_EVENTS).toContain('importance_scoring_failed');
     for (const event of ['memory_superseded', 'supersession_rejected', 'supersession_skipped', 'supersession_failed']) {
