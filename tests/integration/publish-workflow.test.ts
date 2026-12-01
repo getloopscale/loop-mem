@@ -440,9 +440,16 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     expect(yaml, 'the guard only evaluates tags').toMatch(
       /if:\s*\$\{\{\s*startsWith\(github\.ref,\s*'refs\/tags\/v'\)\s*\}\}/,
     );
-    expect(yaml, 'compares the commit position relative to main').toMatch(
-      /compare\/main\.\.\.\$\{SHA\}/,
+    // The position comes from git, not from the GitHub compare API: the company forge's runner
+    // has no `gh` and the forge exposes no GitHub API, so `gh api` exited 127 there and blocked
+    // the v0.59.0 image (2026-12-01).
+    expect(yaml, 'computes the commit position with the shared git script').toMatch(
+      /scripts\/release-position\.sh "\$\{SHA\}" origin\/main/,
     );
+    expect(yaml, 'the guard needs the full history to compare against main').toMatch(
+      /fetch-depth:\s*0/,
+    );
+    expect(yaml, 'no dependency on the GitHub API').not.toMatch(/gh api/);
     expect(yaml, 'only identical and behind mean promoted').toMatch(/identical\|behind\)/);
     // Without the `needs`, the guard would exist and gate nothing — a green job next to a
     // publish that ignored it.

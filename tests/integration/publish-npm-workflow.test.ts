@@ -95,6 +95,10 @@ describe('publish-npm — trusted publishing por OIDC', () => {
     expect(yaml).toMatch(/guard-release-on-main:/);
     expect(yaml).toMatch(/needs:\s*guard-release-on-main/);
     expect(yaml).toMatch(/identical\)/);
+    expect(yaml, 'posicao calculada pelo script git compartilhado').toMatch(
+      /scripts\/release-position\.sh "\$\{SHA\}" origin\/main/,
+    );
+    expect(yaml, 'o runner do forge nao tem gh nem API do GitHub').not.toMatch(/gh api/);
     expect(yaml, 'behind abriria caminho de downgrade no registry').not.toMatch(
       /identical\|behind/,
     );

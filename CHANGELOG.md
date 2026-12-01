@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.59.1] - 2026-12-01
+
+### Fixed
+
+- Release tags publish again from the company forge. The guards in `publish.yml` and `publish-npm.yml` asked the GitHub compare API whether the tag was on main through `gh`, which the forge's runner does not have, so the `v0.59.0` tag stopped there with exit 127 and no image was published. They now get the answer from git through `scripts/release-position.sh`, with the same rules: the image accepts a tag that is on main, the npm package only the head of main.
+
 ## [0.59.0] - 2026-12-01
 
 ### Added
