@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The workspace of a request is set per transaction and no longer on the session, so a pooler in transaction mode cannot run a statement under another workspace. Behind PgBouncer with two server connections, 53 of 200 interleaved requests read rows of the other workspace before this change. A statement sent outside a transaction now runs in one of its own, and a tenant-scoped connection refuses cursors, streams and callback-style queries outside an explicit transaction (#329).
 - The built CLI starts again. The build step that points workspace imports at the compiled files matched no import, so `node dist/agent-tools/cli.js` and the container image stopped at startup with `ERR_MODULE_NOT_FOUND`. The step now fails the build when it rewrites nothing.
 - `key_prefix` of an API key holds the two characters that tell keys apart again. It was cut at 12 characters, and since the keys start with `loopscale_live_` every key showed `loopscale_li`. Migration `0040_api_key_prefix_width` widens the column. Keys created earlier keep the cut text until they are rotated.
 - `docker-compose.prod.yaml` pulls `ghcr.io/getloopscale/loopmem` by default, the image the publish workflow pushes. The default named `ghcr.io/getloopscale/loop-mem`, which is the repository and not an image.
