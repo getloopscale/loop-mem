@@ -103,7 +103,7 @@ For exact application records, contextual evidence, and asynchronous session ext
 | | Version | Why |
 |---|---|---|
 | Node.js | ≥ 20 | Runtime |
-| PostgreSQL | ≥ 14 with [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Storage and vector search — the default image is `ankane/pgvector:v0.5.1` |
+| PostgreSQL | ≥ 14 with [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Storage and vector search. The compose file and CI use `pgvector/pgvector:0.8.7-pg18` |
 | An LLM API key | — | Fact extraction and reflection. Any OpenAI-compatible endpoint works via `OPENAI_BASE_URL` |
 | An embedder | — | On-device by default (no key needed); OpenAI embeddings optional — see [Quickstart](#quickstart) |
 
@@ -111,10 +111,12 @@ For exact application records, contextual evidence, and asynchronous session ext
 
 ## Quickstart
 
-> **How this ships today.** Two different artifacts. The **SDK** is on npm —
-> `npm install loopmem`. The **server, MCP server and `loopmem` CLI** ship in the
+> **How this ships today.** The **server, MCP server and `loopmem` CLI** ship in the
 > **Docker image**; there is no npm binary for them, so `npx loopmem` does not exist.
-> Run them from the image, or from a clone — see [Contributing](#contributing).
+> The **SDK is not on npm right now**: the `loopmem` name holds a `0.0.1` placeholder
+> with no functionality (checked 2026-12-01), so `npm install loopmem` does not give you
+> the SDK. Build it from a clone (`packages/core`) until a release is published. Run the
+> server from the image, or from a clone. See [Contributing](#contributing).
 
 ```bash
 # 1. Start Postgres + pgvector
@@ -540,15 +542,16 @@ deployment. LoopMem itself is
 | — | OpenMemory MCP-shape compatibility (drop-in over SSE) | **Shipped** |
 | — | Selectable embedder (`LOOPMEM_EMBEDDER` local / OpenAI) | **Shipped** |
 | v1.0 | Contract stable / production-ready | In progress |
-| — | Agentic tool-use + injection/command safety sandbox | Planned |
-| — | Layered config + `loopmem config` subcommand | Planned |
-| — | Optional cross-encoder reranker (`Reranker` DIP) | Planned |
-| — | Embedder registry + additional providers | Planned |
-| v2.0 | Adaptive retrieval + graph backend | Planned |
+| — | Skill execution in an isolated sandbox (opt-in, `LOOPMEM_SKILL_EXECUTION=true`) | **Shipped** |
+| — | Layered config + `loopmem config` subcommand | **Shipped** |
+| — | Optional reranker (`Reranker` DIP, `loopmem/reranker-local`) | **Shipped** |
+| — | Embedder registry + Ollama, Voyage and Google providers | **Shipped** |
+| — | Adaptive retrieval (`loopmem/adaptive-local`) | **Shipped** |
+| — | External graph-database backend | Removed 2026-07-10: the entity graph stays in Postgres |
 
 ## Status
 
-> **Pre-release — and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. The SDK is on npm at `0.2.0`; the contract is not frozen yet, so treat minor versions as breaking. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it — we would just rather say that plainly than print a badge we can't defend yet.
+> **Pre-release, and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. The SDK is not on npm right now (the name holds a placeholder; see [Quickstart](#quickstart)), and the contract is not frozen yet, so treat minor versions as breaking. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it; we would just rather say that plainly than print a badge we can't defend yet.
 
 ## Support
 

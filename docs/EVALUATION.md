@@ -111,7 +111,7 @@ top-10).
 
 `recall@10 = total_hits / 50`
 
-The locked acceptance threshold per plan T7.1 is `recall@10 ≥ 0.70` (CLAUDE.md § Macro roadmap Item 6).
+The locked acceptance threshold per plan T7.1 is `recall@10 ≥ 0.70` (Roadmap Item 6, recorded in `docs/project-history.md`).
 
 ## Matrix
 
@@ -165,4 +165,4 @@ See `tests/eval/forgetting/README.md` for the reproducibility checklist.
 
 - GOAL TEST that gates the (d) row: `tests/integration/forgetting/triadic-eviction.test.ts`
 - Guardrail test (5-pass survival): `tests/integration/forgetting/guardrail-long-tail.test.ts`
-- CLAUDE.md acceptance locked at `recall@10 ≥ 0.70` per `§ Macro roadmap Item 6`
+- Acceptance locked at `recall@10 ≥ 0.70` per Roadmap Item 6 (`docs/project-history.md`)

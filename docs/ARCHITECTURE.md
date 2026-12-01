@@ -24,9 +24,9 @@ Every project uses **pnpm 10+** workspaces.
     mcp/                        # loopscale-<x>-mcp   — MCP server (if applicable)
 ```
 
-**Rationale:** pnpm is the community consensus for TypeScript monorepos (Inngest, Vite, Turborepo docs). Workspace packages map to deployment units — consumers install only what they need.
+**Rationale:** pnpm is the community consensus for TypeScript monorepos (Inngest, Vite, Turborepo docs). Workspace packages map to deployment units: consumers install only what they need.
 
-**Alternative rejected:** Single-package with subpath exports — couples unrelated deps (Hono in core, Commander in core). Violates ISP.
+**Alternative rejected:** Single-package with subpath exports. It couples unrelated deps (Hono in core, Commander in core). Violates ISP.
 
 ## 2. Package Naming
 
@@ -63,7 +63,7 @@ packages/core/src/
 
 **Rationale:** Clean Architecture layer-based. Makes dependency direction explicit and enforceable.
 
-**Alternative rejected:** Feature-based layout (`users/`, `collections/`) — insufficient orthogonal features in domain-specific libs.
+**Alternative rejected:** Feature-based layout (`users/`, `collections/`): there are too few orthogonal features in domain-specific libs.
 
 ## 4. Test Convention
 
@@ -77,7 +77,7 @@ packages/core/src/
 
 **Rationale:** Inngest pattern. Co-location makes dead tests visible (orphan `.test.ts` next to deleted source is obvious).
 
-**Alternative rejected:** All tests in `tests/` — breaks refactor coupling; forgotten tests accumulate silently.
+**Alternative rejected:** All tests in `tests/`. It breaks refactor coupling; forgotten tests accumulate silently.
 
 ## 5. Build Tooling
 
@@ -119,6 +119,18 @@ packages/core/src/
 
 **Reserved words:** Never use `type`, `from`, `delete`, `id` as parameter names. Prefer `kind`, `source`, `remove`, `entityId`.
 
-## When This Document Is Wrong
+## Where loopmem differs from this standard
+
+Checked against the tree on 2026-12-01. None of these has an ADR yet; each is either adopted by one or brought in line with the standard.
+
+| Section | Standard | loopmem today |
+|---|---|---|
+| 1 | Packages `core`, `api`, `cli`, `mcp` | Also `agent-core` (helpers shared by `cli` and `mcp`, to break their import cycle) and `eval` (unpublished eval harness). |
+| 2 | "Scope is always `loopscale-`" | Package names follow the table above (`loopmem`, `loopmem-api`, ...) with no `loopscale-` prefix; the sentence contradicts the table's own examples. |
+| 3 | `contract/`, `domain/`, `infrastructure/` | No `contract/` directory: the contract barrel is `domain/index.ts` (published as `loopmem/contract`). LLM adapters live in `infrastructure/llms/`, not `llm-providers/`. There is also an `application/` layer for background flows (memory job worker, session lifecycle). |
+| 4 | Co-located unit tests, no `__tests__/`, three vitest configs per package | Most unit tests are co-located, but 9 `__tests__/` directories remain under `packages/`. Vitest configs sit at the workspace root (`vitest.contract.config.ts`, `vitest.integration.config.ts`, `vitest.e2e.config.ts`); only `packages/api` and `packages/eval` have their own `vitest.config.ts`. Integration and E2E tests live in the root `tests/`. |
+| 5 | Root scripts delegate with `pnpm -r` | Root `test`, `typecheck`, `lint` and `build` run once over the whole workspace from the root configs; `pnpm test:all` is the recursive variant. Only `packages/core` has a `tsconfig.build.json`; the root `tsconfig.build.json` builds the other packages into a single `dist/`. |
+
+## When this document is wrong
 
 The code is authoritative. If this document disagrees with running code, update this document via PR with one-line rationale. Locked items (sections 1-6) require CTO sign-off to change.

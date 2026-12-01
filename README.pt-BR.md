@@ -103,7 +103,7 @@ const facts = await memory.user('alice').recall('UI preferences');
 | | Versão | Por quê |
 |---|---|---|
 | Node.js | ≥ 20 | Runtime |
-| PostgreSQL | ≥ 14 com [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Armazenamento e busca vetorial — a imagem padrão é `ankane/pgvector:v0.5.1` |
+| PostgreSQL | ≥ 14 com [`pgvector`](https://github.com/pgvector/pgvector) ≥ 0.5 | Armazenamento e busca vetorial. O compose e o CI usam `pgvector/pgvector:0.8.7-pg18` |
 | Uma chave de API de LLM | — | Extração de fatos e reflexão. Qualquer endpoint compatível com OpenAI funciona via `OPENAI_BASE_URL` |
 | Um embedder | — | On-device por padrão (sem chave); embeddings da OpenAI são opcionais — veja [Início rápido](#início-rápido) |
 
@@ -111,10 +111,12 @@ const facts = await memory.user('alice').recall('UI preferences');
 
 ## Início rápido
 
-> **Como isto é distribuído hoje.** São dois artefatos diferentes. O **SDK** está no npm —
-> `npm install loopmem`. O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
+> **Como isto é distribuído hoje.** O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
 > **imagem Docker**; não há binário npm para eles, então `npx loopmem` não existe.
-> Rode-os a partir da imagem, ou de um clone — veja [Contribuindo](#contribuindo).
+> O **SDK não está no npm hoje**: o nome `loopmem` guarda um `0.0.1` reservado, sem
+> funcionalidade (verificado em 2026-12-01), então `npm install loopmem` não entrega o SDK.
+> Faça o build a partir de um clone (`packages/core`) até sair uma release. Rode o servidor
+> pela imagem ou por um clone. Veja [Contribuindo](#contribuindo).
 
 ```bash
 # 1. Suba Postgres + pgvector
@@ -539,15 +541,16 @@ puro**. O LoopMem em si está em
 | — | Compatibilidade com o formato MCP do OpenMemory (drop-in sobre SSE) | **Entregue** |
 | — | Embedder selecionável (`LOOPMEM_EMBEDDER` local / OpenAI) | **Entregue** |
 | v1.0 | Contrato estável / production-ready | Em andamento |
-| — | Tool-use agêntico + sandbox de injeção/comando | Planejado |
-| — | Config em camadas + subcomando `loopmem config` | Planejado |
-| — | Reranker cross-encoder opcional (DIP `Reranker`) | Planejado |
-| — | Registro de embedders + provedores adicionais | Planejado |
-| v2.0 | Retrieval adaptativo + backend de grafo | Planejado |
+| — | Execução de skills em sandbox isolado (opt-in, `LOOPMEM_SKILL_EXECUTION=true`) | **Entregue** |
+| — | Config em camadas + subcomando `loopmem config` | **Entregue** |
+| — | Reranker opcional (DIP `Reranker`, `loopmem/reranker-local`) | **Entregue** |
+| — | Registro de embedders + provedores Ollama, Voyage e Google | **Entregue** |
+| — | Retrieval adaptativo (`loopmem/adaptive-local`) | **Entregue** |
+| — | Backend externo de banco de grafos | Removido em 2026-07-10: o grafo de entidades fica no Postgres |
 
 ## Status
 
-> **Pré-release — e honesto quanto a isso.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de contrato/unidade e 540+ testes de integração contra um pgvector real, além de evidência contínua de uso real: nosso próprio time roda em cima dele. O SDK está no npm em `0.2.0`; o contrato ainda não está congelado, então trate versões minor como breaking. O rótulo `production-ready` espera a v1.0, quando congelarmos o contrato. Até lá você pode rodar, auto-hospedar e construir em cima — só preferimos dizer isso com todas as letras a estampar um selo que ainda não conseguimos defender.
+> **Pré-release, e honesto quanto a isso.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de contrato/unidade e 540+ testes de integração contra um pgvector real, além de evidência contínua de uso real: nosso próprio time roda em cima dele. O SDK não está no npm hoje (o nome guarda um pacote reservado; veja [Início rápido](#início-rápido)), e o contrato ainda não está congelado, então trate versões minor como breaking. O rótulo `production-ready` espera a v1.0, quando congelarmos o contrato. Até lá você pode rodar, auto-hospedar e construir em cima; só preferimos dizer isso com todas as letras a estampar um selo que ainda não conseguimos defender.
 
 ## Suporte
 
