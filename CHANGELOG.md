@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-01
+
 ### Added
 
 - `Message.reference`: marks a message as material its author passed along (a pasted document, an email, a tool result) and not something they said. A marked message is not extracted, not written to the message log and not embedded; a write made only of marked messages calls no model and emits `extraction_reference_only`. With request and material in one message, a value found only in the material was stored in 65 of 120 writes and each pasted piece left about four memories; with the material marked, none. Material pasted inside the same message, with no mark, is handled as before. (ADR-0039)
