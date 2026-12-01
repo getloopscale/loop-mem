@@ -13,8 +13,8 @@
  *
  * @see plan explainable-recall-read § Phase 4 / T4.1
  */
-import type { RecallTraceStore } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { RecallTraceStore } from 'loopmem/contract';
 
 import { getPrincipal } from '../auth/middleware.js';
 

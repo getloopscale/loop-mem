@@ -8,8 +8,8 @@
  * foreign or empty scope answers `200 { items: [] }` so existence never leaks across tenants. A
  * runtime created with `messageLog: false` answers 501 through the error mapper.
  */
-import type { LoggedMessage, Memory, ScopedMemory } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { LoggedMessage, Memory, ScopedMemory } from 'loopmem/contract';
 import { z } from 'zod';
 
 import { actingUserId, workspaceBoundMemory } from './_body-parsing.js';

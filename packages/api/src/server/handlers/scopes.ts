@@ -16,9 +16,9 @@
  */
 import { Buffer } from 'node:buffer';
 
+import type { Context } from 'hono';
 import type { MemoryItem } from 'loopmem/contract';
 import type { Memory, ScopedMemory } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { attributedPeerOf } from './_attributed-peer.js';

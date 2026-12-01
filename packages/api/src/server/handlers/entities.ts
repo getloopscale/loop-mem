@@ -15,9 +15,9 @@
  * NER-style extraction is a separate follow-up. Deriving from `attributedTo`
  * ships REAL data today without fabricating aggregates (Inquebrável Rule 3).
  */
+import type { Context } from 'hono';
 import { DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 import type { Filters, Memory, MemoryEntityStore, Principal, ScopedMemory } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { attributedPeerOf } from './_attributed-peer.js';

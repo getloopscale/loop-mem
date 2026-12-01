@@ -15,8 +15,8 @@
  * would be silently 401'd.
  *
  */
-import type { AuthVerifier } from 'loopmem/contract';
 import type { MiddlewareHandler } from 'hono';
+import type { AuthVerifier } from 'loopmem/contract';
 
 
 /** EC-1 — shape regex: prefix + at least 40 base64url chars (loopscale_live_* canonical 43). */

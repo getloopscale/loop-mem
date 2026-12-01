@@ -7,10 +7,11 @@
  * emits an audit event (Princípio 3). Conservative — reuses the same `isNonDurableFact` net as
  * the live gate, plus a multi-paragraph "dump" heuristic.
  */
-import { classifyNonFact, type NonFactReason } from '../domain/extraction/fact-gate.js';
-import type { MemoryItem } from '../domain/memory-item.js';
-import { emitEvent } from '../domain/memory-event.js';
 import type { Tracer } from '@opentelemetry/api';
+
+import { classifyNonFact, type NonFactReason } from '../domain/extraction/fact-gate.js';
+import { emitEvent } from '../domain/memory-event.js';
+import type { MemoryItem } from '../domain/memory-item.js';
 
 /** Reuses the SINGLE source of truth (`classifyNonFact`) — dump handling included there now. */
 export type PollutionReason = NonFactReason;

@@ -25,8 +25,8 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 
-import { roleSatisfies, type WorkspaceRole } from 'loopmem/contract';
 import type { Context } from 'hono';
+import { roleSatisfies, type WorkspaceRole } from 'loopmem/contract';
 
 import type { AuthPool } from '../auth/api-key-verifier.js';
 import { isBootstrapAllowed, markBootstrapConsumedTx } from '../auth/bootstrap-token.js';

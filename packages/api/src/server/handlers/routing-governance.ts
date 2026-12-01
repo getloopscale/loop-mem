@@ -9,9 +9,9 @@
  * a MEMBER may only address its OWN `userId` — a cross-user path resolves to 404 (no existence leak),
  * mirroring `scoped-forget.ts`. An admin/owner manages any user in its workspace.
  */
+import type { Context } from 'hono';
 import type { RoutingAuditStore, RoutingPolicyStore } from 'loopmem/contract';
 import { InvalidRoutingPolicy, roleSatisfies } from 'loopmem/contract';
-import type { Context } from 'hono';
 
 import { getPrincipal } from '../auth/middleware.js';
 
