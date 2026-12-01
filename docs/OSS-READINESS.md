@@ -101,8 +101,8 @@ ADR-0001 through ADR-0015 were authored in the untracked working directory and *
 committed**, so they no longer exist anywhere. They were already gone before this audit began;
 nothing here destroyed them. ADR-0016 onward were recoverable from git history and now live in
 [`docs/adrs/`](adrs/) as tracked files. `CLAUDE.md` links the recovered ones and cites the rest as
-plain text rather than as dead links — the summaries in `CLAUDE.md` and the Roadmap are now the
-only record of those decisions.
+plain text rather than as dead links. The summaries in `CLAUDE.md` and in
+[`project-history.md`](project-history.md) are now the only record of those decisions.
 
 ### The reference-clones section in `CLAUDE.md`
 
