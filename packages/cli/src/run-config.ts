@@ -15,6 +15,7 @@
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 
+import type { Command } from 'commander';
 import {
   loadConfig,
   readProjectConfig,
@@ -24,7 +25,6 @@ import {
   maskSecret,
   KNOWN_CONFIG_KEYS,
 } from 'loopmem/config';
-import type { Command } from 'commander';
 
 export interface RunConfigContext {
   /** Project working dir (holds `.loopmem.json`). */

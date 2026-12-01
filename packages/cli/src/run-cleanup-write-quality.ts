@@ -7,9 +7,9 @@
  * per-row audit event (Princípio 3). This is the operator entrypoint the /review flagged as
  * missing — `cleanupWriteQuality` (packages/core/src/application) had no caller.
  */
+import type { Command } from 'commander';
 import { cleanupWriteQuality } from 'loopmem';
 import { createAgentToolsMemory } from 'loopmem-agent-core';
-import type { Command } from 'commander';
 
 import type { CliFormat } from './cli-output.js';
 import { resolveCliScope, validateScopeOpts } from './cli-scope.js';

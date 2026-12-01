@@ -29,6 +29,9 @@ const FIXED_FLOORS: Record<string, { floor: string; cve: string }> = {
   'proxy-addr': { floor: '2.0.8', cve: 'CVE-2026-90711' },
   'body-parser': { floor: '2.4.0', cve: 'CVE-2026-111181' },
   '@modelcontextprotocol/sdk': { floor: '1.32.0', cve: 'CVE-2026-104850, CVE-2026-111767, CVE-2026-111768' },
+  // Found by a manual Trivy scan of loopmem:0.59.1 (2026-12-01), which the forge runner published
+  // without the gate. Transitive through `@modelcontextprotocol/sdk`.
+  'cross-spawn': { floor: '7.1.0', cve: 'CVE-2026-137199' },
 };
 
 function resolvedVersions(name: string): string[] {

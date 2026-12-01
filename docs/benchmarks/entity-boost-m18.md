@@ -27,7 +27,7 @@ Against the M15 baseline (same feature, the defects present):
 | boost by numLinked 1..6 | n/a (always 1) | 0.40, 0.44, 0.46, 0.47, 0.48, 0.48 |
 | `boostedCandidateCount` | 8–9 of 25 | 25 of 25 |
 
-Raw output: [`entity-boost-m18.json`](./entity-boost-m18.json).
+Raw output: [`entity-boost-m18.json`](./entity-boost-m18.json). `tests/integration/entity-boost/precision-benchmark.test.ts` rewrites it only when run with `LOOPMEM_UPDATE_BENCHMARKS=1`.
 
 **The headline is the `recall_set_churn` at threshold 0.8: 75 → 0.** In the M15 corpus, turning
 the boost on evicted 75 unlinked candidates from the post-threshold set at the sensitive band,

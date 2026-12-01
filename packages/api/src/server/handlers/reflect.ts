@@ -5,9 +5,9 @@
  * potentially-long-running (LLM consolidation) — async/queued semantics per
  * ADR D2.
  */
+import type { Context } from 'hono';
 import { SessionToGlobalConsolidationPolicy } from 'loopmem';
 import type { Memory } from 'loopmem/contract';
-import type { Context } from 'hono';
 
 import { ReflectBody, resolveScope } from '../schemas.js';
 

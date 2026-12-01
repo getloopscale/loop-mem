@@ -4,9 +4,9 @@
  * `Memory.forget(memoryId, options?)` is TOP-LEVEL on Memory (no scope) per
  * v0.4b T7.1 PUBLIC API. Body shape: `{ memoryId, hard? }`.
  */
+import type { Context } from 'hono';
 import type { Memory } from 'loopmem/contract';
 import { MemoryNotFound, WorkspaceMismatch } from 'loopmem/contract';
-import type { Context } from 'hono';
 
 import { ForgetBody } from '../schemas.js';
 

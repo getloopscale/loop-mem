@@ -11,6 +11,7 @@
  * SCOPE = SUBJECT (same cross-tenant-leak rationale as metrics.ts / entities.ts).
  *
  */
+import type { Context } from 'hono';
 import { DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 import type {
   Filters,
@@ -18,7 +19,6 @@ import type {
   MemoryGraphStore,
   Principal,
 } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 const SCOPE_TYPES = ['user', 'session', 'agent'] as const;

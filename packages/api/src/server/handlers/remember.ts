@@ -6,9 +6,9 @@
  * @see Plan loopmem-standalone-p0-fixes-cycle-1 § T1.2 (shared body-parsing
  *      utilities extracted to ./_body-parsing.js per SRP discipline)
  */
+import type { Context } from 'hono';
 import type { ChosenScope, Memory, Principal, RoutingAuditStore } from 'loopmem/contract';
 import { DEFAULT_WORKSPACE_ID, recordRoutingDecision } from 'loopmem/contract';
-import type { Context } from 'hono';
 
 import { mapDomainErrorToResponse } from '../errors.js';
 import { BatchRememberBody, RememberBody, resolveScope } from '../schemas.js';

@@ -23,6 +23,7 @@
  * this endpoint lists whatever repoId is requested within the key's workspace,
  * consistent with the memories endpoint (EC-6).
  */
+import type { Context } from 'hono';
 import {
   InvalidSkillError,
   MemoryNotFound,
@@ -33,7 +34,6 @@ import {
 } from 'loopmem/contract';
 import type { Memory, Skill } from 'loopmem/contract';
 import type { SkillExecutionOptions } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { EMPTY_BODY, MALFORMED_BODY, safeJson, workspaceBoundMemory } from './_body-parsing.js';

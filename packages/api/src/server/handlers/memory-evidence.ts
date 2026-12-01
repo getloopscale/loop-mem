@@ -1,5 +1,5 @@
-import type { MemoryEvidenceReader, Principal, Filters } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { MemoryEvidenceReader, Principal, Filters } from 'loopmem/contract';
 import { z } from 'zod';
 
 import { actingUserId } from './_body-parsing.js';

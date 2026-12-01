@@ -39,9 +39,9 @@ import './cli-preload.js';
  */
 import { readFileSync } from 'node:fs';
 
+import { Command, InvalidArgumentError, Option } from 'commander';
 import { runMcpServer } from 'loopmem-mcp';
 import type { RunMcpServerOptions } from 'loopmem-mcp';
-import { Command, InvalidArgumentError, Option } from 'commander';
 
 // Substituido em build-time por `scripts/add-cli-shebang.mjs` a partir do
 // manifesto do pacote. Um literal escrito a mao diverge — foi o que aconteceu:

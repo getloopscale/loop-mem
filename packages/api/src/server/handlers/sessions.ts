@@ -9,8 +9,8 @@
  * Member Principal binds to its own userId (cross-user IDOR guard — mirrors
  * `pathParamsToScoped`); workspace-admin honors the path id.
  */
-import type { Memory, ScopedMemory } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { Memory, ScopedMemory } from 'loopmem/contract';
 
 import { actingUserId, workspaceBoundMemory } from './_body-parsing.js';
 
