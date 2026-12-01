@@ -11,9 +11,9 @@
  * Lets the loop-console gateway delete-by-id without an O(scope) `listAll()`
  * ownership pre-check.
  */
+import type { Context } from 'hono';
 import type { Memory, ScopedMemory } from 'loopmem/contract';
 import { MemoryNotFound, WorkspaceMismatch } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { actingUserId, workspaceBoundMemory } from './_body-parsing.js';

@@ -10,9 +10,9 @@
  *
  * @see Plan loopmem-standalone-p0-fixes-cycle-1 § T1.2 + ADR D2
  */
+import type { Context } from 'hono';
 import type { Memory, Principal } from 'loopmem/contract';
 import { DEFAULT_WORKSPACE_ID, roleSatisfies } from 'loopmem/contract';
-import type { Context } from 'hono';
 import type { z } from 'zod';
 
 export const EMPTY_BODY = Symbol('empty-body');

@@ -6,8 +6,8 @@
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-import type { Memory } from 'loopmem/contract';
 import { Hono, type Context } from 'hono';
+import type { Memory } from 'loopmem/contract';
 import { z } from 'zod';
 
 const MessageSchema = z.object({

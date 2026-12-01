@@ -11,8 +11,8 @@
  * @see loopmem/core — workspace-scope.ts, tenant-scoped-pool.ts
  * @see migrations/0029_rls_fail_closed.sql
  */
-import { withWorkspaceScope } from 'loopmem';
 import type { MiddlewareHandler } from 'hono';
+import { withWorkspaceScope } from 'loopmem';
 
 import { getPrincipal } from '../auth/middleware.js';
 

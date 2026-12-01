@@ -25,6 +25,7 @@
  *                           T2.4). 0 when no counter store is wired (in-memory
  *                           adapter / tests) — honest fallback, never fabricated.
  */
+import type { Context } from 'hono';
 import { DEFAULT_WORKSPACE_ID } from 'loopmem/contract';
 import type {
   Filters,
@@ -34,7 +35,6 @@ import type {
   ScopedMemory,
   UsageCounterStore,
 } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { attributedPeerOf } from './_attributed-peer.js';

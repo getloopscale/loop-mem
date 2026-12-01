@@ -12,8 +12,8 @@
  * @see Plan claude-code-memory-integration-plan § M6 T1.1
  */
 import type { OpenAPIHono } from '@hono/zod-openapi';
-import type { Memory } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { Memory } from 'loopmem/contract';
 
 import type { AdminApiOptions, CreateServerOptions } from '../app.js';
 import { bearerAuth, requireRole, requireScopeOnPrincipal } from '../auth/middleware.js';

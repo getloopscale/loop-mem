@@ -3,6 +3,17 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.59.2] - 2026-12-01
+
+### Fixed
+
+- The REST rate limit tells anonymous clients apart again. Without a token or an `x-real-ip` header the limiter looked for the peer address under a request key the Node adapter never sets, so every such client shared one bucket and one of them could use up the limit of all the others. It now reads the socket address.
+
+### Security
+
+- `cross-spawn` resolves to 7.1.2 (CVE-2026-137199, critical; command injection when spawning batch files on Windows). It reaches the image through `@modelcontextprotocol/sdk`.
+- The runtime image moves to a newer `gcr.io/distroless/nodejs22-debian13:nonroot` digest, which ships `libzstd1` 1.5.7+dfsg-1+deb13u1 (CVE-2026-124851, high). The `loopmem:0.59.1` image published from the company forge has both CVEs: its runner skipped the image's Trivy gate (getloopscale/loop-runtime#289).
+
 ## [0.59.1] - 2026-12-01
 
 ### Fixed

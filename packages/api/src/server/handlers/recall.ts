@@ -5,8 +5,8 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import type { Memory } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { Memory } from 'loopmem/contract';
 
 import { RecallBody, resolveScope } from '../schemas.js';
 

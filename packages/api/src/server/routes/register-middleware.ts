@@ -12,9 +12,9 @@
  */
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Tracer } from '@opentelemetry/api';
-import { ContentTooLargeError } from 'loopmem/contract';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
+import { ContentTooLargeError } from 'loopmem/contract';
 
 import { mapDomainErrorToResponse } from '../errors.js';
 import { rateLimitMiddleware } from '../middleware/rate-limit.js';

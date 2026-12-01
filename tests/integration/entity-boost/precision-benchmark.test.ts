@@ -270,8 +270,12 @@ describe('entity boost precision benchmark', () => {
         withBoost: Number((with_.elapsedMs / TOPICS).toFixed(2)),
       },
     };
-    mkdirSync('docs/benchmarks', { recursive: true });
-    writeFileSync('docs/benchmarks/entity-boost-m18.json', `${JSON.stringify(report, null, 2)}\n`);
+    // The published report is regenerated on request only. The latency figures change on every
+    // run, so writing it unconditionally left the tree dirty after each integration run.
+    if (process.env.LOOPMEM_UPDATE_BENCHMARKS === '1') {
+      mkdirSync('docs/benchmarks', { recursive: true });
+      writeFileSync('docs/benchmarks/entity-boost-m18.json', `${JSON.stringify(report, null, 2)}\n`);
+    }
 
     // The boost must not degrade precision — on the headroom corpus it strictly IMPROVES it
     // (the linked relevant is promoted above the tied distractors instead of coin-flipping).

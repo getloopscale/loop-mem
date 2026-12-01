@@ -16,8 +16,8 @@
  * existence leak).
  *
  */
-import type { EpisodeListOptions, Memory, ScopedMemory } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { EpisodeListOptions, Memory, ScopedMemory } from 'loopmem/contract';
 import { z } from 'zod';
 
 import { actingUserId, workspaceBoundMemory } from './_body-parsing.js';

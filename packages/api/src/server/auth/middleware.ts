@@ -10,9 +10,9 @@
  *      this middleware accepts an optional `AuthVerifier` override for
  *      future OAuth/JWT swap without surface change.
  */
+import type { Context, MiddlewareHandler } from 'hono';
 import type { AuthVerifier, Principal, WorkspaceRole } from 'loopmem/contract';
 import { DEFAULT_OWNER_USER_ID, DEFAULT_WORKSPACE_ID, roleSatisfies } from 'loopmem/contract';
-import type { Context, MiddlewareHandler } from 'hono';
 
 
 import { BearerAuthVerifier, readApiKey } from './bearer-verifier.js';

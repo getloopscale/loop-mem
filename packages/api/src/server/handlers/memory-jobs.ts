@@ -1,6 +1,6 @@
+import type { Context } from 'hono';
 import type { MemoryJobActor, MemoryJobService, Principal } from 'loopmem/contract';
 import { MemoryJobInputSchema } from 'loopmem/contract';
-import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { actingUserId, readJsonBody } from './_body-parsing.js';

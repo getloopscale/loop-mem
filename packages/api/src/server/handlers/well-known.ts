@@ -16,8 +16,8 @@
  *
  * @see https://datatracker.ietf.org/doc/html/rfc9728
  */
-import type { OidcDiscoveryConfig } from 'loopmem/contract';
 import type { Context } from 'hono';
+import type { OidcDiscoveryConfig } from 'loopmem/contract';
 
 // Re-export for backward compatibility — consumers importing from
 // `loopmem-api` continue to resolve this type.
