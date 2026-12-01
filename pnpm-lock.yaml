@@ -14,6 +14,7 @@ overrides:
   underscore: 1.13.8
   fast-uri: ^3.1.7
   ip-address: ^10.3.1
+  cross-spawn: ^7.1.2
   '@hono/node-server': ^2.0.5
   js-yaml: '>=4.3.0'
   brace-expansion: '>=5.0.8'
@@ -35,15 +36,6 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.1
-      'loopmem':
-        specifier: workspace:*
-        version: link:packages/core
-      'loopmem-api':
-        specifier: workspace:*
-        version: link:packages/api
-      'loopmem-mcp':
-        specifier: workspace:*
-        version: link:packages/mcp
       '@xenova/transformers':
         specifier: ^2.17.2
         version: 2.17.2(@types/node@20.19.43)
@@ -62,6 +54,15 @@ importers:
       jose:
         specifier: ^6.0.0
         version: 6.2.3
+      loopmem:
+        specifier: workspace:*
+        version: link:packages/core
+      loopmem-api:
+        specifier: workspace:*
+        version: link:packages/api
+      loopmem-mcp:
+        specifier: workspace:*
+        version: link:packages/mcp
       oauth4webapi:
         specifier: ^3.8.6
         version: 3.8.6
@@ -136,7 +137,7 @@ importers:
 
   packages/agent-core:
     dependencies:
-      'loopmem':
+      loopmem:
         specifier: workspace:*
         version: link:../core
       pg:
@@ -160,12 +161,12 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.1
-      'loopmem':
-        specifier: workspace:*
-        version: link:../core
       hono:
         specifier: ^4.12.32
         version: 4.12.32
+      loopmem:
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -182,7 +183,7 @@ importers:
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.1
-      'loopmem-agent-core':
+      loopmem-agent-core:
         specifier: workspace:*
         version: link:../agent-core
 
@@ -244,7 +245,7 @@ importers:
 
   packages/eval:
     dependencies:
-      'loopmem':
+      loopmem:
         specifier: workspace:*
         version: link:../core
       zod:
@@ -269,18 +270,18 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@3.25.76)
-      'loopmem':
-        specifier: workspace:*
-        version: link:../core
-      'loopmem-agent-core':
-        specifier: workspace:*
-        version: link:../agent-core
-      'loopmem-api':
-        specifier: workspace:*
-        version: link:../api
       jose:
         specifier: ^6.0.0
         version: 6.2.3
+      loopmem:
+        specifier: workspace:*
+        version: link:../core
+      loopmem-agent-core:
+        specifier: workspace:*
+        version: link:../agent-core
+      loopmem-api:
+        specifier: workspace:*
+        version: link:../api
       oauth4webapi:
         specifier: ^3.8.6
         version: 3.8.6
@@ -1702,8 +1703,8 @@ packages:
     resolution: {integrity: sha512-ixNtAJndqh173VQ4KodSdJEI6nuioBWI0V1ITNKhZZsO0pEMoDxz539T4FTTbSZ/xIOSuDnzxLVRqBVSvPNE2g==}
     engines: {node: '>=18.0'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   data-view-buffer@1.0.2:
@@ -3983,7 +3984,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.3.0
@@ -4594,7 +4595,7 @@ snapshots:
 
   croner@10.0.1: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -4929,7 +4930,7 @@ snapshots:
       '@types/estree': 1.0.9
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
