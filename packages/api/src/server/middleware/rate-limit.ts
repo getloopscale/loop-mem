@@ -11,7 +11,8 @@
  */
 import { createHash } from 'node:crypto';
 
-import type { MiddlewareHandler } from 'hono';
+import { getConnInfo } from '@hono/node-server/conninfo';
+import type { Context, MiddlewareHandler } from 'hono';
 
 const DEFAULT_WRITES = 30;
 const DEFAULT_READS = 100;
@@ -83,7 +84,17 @@ export class SlidingWindowRateLimiter {
   }
 }
 
-function extractKey(c: { req: { header: (name: string) => string | undefined; raw: Request } }): string {
+/**
+ * The peer address of the socket, read the way `@hono/node-server` exposes it. Requests that did
+ * not come through the Node adapter (a test calling `app.request` without bindings) have none.
+ */
+function socketAddress(c: Context): string | undefined {
+  const bindings: unknown = c.env;
+  if (typeof bindings !== 'object' || bindings === null || !('incoming' in bindings)) return undefined;
+  return getConnInfo(c).remote.address;
+}
+
+function extractKey(c: Context): string {
   // EC-3: per-token isolation when auth is active
   // T1.3 — hash the token before storing as bucket key (CWE-200, ADR D4).
   const authHeader = c.req.header('authorization');
@@ -96,9 +107,9 @@ function extractKey(c: { req: { header: (name: string) => string | undefined; ra
   if (forwarded !== undefined && forwarded.length > 0) {
     return `ip:${normalizeIp(forwarded)}`;
   }
-  // Hono on Node.js: remoteAddress is on the underlying socket
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access
-  const addr = (c.req.raw as any)?.[Symbol.for('hono/conninfo')]?.remote?.address as string | undefined;
+  // Before this read the socket, it looked up `Symbol.for('hono/conninfo')` on the request, a key
+  // the Node adapter never sets, so every anonymous client shared the `ip:unknown` bucket.
+  const addr = socketAddress(c);
   if (addr !== undefined) return `ip:${normalizeIp(addr)}`;
   return 'ip:unknown';
 }
