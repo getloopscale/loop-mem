@@ -67,6 +67,15 @@ export interface RetrievalDeps {
    */
   readonly entityBoostStore?: Pick<MemoryEntityStore, 'linkedKeysForMemories'> | undefined;
 
+  /**
+   * #338 — the entity reads `RecallOptions.partitionByPerson` needs: which people the query
+   * names and which of them each pool member is linked to. Absent ⇒ asking for the partition
+   * throws `PersonPartitionNotConfigured` (never a silent plain top-K).
+   */
+  readonly personPartitionStore?:
+    | (Pick<MemoryEntityStore, 'linkedKeysForMemories'> & Required<Pick<MemoryEntityStore, 'namedPeople'>>)
+    | undefined;
+
   /** Ceiling for the entity lookup; the boost degrades rather than blocking recall. */
   readonly timeoutMs?: number | undefined;
 

@@ -204,6 +204,10 @@ export const MEMORY_EVENTS = [
   // edge over the existing entity-graph tables. Attribute `{seeds, expanded, hops}`.
   // NOT emitted when nothing was surfaced (no-op discipline). Princípio 3.
   'recall_graph_expanded',
+  // #338 — the opt-in person partition ran. Attribute `{groups, pool_size}`: `groups` < 2
+  // means the plain top-K was kept. Emitted whenever the stage runs, so the decision to
+  // keep or reshape top-K is observable. Princípio 3.
+  'recall_partitioned',
   // graph-aware-recall (ADR D4, fail-soft) — the graph traversal/expansion threw;
   // recall degraded to the non-graph pool and NEVER crashed. Attribute
   // `{error}`. Mirrors recall_rerank_failed / retrieval_policy_failed.

@@ -8,6 +8,7 @@ import {
   RerankerConflict,
   MemoryNotFound,
   MissingScopeError,
+  PersonPartitionNotConfigured,
   ReflectionNotConfigured,
   ToolInvocationDeniedError,
   SkillExecutionNotConfiguredError,
@@ -52,6 +53,16 @@ describe('EC-2 — every error subclass survives cross-module instanceof checks'
     expect(e instanceof ReflectionNotConfigured).toBe(true);
     expect(e instanceof Error).toBe(true);
     expect(e.name).toBe('ReflectionNotConfigured');
+  });
+});
+
+describe('PersonPartitionNotConfigured (#338)', () => {
+  test('is a named Error that says how to enable the partition', () => {
+    const e = new PersonPartitionNotConfigured();
+    expect(e instanceof PersonPartitionNotConfigured).toBe(true);
+    expect(e instanceof Error).toBe(true);
+    expect(e.name).toBe('PersonPartitionNotConfigured');
+    expect(e.message).toContain('memoryEntityStore');
   });
 });
 

@@ -38,6 +38,7 @@ import type {
   EmbeddingMismatch,
   InvalidScope,
   MemoryNotFound,
+  PersonPartitionNotConfigured,
   ReflectionNotConfigured,
 } from 'loopmem/contract';
 import { expectTypeOf, test } from 'vitest';
@@ -95,6 +96,7 @@ test('error classes re-export via barrel are Error subtypes (instance check via 
   expectTypeOf<EmbeddingMismatch>().toMatchTypeOf<Error>();
   expectTypeOf<BiTemporalNotSupportedLocally>().toMatchTypeOf<Error>();
   expectTypeOf<ReflectionNotConfigured>().toMatchTypeOf<Error>();
+  expectTypeOf<PersonPartitionNotConfigured>().toMatchTypeOf<Error>();
 });
 
 type CreateMemoryFactory = (config: MemoryConfig) => Memory;

@@ -168,6 +168,24 @@ export class MessageLogNotConfigured extends Error {
   }
 }
 
+/**
+ * `recall({ partitionByPerson: true })` needs the entity graph to know which people a question
+ * names and which memories each one is linked to (#338). Thrown when the memory has no entity
+ * store, or when `entityBoost: false` turned the graph off, instead of returning the plain top-K
+ * as if the partition had run.
+ */
+export class PersonPartitionNotConfigured extends Error {
+  override readonly name = 'PersonPartitionNotConfigured' as const;
+
+  constructor(options?: ErrorOptions) {
+    super(
+      'recall() received partitionByPerson, but this memory has no entity store that can name people. Configure a memoryEntityStore that implements namedPeople and keep entityBoost enabled.',
+      options,
+    );
+    Object.setPrototypeOf(this, PersonPartitionNotConfigured.prototype);
+  }
+}
+
 export class ReflectionNotConfigured extends Error {
   override readonly name = 'ReflectionNotConfigured' as const;
 
