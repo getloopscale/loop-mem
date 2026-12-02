@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `RecallOptions.partitionByPerson`: a question about the user and a named relative at once ("my dentist, and the dentist of my aunt Philippa") gets a share of top-K for each person the question names, plus the user when the question has a clause of its own about them. Without it the relative's facts fill the list, because the name boosts every one of them. On a fresh set of English and Portuguese questions, top-5 lists holding both values went from 11 to 117 of 144, with no loss on questions about one person. Other phrasings were not measured, so it is off by default. It needs the entity store: without one, or with `entityBoost: false`, it throws `PersonPartitionNotConfigured`. It bypasses the recall cache, cannot be combined with `diversify`, `rerank`, `scopes` or `recencyCollapse`, and emits `recall_partitioned`. `MemoryEntityStore` gains the optional `namedPeople` method that serves it. (#338)
 
+### Fixed
+
+- `recall({ diversify })` no longer reads or writes the recall cache. The cache key does not encode the option, so with `recallCache` configured a diversified recall could get the plain ranking cached for the same query, and a plain recall could get a diversified one. (#342)
+
 ## [0.59.2] - 2026-12-01
 
 ### Fixed
