@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `loopmem server` stays up when the embedding provider refuses the warm-up probe with 429, 408 or 5xx, or cannot be reached. `/v1/health` answers 503 `warming_up` and the warm-up is tried again after 1, 2, 5, 15, 30 and then every 60 seconds, each attempt logged with the provider's message. The server exited with code 1 instead, so a provider account without credit put the pod in CrashLoopBackOff. Any other warm-up failure still exits with code 1. (#346)
 - The image published from the company forge goes through the Trivy gate before it is pushed. The forge delivered the shared build's `trivy` and `sign` switches as `false` whatever this repository passed, so the scan was skipped; the build now takes them as text (getloopscale/loop-runtime#289).
 - `recall({ diversify })` no longer reads or writes the recall cache. The cache key does not encode the option, so with `recallCache` configured a diversified recall could get the plain ranking cached for the same query, and a plain recall could get a diversified one. (#342)
 

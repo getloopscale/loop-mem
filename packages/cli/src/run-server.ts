@@ -54,6 +54,11 @@ import { resolvePgUri } from './resolve-pg-uri.js';
 import { resolveWorkerPgUri } from './resolve-worker-pg-uri.js';
 import { installServerLifecycle, type ServerListenerLike } from './server-lifecycle.js';
 import { assertDistNotStale } from './stale-dist-guard.js';
+import { startWarm } from './warm-retry.js';
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 // fix-cycle-2 hotfix M2: LOCAL_EMBEDDER_DIM imported from agent-tools-memory.ts
 // (single source of truth — was triplicated across CLI factory + 2 runners).
@@ -240,7 +245,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // the warm Promise — preserves the EC-33 readiness-Proxy lifecycle exactly
   // (memory assignment happens at the same `await` point; flag flip
   // unchanged).
-  const warmPromise = (async () => {
+  const warm = async (): Promise<void> => {
     memory = await wireMemoryFromPool(pool);
     // A confirmação, e não a esperança: se algo entregou aos stores um pool CRU
     // em vez do escopado, o modo de escrita teria caído para single-tenant e
@@ -249,7 +254,24 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     // boot, que é onde um erro de fiação custa segundos em vez de meses.
     requireStrictWorkspaceWrites();
     isReady = true;
-  })();
+  };
+  // A wiring error ends the process with exit 1. A provider error (429, 5xx, no connection) keeps
+  // the process up and not ready, and the warm is tried again with backoff: the provider is outside
+  // this service, and exiting on it took /v1/health and /v1/version down with it (#346).
+  const firstWarmAttempt = startWarm(warm, {
+    onRetry: (err, delayMs) => {
+      process.stderr.write(
+        `loopmem server: provider unavailable while warming the Memory factory (${errorMessage(err)}); retrying in ${String(Math.round(delayMs / 1000))}s\n`,
+      );
+    },
+    onFatal: (err) => {
+      process.stderr.write(`loopmem server: Memory factory failed to warm (${errorMessage(err)})\n`);
+      process.exit(1);
+    },
+    onReady: () => {
+      process.stderr.write('loopmem server: Memory factory ready.\n');
+    },
+  });
 
   // dbProbe closure — thin (no timeout); healthDbHandler owns the 2s race.
   // Raw pool: a liveness probe has no workspace, and the scoped pool would
@@ -436,16 +458,6 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     shutdownTimeoutMs: SHUTDOWN_TIMEOUT_MS,
   });
 
-  // Let the warm Promise surface its rejection (if any) to the loop so the
-  // process exits non-zero on Memory bootstrap failure.
-  warmPromise.catch((err: unknown) => {
-    process.stderr.write(
-      `loopmem server: Memory factory failed to warm (${err instanceof Error ? err.message : String(err)})\n`,
-    );
-    process.exit(1);
-  });
-  // In tests (mocked factory resolves synchronously inside microtasks), the
-  // warm promise completes before this function returns — let runServer
-  // await it so the EC-33 test can deterministically observe both states.
-  await warmPromise.catch(() => undefined);
+  // runServer awaits only the first attempt, so tests observe both readiness states.
+  await firstWarmAttempt;
 }
