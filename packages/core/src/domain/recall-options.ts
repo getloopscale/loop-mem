@@ -117,6 +117,30 @@ export interface RecallOptions {
   };
 
   /**
+   * #338 — give every person the question names a share of top-K. A question about the speaker
+   * and a named relative at once ("my dentist, and the dentist of my aunt Philippa") otherwise
+   * gets a top-K filled by the relative's facts, because the name boosts every one of them.
+   *
+   * When `true`, retrieval over-fetches a pool of `max(topK * 4, 60)` candidates, groups it by
+   * each PERSON entity the question names, plus the speaker when the speaker has a clause of
+   * their own, and takes `ceil(topK / groups)` members from each group (at most 5 groups),
+   * closest to the question first. With fewer than two groups the result is the plain top-K.
+   *
+   * Measured on English and Portuguese questions of a few fixed shapes (#338, pre-registration
+   * H306-H308): both-people top-5 lists holding both values went from 11 to 117 of 144, with no
+   * loss on the other question kinds. Other phrasings were not measured, which is why it is
+   * opt-in. The speaker clause rule knows English and Portuguese pronouns only.
+   *
+   * Default (undefined or `false`) is byte-identical to a recall without it.
+   *
+   * @throws PersonPartitionNotConfigured — when the memory has no entity store that can name
+   *   people, or `entityBoost` is `false`.
+   * @throws RerankerConflict — when combined with `diversify`, `rerank`, `scopes` or
+   *   `recencyCollapse`, which occupy the same post-threshold seam.
+   */
+  readonly partitionByPerson?: boolean;
+
+  /**
    * M10 (scope-aware recall) — Princípio 1 (relevance is a continuous score over orthogonal
    * signals). When set, retrieval applies a DETERMINISTIC scope-aware reweight AFTER score
    * combine + threshold + BEFORE topK: a SESSION-origin row (`session_id` set) is boosted by

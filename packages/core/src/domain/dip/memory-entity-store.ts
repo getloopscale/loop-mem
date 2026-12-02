@@ -162,6 +162,17 @@ export interface MemoryEntityStore {
    * @returns memory id to the `normalized_key` values linked to it. Memories with no link
    *   are absent from the map rather than mapped to an empty array.
    */
+  /**
+   * #338 — read side of the person partition: the `normalized_key` of every live PERSON entity
+   * in the given scope that `text` names, by the rule recall uses for a query
+   * (`entityKeysNamedIn`). The speaker tokens (`user`, `assistant`) are never returned.
+   *
+   * Scope is enforced like in {@link linkedKeysForMemories}, and superseded entities are
+   * excluded. Optional: a store without it cannot serve `RecallOptions.partitionByPerson`,
+   * which then throws `PersonPartitionNotConfigured`.
+   */
+  namedPeople?(params: { text: string; filters: Filters }): Promise<readonly string[]>;
+
   linkedKeysForMemories(params: {
     memoryIds: readonly string[];
     filters: Filters;

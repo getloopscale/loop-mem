@@ -191,6 +191,9 @@ await memory.user('alice').recall('updates', { attributedTo: 'manager-bob' });
 
 // Diversify results (MMR)
 await memory.user('alice').recall('interests', { diversify: { lambda: 0.7 } });
+
+// Give each person the question names a share of top-K (needs the entity store)
+await memory.user('alice').recall('my dentist, and the dentist of my aunt Philippa', { partitionByPerson: true });
 ```
 
 ## REST API

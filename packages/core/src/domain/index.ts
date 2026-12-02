@@ -133,6 +133,7 @@ export {
   MemoryNotFound,
   MemoryStoreError,
   MissingScopeError,
+  PersonPartitionNotConfigured,
   ReflectionNotConfigured,
   MessageLogNotConfigured,
   RerankerConflict,
