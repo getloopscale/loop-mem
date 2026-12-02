@@ -158,6 +158,7 @@ export async function retrieveResults(
   // skip the reweight and a MISS would store the reweighted order under a scopes-blind key,
   // poisoning a later plain recall (breaking "default byte-identical"). It MUST bypass too.
   const cache = ctx.recallCacheStore;
+  // #342: diversify (MMR) reorders top-K the same way and bypasses too.
   // #338: partitionByPerson reshapes top-K and is not in the cache key either, so it bypasses too.
   // M22 / #141 (ADR D3): recencyCollapse re-orders/prunes the pool like scopes/rerank/
   // graphExpand and is NOT in the cache key, so it MUST bypass too (else a cached plain
@@ -167,6 +168,7 @@ export async function retrieveResults(
     options?.asOf === undefined &&
     options?.attributedTo === undefined &&
     options?.rerank === undefined &&
+    options?.diversify === undefined &&
     options?.graphExpand === undefined &&
     options?.scopes === undefined &&
     options?.recencyCollapse === undefined &&
