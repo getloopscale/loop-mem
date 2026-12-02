@@ -178,6 +178,16 @@ COPY package.json /app/package.json
 # (Mount a volume here to persist across restarts / avoid re-download.)
 ENV TRANSFORMERS_CACHE=/tmp/.transformers-cache
 
+# Provenance for GET /v1/version (packages/api/src/server/handlers/version.ts), passed by
+# .github/workflows/publish.yml. Without it every image answers `dev` and loop-console's status
+# page cannot say which build runs. Local builds keep the sentinels.
+ARG LOOPMEM_VERSION=dev
+ARG LOOPMEM_GIT_SHA=unknown
+ARG LOOPMEM_BUILD_TIME=unknown
+ENV LOOPMEM_VERSION=${LOOPMEM_VERSION} \
+    LOOPMEM_GIT_SHA=${LOOPMEM_GIT_SHA} \
+    LOOPMEM_BUILD_TIME=${LOOPMEM_BUILD_TIME}
+
 # REST port (overridable at runtime via --port or PORT env).
 EXPOSE 8080
 

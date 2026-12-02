@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `GET /v1/version` reports the version, commit and build time of the image instead of `dev`; a develop build reports `develop-<sha>`. (#339)
 - The REST rate limit tells anonymous clients apart again. Without a token or an `x-real-ip` header the limiter looked for the peer address under a request key the Node adapter never sets, so every such client shared one bucket and one of them could use up the limit of all the others. It now reads the socket address.
 
 ### Security
