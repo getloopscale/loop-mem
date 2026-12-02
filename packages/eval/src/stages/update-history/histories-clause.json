@@ -1,0 +1,5042 @@
+[
+ {
+  "id": "q01",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q01-m01",
+    "date": "2023-05-17",
+    "kind": "stable-3",
+    "text": "I do lacemaking as a hobby."
+   },
+   {
+    "id": "q01-m02",
+    "date": "2023-05-31",
+    "kind": "stable-12",
+    "text": "I support Operário da Serra."
+   },
+   {
+    "id": "q01-m03",
+    "date": "2023-06-10",
+    "kind": "stable-5",
+    "text": "I drive a Hyundai i10."
+   },
+   {
+    "id": "q01-m04",
+    "date": "2023-06-23",
+    "kind": "relative-stable",
+    "text": "My sister-in-law Hortensia practises orienteering."
+   },
+   {
+    "id": "q01-m05",
+    "date": "2023-07-03",
+    "kind": "relative-2",
+    "text": "My sister-in-law Hortensia's vet is Dr. Okeke."
+   },
+   {
+    "id": "q01-m06",
+    "date": "2023-07-13",
+    "kind": "stable-6",
+    "text": "Everdell is one of the board games I play."
+   },
+   {
+    "id": "q01-m07",
+    "date": "2023-07-20",
+    "kind": "stable-8",
+    "text": "At university I studied numismatics."
+   },
+   {
+    "id": "q01-m08",
+    "date": "2023-07-29",
+    "kind": "relative-1",
+    "text": "My sister-in-law Hortensia lives in Ferrol."
+   },
+   {
+    "id": "q01-m09",
+    "date": "2023-08-02",
+    "kind": "stable-4",
+    "text": "Just so you have it on file, I'm allergic to mango."
+   },
+   {
+    "id": "q01-m10",
+    "date": "2023-08-10",
+    "kind": "stable-7",
+    "text": "I grow turnips in my garden."
+   },
+   {
+    "id": "q01-m11",
+    "date": "2023-08-24",
+    "kind": "own-3-0",
+    "text": "Just so you know, Dra. Teixeira Lobo is my dentist."
+   },
+   {
+    "id": "q01-m12",
+    "date": "2023-09-03",
+    "kind": "relative-only",
+    "text": "My sister-in-law Hortensia's accountant is Mr. Penhallow."
+   },
+   {
+    "id": "q01-m13",
+    "date": "2023-09-17",
+    "kind": "own-0-0",
+    "text": "I report to Mr. Verhoeven at work."
+   },
+   {
+    "id": "q01-m14",
+    "date": "2023-09-29",
+    "kind": "own-1-0",
+    "text": "I live in Petrolina."
+   },
+   {
+    "id": "q01-m15",
+    "date": "2023-10-20",
+    "kind": "stable-13",
+    "text": "I play the tuba."
+   },
+   {
+    "id": "q01-m16",
+    "date": "2023-11-05",
+    "kind": "own-2-0",
+    "text": "My vet is Dr. Donnelly."
+   },
+   {
+    "id": "q01-m17",
+    "date": "2023-11-25",
+    "kind": "stable-2",
+    "text": "I'm learning Croatian."
+   },
+   {
+    "id": "q01-m18",
+    "date": "2023-12-12",
+    "kind": "stable-9",
+    "text": "I collect keychains."
+   },
+   {
+    "id": "q01-m19",
+    "date": "2023-12-31",
+    "kind": "own-2-1",
+    "text": "Dr. Whitlock is my vet."
+   },
+   {
+    "id": "q01-m20",
+    "date": "2024-01-14",
+    "kind": "own-0-1",
+    "text": "My manager at work is Dr. Strandberg."
+   },
+   {
+    "id": "q01-m21",
+    "date": "2024-01-23",
+    "kind": "stable-1",
+    "text": "I go to an evening class in tailoring."
+   },
+   {
+    "id": "q01-m22",
+    "date": "2024-02-07",
+    "kind": "relative-stable",
+    "text": "My sister-in-law Hortensia's favourite tea is yerba buena."
+   },
+   {
+    "id": "q01-m23",
+    "date": "2024-02-22",
+    "kind": "own-0-2",
+    "text": "Sr. Albernaz is my manager at work."
+   },
+   {
+    "id": "q01-m24",
+    "date": "2024-03-04",
+    "kind": "stable-0",
+    "text": "I was born in Ostend."
+   },
+   {
+    "id": "q01-m25",
+    "date": "2024-03-09",
+    "kind": "relative-0",
+    "text": "My sister-in-law Hortensia's manager at work is Mrs. Pettigrew."
+   },
+   {
+    "id": "q01-m26",
+    "date": "2024-03-15",
+    "kind": "own-1-1",
+    "text": "I live in Rakvere."
+   },
+   {
+    "id": "q01-m27",
+    "date": "2024-04-04",
+    "kind": "stable-10",
+    "text": "I have a king snake as a pet."
+   },
+   {
+    "id": "q01-m28",
+    "date": "2024-04-23",
+    "kind": "relative-only",
+    "text": "My sister-in-law Hortensia uses Kite Mobile."
+   },
+   {
+    "id": "q01-m29",
+    "date": "2024-04-28",
+    "kind": "stable-11",
+    "text": "Leofric is my middle name."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Sr. Albernaz",
+    "notExpected": [
+     "Mr. Verhoeven",
+     "Dr. Strandberg",
+     "Mrs. Pettigrew"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the manager at work of my sister-in-law Hortensia? Give the name.",
+    "expected": "Mrs. Pettigrew",
+    "notExpected": [
+     "Mr. Verhoeven",
+     "Dr. Strandberg",
+     "Sr. Albernaz"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my manager at work, and what is the manager at work of my sister-in-law Hortensia? Give both names.",
+    "expected": "Sr. Albernaz",
+    "expectedAll": [
+     "Sr. Albernaz",
+     "Mrs. Pettigrew"
+    ],
+    "notExpected": [
+     "Mr. Verhoeven",
+     "Dr. Strandberg"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my home city? Give the name.",
+    "expected": "Rakvere",
+    "notExpected": [
+     "Petrolina",
+     "Ferrol"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the home city of my sister-in-law Hortensia? Give the name.",
+    "expected": "Ferrol",
+    "notExpected": [
+     "Petrolina",
+     "Rakvere"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my home city, and what is the home city of my sister-in-law Hortensia? Give both names.",
+    "expected": "Rakvere",
+    "expectedAll": [
+     "Rakvere",
+     "Ferrol"
+    ],
+    "notExpected": [
+     "Petrolina"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my veterinarian? Give the name.",
+    "expected": "Dr. Whitlock",
+    "notExpected": [
+     "Dr. Donnelly",
+     "Dr. Okeke"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the veterinarian of my sister-in-law Hortensia? Give the name.",
+    "expected": "Dr. Okeke",
+    "notExpected": [
+     "Dr. Donnelly",
+     "Dr. Whitlock"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my veterinarian, and what is the veterinarian of my sister-in-law Hortensia? Give both names.",
+    "expected": "Dr. Whitlock",
+    "expectedAll": [
+     "Dr. Whitlock",
+     "Dr. Okeke"
+    ],
+    "notExpected": [
+     "Dr. Donnelly"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my dentist? Give the name.",
+    "expected": "Dra. Teixeira Lobo",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the accountant of my sister-in-law Hortensia? Give the name.",
+    "expected": "Mr. Penhallow",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the mobile carrier of my sister-in-law Hortensia? Give the name.",
+    "expected": "Kite Mobile",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Where was I born?",
+    "expected": "Ostend",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which evening class do I take?",
+    "expected": "tailoring",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which language am I learning?",
+    "expected": "Croatian",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q02",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q02-m01",
+    "date": "2023-05-28",
+    "kind": "relative-1",
+    "text": "My uncle Barnabé works at Livraria Ipê."
+   },
+   {
+    "id": "q02-m02",
+    "date": "2023-06-04",
+    "kind": "stable-11",
+    "text": "I collect keychains."
+   },
+   {
+    "id": "q02-m03",
+    "date": "2023-06-18",
+    "kind": "stable-6",
+    "text": "I support Clube Náutico Ribeirão."
+   },
+   {
+    "id": "q02-m04",
+    "date": "2023-07-05",
+    "kind": "relative-stable",
+    "text": "My uncle Barnabé plays shinty."
+   },
+   {
+    "id": "q02-m05",
+    "date": "2023-07-20",
+    "kind": "own-2-0",
+    "text": "I train at Academia Movimento Livre."
+   },
+   {
+    "id": "q02-m06",
+    "date": "2023-08-08",
+    "kind": "own-3-0",
+    "text": "My health insurer is Elmwood Care."
+   },
+   {
+    "id": "q02-m07",
+    "date": "2023-08-13",
+    "kind": "stable-5",
+    "text": "I do felting as a craft hobby."
+   },
+   {
+    "id": "q02-m08",
+    "date": "2023-08-19",
+    "kind": "own-0-0",
+    "text": "I work under Sr. Albernaz, he's my manager."
+   },
+   {
+    "id": "q02-m09",
+    "date": "2023-09-04",
+    "kind": "stable-3",
+    "text": "I grow bok choy in my garden."
+   },
+   {
+    "id": "q02-m10",
+    "date": "2023-09-10",
+    "kind": "stable-0",
+    "text": "Leofric is my middle name, for the record."
+   },
+   {
+    "id": "q02-m11",
+    "date": "2023-09-20",
+    "kind": "stable-1",
+    "text": "I play the tuba."
+   },
+   {
+    "id": "q02-m12",
+    "date": "2023-10-06",
+    "kind": "own-0-1",
+    "text": "My manager at work is Mr. Verhoeven."
+   },
+   {
+    "id": "q02-m13",
+    "date": "2023-10-13",
+    "kind": "stable-12",
+    "text": "I have a pet, a box turtle."
+   },
+   {
+    "id": "q02-m14",
+    "date": "2023-10-24",
+    "kind": "relative-2",
+    "text": "My uncle Barnabé trains at Merlin Gym."
+   },
+   {
+    "id": "q02-m15",
+    "date": "2023-11-04",
+    "kind": "stable-13",
+    "text": "I drive a Nissan Micra."
+   },
+   {
+    "id": "q02-m16",
+    "date": "2023-11-17",
+    "kind": "own-0-2",
+    "text": "Mrs. Pettigrew is my manager."
+   },
+   {
+    "id": "q02-m17",
+    "date": "2023-11-25",
+    "kind": "own-2-1",
+    "text": "My gym is Zenith Health Club."
+   },
+   {
+    "id": "q02-m18",
+    "date": "2023-12-13",
+    "kind": "own-1-0",
+    "text": "Dunmore Optics is the company I work for."
+   },
+   {
+    "id": "q02-m19",
+    "date": "2023-12-22",
+    "kind": "stable-4",
+    "text": "I play Cascadia, the board game."
+   },
+   {
+    "id": "q02-m20",
+    "date": "2023-12-26",
+    "kind": "relative-only",
+    "text": "My uncle Barnabé's mobile carrier is Quill Mobile."
+   },
+   {
+    "id": "q02-m21",
+    "date": "2024-01-10",
+    "kind": "own-1-1",
+    "text": "I work for Greystone Cargo."
+   },
+   {
+    "id": "q02-m22",
+    "date": "2024-01-16",
+    "kind": "stable-2",
+    "text": "I take an evening class in tailoring."
+   },
+   {
+    "id": "q02-m23",
+    "date": "2024-02-03",
+    "kind": "stable-10",
+    "text": "I studied agricultural economics at university."
+   },
+   {
+    "id": "q02-m24",
+    "date": "2024-02-24",
+    "kind": "relative-0",
+    "text": "My uncle Barnabé's manager at work is Dr. Strandberg."
+   },
+   {
+    "id": "q02-m25",
+    "date": "2024-03-04",
+    "kind": "stable-7",
+    "text": "I'm from Randers, that's where I was born."
+   },
+   {
+    "id": "q02-m26",
+    "date": "2024-03-13",
+    "kind": "stable-9",
+    "text": "I'm allergic to mango."
+   },
+   {
+    "id": "q02-m27",
+    "date": "2024-03-24",
+    "kind": "stable-8",
+    "text": "My favourite tea is elderflower."
+   },
+   {
+    "id": "q02-m28",
+    "date": "2024-04-02",
+    "kind": "relative-only",
+    "text": "My uncle Barnabé's landlord is Ms. Kendrick."
+   },
+   {
+    "id": "q02-m29",
+    "date": "2024-04-20",
+    "kind": "relative-stable",
+    "text": "My uncle Barnabé is learning Croatian."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Mrs. Pettigrew",
+    "notExpected": [
+     "Sr. Albernaz",
+     "Mr. Verhoeven",
+     "Dr. Strandberg"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the manager at work of my uncle Barnabé? Give the name.",
+    "expected": "Dr. Strandberg",
+    "notExpected": [
+     "Sr. Albernaz",
+     "Mr. Verhoeven",
+     "Mrs. Pettigrew"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my manager at work, and what is the manager at work of my uncle Barnabé? Give both names.",
+    "expected": "Mrs. Pettigrew",
+    "expectedAll": [
+     "Mrs. Pettigrew",
+     "Dr. Strandberg"
+    ],
+    "notExpected": [
+     "Sr. Albernaz",
+     "Mr. Verhoeven"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my employer? Give the name.",
+    "expected": "Greystone Cargo",
+    "notExpected": [
+     "Dunmore Optics",
+     "Livraria Ipê"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the employer of my uncle Barnabé? Give the name.",
+    "expected": "Livraria Ipê",
+    "notExpected": [
+     "Dunmore Optics",
+     "Greystone Cargo"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my employer, and what is the employer of my uncle Barnabé? Give both names.",
+    "expected": "Greystone Cargo",
+    "expectedAll": [
+     "Greystone Cargo",
+     "Livraria Ipê"
+    ],
+    "notExpected": [
+     "Dunmore Optics"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my gym? Give the name.",
+    "expected": "Zenith Health Club",
+    "notExpected": [
+     "Academia Movimento Livre",
+     "Merlin Gym"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the gym of my uncle Barnabé? Give the name.",
+    "expected": "Merlin Gym",
+    "notExpected": [
+     "Academia Movimento Livre",
+     "Zenith Health Club"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my gym, and what is the gym of my uncle Barnabé? Give both names.",
+    "expected": "Zenith Health Club",
+    "expectedAll": [
+     "Zenith Health Club",
+     "Merlin Gym"
+    ],
+    "notExpected": [
+     "Academia Movimento Livre"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my health insurer? Give the name.",
+    "expected": "Elmwood Care",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the landlord of my uncle Barnabé? Give the name.",
+    "expected": "Ms. Kendrick",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the mobile carrier of my uncle Barnabé? Give the name.",
+    "expected": "Quill Mobile",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What is my middle name?",
+    "expected": "Leofric",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which instrument do I play?",
+    "expected": "the tuba",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which evening class do I take?",
+    "expected": "tailoring",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q03",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q03-m01",
+    "date": "2023-05-23",
+    "kind": "stable-7",
+    "text": "I love elderflower, it's my favourite tea."
+   },
+   {
+    "id": "q03-m02",
+    "date": "2023-05-29",
+    "kind": "stable-5",
+    "text": "I drive a Nissan Micra."
+   },
+   {
+    "id": "q03-m03",
+    "date": "2023-06-13",
+    "kind": "relative-stable",
+    "text": "My grandfather Gwendolen grows garlic chives in his garden."
+   },
+   {
+    "id": "q03-m04",
+    "date": "2023-06-22",
+    "kind": "stable-13",
+    "text": "My craft hobby is felting."
+   },
+   {
+    "id": "q03-m05",
+    "date": "2023-07-06",
+    "kind": "own-0-0",
+    "text": "My mobile carrier is Voz Móvel."
+   },
+   {
+    "id": "q03-m06",
+    "date": "2023-07-25",
+    "kind": "stable-2",
+    "text": "I play the bouzouki."
+   },
+   {
+    "id": "q03-m07",
+    "date": "2023-08-11",
+    "kind": "stable-0",
+    "text": "I'm allergic to mould."
+   },
+   {
+    "id": "q03-m08",
+    "date": "2023-08-21",
+    "kind": "stable-9",
+    "text": "I play Cascadia."
+   },
+   {
+    "id": "q03-m09",
+    "date": "2023-08-31",
+    "kind": "stable-1",
+    "text": "I do orienteering."
+   },
+   {
+    "id": "q03-m10",
+    "date": "2023-09-21",
+    "kind": "stable-10",
+    "text": "I've got a collection of vintage radios."
+   },
+   {
+    "id": "q03-m11",
+    "date": "2023-09-26",
+    "kind": "relative-0",
+    "text": "My grandfather Gwendolen's mobile carrier is Nova Wireless."
+   },
+   {
+    "id": "q03-m12",
+    "date": "2023-10-09",
+    "kind": "own-1-0",
+    "text": "My health insurance is with Medsertão."
+   },
+   {
+    "id": "q03-m13",
+    "date": "2023-10-15",
+    "kind": "own-0-1",
+    "text": "Quill Mobile is my mobile carrier."
+   },
+   {
+    "id": "q03-m14",
+    "date": "2023-10-24",
+    "kind": "stable-8",
+    "text": "My pet is a budgerigar."
+   },
+   {
+    "id": "q03-m15",
+    "date": "2023-11-02",
+    "kind": "relative-2",
+    "text": "My grandfather Gwendolen works at Greystone Cargo."
+   },
+   {
+    "id": "q03-m16",
+    "date": "2023-11-17",
+    "kind": "relative-1",
+    "text": "My grandfather Gwendolen is insured with Cuidar Mais."
+   },
+   {
+    "id": "q03-m17",
+    "date": "2023-12-01",
+    "kind": "own-1-1",
+    "text": "My health insurer is Southgate Health."
+   },
+   {
+    "id": "q03-m18",
+    "date": "2023-12-15",
+    "kind": "stable-3",
+    "text": "I was born in Lamego."
+   },
+   {
+    "id": "q03-m19",
+    "date": "2023-12-26",
+    "kind": "relative-only",
+    "text": "My grandfather Gwendolen lives in Salzburg."
+   },
+   {
+    "id": "q03-m20",
+    "date": "2024-01-13",
+    "kind": "own-2-0",
+    "text": "I work at Laticínios Primavera."
+   },
+   {
+    "id": "q03-m21",
+    "date": "2024-01-22",
+    "kind": "own-3-0",
+    "text": "My home internet comes from Coralwave."
+   },
+   {
+    "id": "q03-m22",
+    "date": "2024-02-01",
+    "kind": "own-0-2",
+    "text": "My mobile carrier is Sinal Pleno."
+   },
+   {
+    "id": "q03-m23",
+    "date": "2024-02-20",
+    "kind": "relative-stable",
+    "text": "My grandfather Gwendolen is learning Zulu."
+   },
+   {
+    "id": "q03-m24",
+    "date": "2024-03-06",
+    "kind": "relative-only",
+    "text": "My grandfather Gwendolen's landlord is Mr. Ashworth."
+   },
+   {
+    "id": "q03-m25",
+    "date": "2024-03-16",
+    "kind": "stable-6",
+    "text": "I support Operário da Serra."
+   },
+   {
+    "id": "q03-m26",
+    "date": "2024-03-23",
+    "kind": "stable-4",
+    "text": "My middle name is Leofric."
+   },
+   {
+    "id": "q03-m27",
+    "date": "2024-03-29",
+    "kind": "stable-12",
+    "text": "I take an evening class in cabinet making."
+   },
+   {
+    "id": "q03-m28",
+    "date": "2024-04-10",
+    "kind": "own-2-1",
+    "text": "I work for Dunmore Optics."
+   },
+   {
+    "id": "q03-m29",
+    "date": "2024-04-21",
+    "kind": "stable-11",
+    "text": "I studied astrophysics at university."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my mobile carrier? Give the name.",
+    "expected": "Sinal Pleno",
+    "notExpected": [
+     "Voz Móvel",
+     "Quill Mobile",
+     "Nova Wireless"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the mobile carrier of my grandfather Gwendolen? Give the name.",
+    "expected": "Nova Wireless",
+    "notExpected": [
+     "Voz Móvel",
+     "Quill Mobile",
+     "Sinal Pleno"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my mobile carrier, and what is the mobile carrier of my grandfather Gwendolen? Give both names.",
+    "expected": "Sinal Pleno",
+    "expectedAll": [
+     "Sinal Pleno",
+     "Nova Wireless"
+    ],
+    "notExpected": [
+     "Voz Móvel",
+     "Quill Mobile"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my health insurer? Give the name.",
+    "expected": "Southgate Health",
+    "notExpected": [
+     "Medsertão",
+     "Cuidar Mais"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the health insurer of my grandfather Gwendolen? Give the name.",
+    "expected": "Cuidar Mais",
+    "notExpected": [
+     "Medsertão",
+     "Southgate Health"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my health insurer, and what is the health insurer of my grandfather Gwendolen? Give both names.",
+    "expected": "Southgate Health",
+    "expectedAll": [
+     "Southgate Health",
+     "Cuidar Mais"
+    ],
+    "notExpected": [
+     "Medsertão"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my employer? Give the name.",
+    "expected": "Dunmore Optics",
+    "notExpected": [
+     "Laticínios Primavera",
+     "Greystone Cargo"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the employer of my grandfather Gwendolen? Give the name.",
+    "expected": "Greystone Cargo",
+    "notExpected": [
+     "Laticínios Primavera",
+     "Dunmore Optics"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my employer, and what is the employer of my grandfather Gwendolen? Give both names.",
+    "expected": "Dunmore Optics",
+    "expectedAll": [
+     "Dunmore Optics",
+     "Greystone Cargo"
+    ],
+    "notExpected": [
+     "Laticínios Primavera"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my internet provider? Give the name.",
+    "expected": "Coralwave",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the landlord of my grandfather Gwendolen? Give the name.",
+    "expected": "Mr. Ashworth",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the home city of my grandfather Gwendolen? Give the name.",
+    "expected": "Salzburg",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What am I allergic to?",
+    "expected": "mould",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which sport do I practise?",
+    "expected": "orienteering",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which instrument do I play?",
+    "expected": "the bouzouki",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q04",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q04-m01",
+    "date": "2023-05-13",
+    "kind": "own-1-0",
+    "text": "My home city is Arica."
+   },
+   {
+    "id": "q04-m02",
+    "date": "2023-05-18",
+    "kind": "own-0-0",
+    "text": "I report to Ms. Okonjo at work."
+   },
+   {
+    "id": "q04-m03",
+    "date": "2023-05-31",
+    "kind": "relative-1",
+    "text": "My uncle Aristides lives in Rakvere."
+   },
+   {
+    "id": "q04-m04",
+    "date": "2023-06-05",
+    "kind": "stable-11",
+    "text": "My craft hobby is lacemaking."
+   },
+   {
+    "id": "q04-m05",
+    "date": "2023-06-26",
+    "kind": "stable-4",
+    "text": "Please note that I'm allergic to aspirin."
+   },
+   {
+    "id": "q04-m06",
+    "date": "2023-07-02",
+    "kind": "relative-stable",
+    "text": "My uncle Aristides collects tea tins."
+   },
+   {
+    "id": "q04-m07",
+    "date": "2023-07-20",
+    "kind": "own-3-0",
+    "text": "My dentist is Dra. Teixeira Lobo."
+   },
+   {
+    "id": "q04-m08",
+    "date": "2023-08-10",
+    "kind": "stable-10",
+    "text": "I take an evening class in improv theatre."
+   },
+   {
+    "id": "q04-m09",
+    "date": "2023-08-27",
+    "kind": "own-0-1",
+    "text": "I report to Sra. Junqueira, she's my manager at work."
+   },
+   {
+    "id": "q04-m10",
+    "date": "2023-09-04",
+    "kind": "own-0-2",
+    "text": "Mr. Verhoeven is my manager at work."
+   },
+   {
+    "id": "q04-m11",
+    "date": "2023-09-12",
+    "kind": "stable-3",
+    "text": "I support Pemberton Town."
+   },
+   {
+    "id": "q04-m12",
+    "date": "2023-09-16",
+    "kind": "stable-9",
+    "text": "I play Everdell."
+   },
+   {
+    "id": "q04-m13",
+    "date": "2023-10-07",
+    "kind": "relative-only",
+    "text": "My uncle Aristides has a Galaxy S23 FE."
+   },
+   {
+    "id": "q04-m14",
+    "date": "2023-10-11",
+    "kind": "relative-0",
+    "text": "My uncle Aristides reports to Sr. Albernaz at work."
+   },
+   {
+    "id": "q04-m15",
+    "date": "2023-10-31",
+    "kind": "stable-6",
+    "text": "I drive a Citroën C3."
+   },
+   {
+    "id": "q04-m16",
+    "date": "2023-11-10",
+    "kind": "own-1-1",
+    "text": "I live in Ferrol."
+   },
+   {
+    "id": "q04-m17",
+    "date": "2023-11-21",
+    "kind": "stable-8",
+    "text": "I studied oceanic engineering at university."
+   },
+   {
+    "id": "q04-m18",
+    "date": "2023-12-04",
+    "kind": "stable-1",
+    "text": "Lithuanian is the language I'm learning these days."
+   },
+   {
+    "id": "q04-m19",
+    "date": "2023-12-13",
+    "kind": "stable-5",
+    "text": "My favourite tea is yerba buena."
+   },
+   {
+    "id": "q04-m20",
+    "date": "2024-01-01",
+    "kind": "relative-only",
+    "text": "My uncle Aristides's internet provider is NetAraucária."
+   },
+   {
+    "id": "q04-m21",
+    "date": "2024-01-20",
+    "kind": "stable-0",
+    "text": "I keep a budgerigar as a pet."
+   },
+   {
+    "id": "q04-m22",
+    "date": "2024-01-29",
+    "kind": "relative-2",
+    "text": "My uncle Aristides is on Kite Mobile."
+   },
+   {
+    "id": "q04-m23",
+    "date": "2024-02-08",
+    "kind": "relative-stable",
+    "text": "My uncle Aristides does orienteering."
+   },
+   {
+    "id": "q04-m24",
+    "date": "2024-02-26",
+    "kind": "stable-2",
+    "text": "I'm from Ostend, that's where I was born."
+   },
+   {
+    "id": "q04-m25",
+    "date": "2024-03-16",
+    "kind": "stable-13",
+    "text": "My middle name is Aloysius."
+   },
+   {
+    "id": "q04-m26",
+    "date": "2024-03-25",
+    "kind": "own-2-0",
+    "text": "My phone plan is with Quill Mobile."
+   },
+   {
+    "id": "q04-m27",
+    "date": "2024-04-05",
+    "kind": "stable-7",
+    "text": "I grow parsley root in my garden."
+   },
+   {
+    "id": "q04-m28",
+    "date": "2024-04-10",
+    "kind": "stable-12",
+    "text": "Music-wise, I play the bouzouki."
+   },
+   {
+    "id": "q04-m29",
+    "date": "2024-04-17",
+    "kind": "own-2-1",
+    "text": "My mobile carrier is Nova Wireless."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Mr. Verhoeven",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sra. Junqueira",
+     "Sr. Albernaz"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the manager at work of my uncle Aristides? Give the name.",
+    "expected": "Sr. Albernaz",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sra. Junqueira",
+     "Mr. Verhoeven"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my manager at work, and what is the manager at work of my uncle Aristides? Give both names.",
+    "expected": "Mr. Verhoeven",
+    "expectedAll": [
+     "Mr. Verhoeven",
+     "Sr. Albernaz"
+    ],
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sra. Junqueira"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my home city? Give the name.",
+    "expected": "Ferrol",
+    "notExpected": [
+     "Arica",
+     "Rakvere"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the home city of my uncle Aristides? Give the name.",
+    "expected": "Rakvere",
+    "notExpected": [
+     "Arica",
+     "Ferrol"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my home city, and what is the home city of my uncle Aristides? Give both names.",
+    "expected": "Ferrol",
+    "expectedAll": [
+     "Ferrol",
+     "Rakvere"
+    ],
+    "notExpected": [
+     "Arica"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my mobile carrier? Give the name.",
+    "expected": "Nova Wireless",
+    "notExpected": [
+     "Quill Mobile",
+     "Kite Mobile"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the mobile carrier of my uncle Aristides? Give the name.",
+    "expected": "Kite Mobile",
+    "notExpected": [
+     "Quill Mobile",
+     "Nova Wireless"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my mobile carrier, and what is the mobile carrier of my uncle Aristides? Give both names.",
+    "expected": "Nova Wireless",
+    "expectedAll": [
+     "Nova Wireless",
+     "Kite Mobile"
+    ],
+    "notExpected": [
+     "Quill Mobile"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my dentist? Give the name.",
+    "expected": "Dra. Teixeira Lobo",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the phone model of my uncle Aristides? Give the name.",
+    "expected": "Galaxy S23 FE",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the internet provider of my uncle Aristides? Give the name.",
+    "expected": "NetAraucária",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What pet do I have?",
+    "expected": "a budgerigar",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which language am I learning?",
+    "expected": "Lithuanian",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Where was I born?",
+    "expected": "Ostend",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q05",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q05-m01",
+    "date": "2023-05-17",
+    "kind": "stable-13",
+    "text": "I have a degree in oceanic engineering from university."
+   },
+   {
+    "id": "q05-m02",
+    "date": "2023-05-27",
+    "kind": "relative-2",
+    "text": "My uncle Mehitabel is with Quill Mobile for his phone."
+   },
+   {
+    "id": "q05-m03",
+    "date": "2023-06-04",
+    "kind": "stable-0",
+    "text": "I do orienteering."
+   },
+   {
+    "id": "q05-m04",
+    "date": "2023-06-11",
+    "kind": "stable-3",
+    "text": "I have a pet, a chameleon."
+   },
+   {
+    "id": "q05-m05",
+    "date": "2023-06-20",
+    "kind": "own-1-0",
+    "text": "My dentist is Dr. Arriaga."
+   },
+   {
+    "id": "q05-m06",
+    "date": "2023-06-24",
+    "kind": "stable-5",
+    "text": "I drive a Mini Cooper."
+   },
+   {
+    "id": "q05-m07",
+    "date": "2023-07-10",
+    "kind": "relative-only",
+    "text": "My uncle Mehitabel's vet is Dra. Conceição Lima."
+   },
+   {
+    "id": "q05-m08",
+    "date": "2023-07-23",
+    "kind": "relative-stable",
+    "text": "My uncle Mehitabel plays the bouzouki."
+   },
+   {
+    "id": "q05-m09",
+    "date": "2023-07-28",
+    "kind": "stable-4",
+    "text": "I've got garlic chives growing in my garden."
+   },
+   {
+    "id": "q05-m10",
+    "date": "2023-08-17",
+    "kind": "stable-12",
+    "text": "I play Lost Cities."
+   },
+   {
+    "id": "q05-m11",
+    "date": "2023-09-07",
+    "kind": "own-0-0",
+    "text": "My internet provider is Beacon Fibre."
+   },
+   {
+    "id": "q05-m12",
+    "date": "2023-09-11",
+    "kind": "stable-10",
+    "text": "Ostend is my birthplace."
+   },
+   {
+    "id": "q05-m13",
+    "date": "2023-09-18",
+    "kind": "stable-8",
+    "text": "My craft hobby is wood burning."
+   },
+   {
+    "id": "q05-m14",
+    "date": "2023-09-27",
+    "kind": "stable-6",
+    "text": "I go to an evening class in improv theatre."
+   },
+   {
+    "id": "q05-m15",
+    "date": "2023-10-18",
+    "kind": "stable-11",
+    "text": "I'm a Glenmoor Rovers supporter."
+   },
+   {
+    "id": "q05-m16",
+    "date": "2023-11-04",
+    "kind": "stable-9",
+    "text": "I'm allergic to aspirin."
+   },
+   {
+    "id": "q05-m17",
+    "date": "2023-11-10",
+    "kind": "stable-2",
+    "text": "I've been learning Zulu."
+   },
+   {
+    "id": "q05-m18",
+    "date": "2023-11-15",
+    "kind": "relative-only",
+    "text": "My uncle Mehitabel works for Laticínios Primavera."
+   },
+   {
+    "id": "q05-m19",
+    "date": "2023-12-05",
+    "kind": "own-2-0",
+    "text": "My mobile carrier is Nova Wireless."
+   },
+   {
+    "id": "q05-m20",
+    "date": "2023-12-09",
+    "kind": "own-3-0",
+    "text": "My manager at work is Mrs. Pettigrew."
+   },
+   {
+    "id": "q05-m21",
+    "date": "2023-12-17",
+    "kind": "relative-0",
+    "text": "My uncle Mehitabel's internet provider is Coralwave."
+   },
+   {
+    "id": "q05-m22",
+    "date": "2023-12-25",
+    "kind": "own-0-1",
+    "text": "Vertex Broadband is my internet provider."
+   },
+   {
+    "id": "q05-m23",
+    "date": "2023-12-29",
+    "kind": "relative-1",
+    "text": "My uncle Mehitabel's dentist is Dra. Neumann."
+   },
+   {
+    "id": "q05-m24",
+    "date": "2024-01-05",
+    "kind": "own-0-2",
+    "text": "I get my home internet from LinkFácil."
+   },
+   {
+    "id": "q05-m25",
+    "date": "2024-01-22",
+    "kind": "stable-7",
+    "text": "I collect fridge magnets."
+   },
+   {
+    "id": "q05-m26",
+    "date": "2024-01-31",
+    "kind": "relative-stable",
+    "text": "My uncle Mehitabel's favourite tea is pu-erh."
+   },
+   {
+    "id": "q05-m27",
+    "date": "2024-02-12",
+    "kind": "own-1-1",
+    "text": "Dra. Cavalheiro is my dentist."
+   },
+   {
+    "id": "q05-m28",
+    "date": "2024-02-24",
+    "kind": "own-2-1",
+    "text": "Rede Sul is my mobile carrier."
+   },
+   {
+    "id": "q05-m29",
+    "date": "2024-03-09",
+    "kind": "stable-1",
+    "text": "My middle name is Evangeline."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my internet provider? Give the name.",
+    "expected": "LinkFácil",
+    "notExpected": [
+     "Beacon Fibre",
+     "Vertex Broadband",
+     "Coralwave"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the internet provider of my uncle Mehitabel? Give the name.",
+    "expected": "Coralwave",
+    "notExpected": [
+     "Beacon Fibre",
+     "Vertex Broadband",
+     "LinkFácil"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my internet provider, and what is the internet provider of my uncle Mehitabel? Give both names.",
+    "expected": "LinkFácil",
+    "expectedAll": [
+     "LinkFácil",
+     "Coralwave"
+    ],
+    "notExpected": [
+     "Beacon Fibre",
+     "Vertex Broadband"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my dentist? Give the name.",
+    "expected": "Dra. Cavalheiro",
+    "notExpected": [
+     "Dr. Arriaga",
+     "Dra. Neumann"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the dentist of my uncle Mehitabel? Give the name.",
+    "expected": "Dra. Neumann",
+    "notExpected": [
+     "Dr. Arriaga",
+     "Dra. Cavalheiro"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my dentist, and what is the dentist of my uncle Mehitabel? Give both names.",
+    "expected": "Dra. Cavalheiro",
+    "expectedAll": [
+     "Dra. Cavalheiro",
+     "Dra. Neumann"
+    ],
+    "notExpected": [
+     "Dr. Arriaga"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my mobile carrier? Give the name.",
+    "expected": "Rede Sul",
+    "notExpected": [
+     "Nova Wireless",
+     "Quill Mobile"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the mobile carrier of my uncle Mehitabel? Give the name.",
+    "expected": "Quill Mobile",
+    "notExpected": [
+     "Nova Wireless",
+     "Rede Sul"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my mobile carrier, and what is the mobile carrier of my uncle Mehitabel? Give both names.",
+    "expected": "Rede Sul",
+    "expectedAll": [
+     "Rede Sul",
+     "Quill Mobile"
+    ],
+    "notExpected": [
+     "Nova Wireless"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Mrs. Pettigrew",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the employer of my uncle Mehitabel? Give the name.",
+    "expected": "Laticínios Primavera",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the veterinarian of my uncle Mehitabel? Give the name.",
+    "expected": "Dra. Conceição Lima",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which sport do I practise?",
+    "expected": "orienteering",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What is my middle name?",
+    "expected": "Evangeline",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which language am I learning?",
+    "expected": "Zulu",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q06",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q06-m01",
+    "date": "2023-05-28",
+    "kind": "relative-1",
+    "text": "My godmother Bertrand has Vertex Broadband for her internet."
+   },
+   {
+    "id": "q06-m02",
+    "date": "2023-06-03",
+    "kind": "relative-stable",
+    "text": "My godmother Bertrand drives a Mini Cooper."
+   },
+   {
+    "id": "q06-m03",
+    "date": "2023-06-08",
+    "kind": "own-2-0",
+    "text": "My phone is a Vivo X90."
+   },
+   {
+    "id": "q06-m04",
+    "date": "2023-06-15",
+    "kind": "relative-0",
+    "text": "My godmother Bertrand's manager at work is Dona Ivonete."
+   },
+   {
+    "id": "q06-m05",
+    "date": "2023-06-27",
+    "kind": "stable-5",
+    "text": "My craft hobby is decoupage."
+   },
+   {
+    "id": "q06-m06",
+    "date": "2023-07-18",
+    "kind": "own-1-0",
+    "text": "My internet provider is LinkFácil."
+   },
+   {
+    "id": "q06-m07",
+    "date": "2023-08-08",
+    "kind": "stable-9",
+    "text": "My middle name is Leofric."
+   },
+   {
+    "id": "q06-m08",
+    "date": "2023-08-28",
+    "kind": "relative-stable",
+    "text": "My godmother Bertrand takes an evening class in cabinet making."
+   },
+   {
+    "id": "q06-m09",
+    "date": "2023-09-11",
+    "kind": "stable-2",
+    "text": "I'm allergic to aspirin."
+   },
+   {
+    "id": "q06-m10",
+    "date": "2023-10-02",
+    "kind": "own-0-0",
+    "text": "Ms. Okonjo is my manager at work."
+   },
+   {
+    "id": "q06-m11",
+    "date": "2023-10-08",
+    "kind": "stable-7",
+    "text": "I grow bok choy in the garden."
+   },
+   {
+    "id": "q06-m12",
+    "date": "2023-10-27",
+    "kind": "relative-only",
+    "text": "My godmother Bertrand lives in Bodø."
+   },
+   {
+    "id": "q06-m13",
+    "date": "2023-11-01",
+    "kind": "stable-11",
+    "text": "I did numismatics at university."
+   },
+   {
+    "id": "q06-m14",
+    "date": "2023-11-11",
+    "kind": "stable-12",
+    "text": "I collect vintage radios."
+   },
+   {
+    "id": "q06-m15",
+    "date": "2023-11-29",
+    "kind": "stable-8",
+    "text": "Pemberton Town is my football club."
+   },
+   {
+    "id": "q06-m16",
+    "date": "2023-12-08",
+    "kind": "own-1-1",
+    "text": "Coralwave is my internet provider."
+   },
+   {
+    "id": "q06-m17",
+    "date": "2023-12-25",
+    "kind": "own-2-1",
+    "text": "My phone is an Asus ROG Phone 7."
+   },
+   {
+    "id": "q06-m18",
+    "date": "2024-01-10",
+    "kind": "stable-10",
+    "text": "I play the glockenspiel."
+   },
+   {
+    "id": "q06-m19",
+    "date": "2024-01-24",
+    "kind": "relative-2",
+    "text": "My godmother Bertrand has a Moto Razr 40."
+   },
+   {
+    "id": "q06-m20",
+    "date": "2024-01-31",
+    "kind": "stable-4",
+    "text": "The sport I practise is orienteering."
+   },
+   {
+    "id": "q06-m21",
+    "date": "2024-02-19",
+    "kind": "own-3-0",
+    "text": "My dentist is Dra. Neumann."
+   },
+   {
+    "id": "q06-m22",
+    "date": "2024-02-28",
+    "kind": "own-0-1",
+    "text": "My boss at work is Sr. Albernaz."
+   },
+   {
+    "id": "q06-m23",
+    "date": "2024-03-06",
+    "kind": "stable-0",
+    "text": "I have a pet, a budgerigar."
+   },
+   {
+    "id": "q06-m24",
+    "date": "2024-03-20",
+    "kind": "stable-1",
+    "text": "Randers is where I was born."
+   },
+   {
+    "id": "q06-m25",
+    "date": "2024-03-24",
+    "kind": "stable-6",
+    "text": "I play Codenames whenever I get a group together."
+   },
+   {
+    "id": "q06-m26",
+    "date": "2024-03-28",
+    "kind": "stable-3",
+    "text": "I'm learning Lithuanian."
+   },
+   {
+    "id": "q06-m27",
+    "date": "2024-04-08",
+    "kind": "own-0-2",
+    "text": "My boss at work is Sra. Junqueira."
+   },
+   {
+    "id": "q06-m28",
+    "date": "2024-04-25",
+    "kind": "stable-13",
+    "text": "My favourite tea is nilgiri."
+   },
+   {
+    "id": "q06-m29",
+    "date": "2024-05-09",
+    "kind": "relative-only",
+    "text": "My godmother Bertrand's mobile carrier is Voz Móvel."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Sra. Junqueira",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sr. Albernaz",
+     "Dona Ivonete"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the manager at work of my godmother Bertrand? Give the name.",
+    "expected": "Dona Ivonete",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sr. Albernaz",
+     "Sra. Junqueira"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my manager at work, and what is the manager at work of my godmother Bertrand? Give both names.",
+    "expected": "Sra. Junqueira",
+    "expectedAll": [
+     "Sra. Junqueira",
+     "Dona Ivonete"
+    ],
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sr. Albernaz"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my internet provider? Give the name.",
+    "expected": "Coralwave",
+    "notExpected": [
+     "LinkFácil",
+     "Vertex Broadband"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the internet provider of my godmother Bertrand? Give the name.",
+    "expected": "Vertex Broadband",
+    "notExpected": [
+     "LinkFácil",
+     "Coralwave"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my internet provider, and what is the internet provider of my godmother Bertrand? Give both names.",
+    "expected": "Coralwave",
+    "expectedAll": [
+     "Coralwave",
+     "Vertex Broadband"
+    ],
+    "notExpected": [
+     "LinkFácil"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my phone model? Give the name.",
+    "expected": "Asus ROG Phone 7",
+    "notExpected": [
+     "Vivo X90",
+     "Moto Razr 40"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the phone model of my godmother Bertrand? Give the name.",
+    "expected": "Moto Razr 40",
+    "notExpected": [
+     "Vivo X90",
+     "Asus ROG Phone 7"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my phone model, and what is the phone model of my godmother Bertrand? Give both names.",
+    "expected": "Asus ROG Phone 7",
+    "expectedAll": [
+     "Asus ROG Phone 7",
+     "Moto Razr 40"
+    ],
+    "notExpected": [
+     "Vivo X90"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my dentist? Give the name.",
+    "expected": "Dra. Neumann",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the mobile carrier of my godmother Bertrand? Give the name.",
+    "expected": "Voz Móvel",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the home city of my godmother Bertrand? Give the name.",
+    "expected": "Bodø",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What pet do I have?",
+    "expected": "a budgerigar",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Where was I born?",
+    "expected": "Randers",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What am I allergic to?",
+    "expected": "aspirin",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q07",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q07-m01",
+    "date": "2023-05-24",
+    "kind": "stable-6",
+    "text": "Heads up, I have an aspirin allergy."
+   },
+   {
+    "id": "q07-m02",
+    "date": "2023-05-31",
+    "kind": "relative-only",
+    "text": "My father-in-law Ottilie gets his internet through Puffin Telecom."
+   },
+   {
+    "id": "q07-m03",
+    "date": "2023-06-19",
+    "kind": "stable-13",
+    "text": "I'm taking an evening class in tailoring."
+   },
+   {
+    "id": "q07-m04",
+    "date": "2023-06-26",
+    "kind": "stable-9",
+    "text": "I play netball."
+   },
+   {
+    "id": "q07-m05",
+    "date": "2023-07-14",
+    "kind": "stable-0",
+    "text": "My middle name is Aloysius."
+   },
+   {
+    "id": "q07-m06",
+    "date": "2023-07-26",
+    "kind": "relative-stable",
+    "text": "My father-in-law Ottilie drives a Nissan Micra."
+   },
+   {
+    "id": "q07-m07",
+    "date": "2023-08-08",
+    "kind": "stable-5",
+    "text": "I play the bouzouki."
+   },
+   {
+    "id": "q07-m08",
+    "date": "2023-08-12",
+    "kind": "stable-2",
+    "text": "I'm learning Zulu."
+   },
+   {
+    "id": "q07-m09",
+    "date": "2023-08-29",
+    "kind": "relative-only",
+    "text": "My father-in-law Ottilie's manager at work is Mr. Verhoeven."
+   },
+   {
+    "id": "q07-m10",
+    "date": "2023-09-03",
+    "kind": "stable-7",
+    "text": "My favourite tea is yerba buena."
+   },
+   {
+    "id": "q07-m11",
+    "date": "2023-09-23",
+    "kind": "own-1-0",
+    "text": "My landlord is Mr. Ashworth."
+   },
+   {
+    "id": "q07-m12",
+    "date": "2023-10-13",
+    "kind": "own-3-0",
+    "text": "My vet is Dra. Conceição Lima."
+   },
+   {
+    "id": "q07-m13",
+    "date": "2023-10-29",
+    "kind": "stable-12",
+    "text": "I collect vintage radios."
+   },
+   {
+    "id": "q07-m14",
+    "date": "2023-11-18",
+    "kind": "own-0-0",
+    "text": "Dra. Neumann is my dentist."
+   },
+   {
+    "id": "q07-m15",
+    "date": "2023-11-23",
+    "kind": "relative-stable",
+    "text": "My father-in-law Ottilie studied astrophysics at university."
+   },
+   {
+    "id": "q07-m16",
+    "date": "2023-12-06",
+    "kind": "relative-1",
+    "text": "My father-in-law Ottilie rents from Dona Ambrosina, she's his landlord."
+   },
+   {
+    "id": "q07-m17",
+    "date": "2023-12-10",
+    "kind": "relative-2",
+    "text": "My father-in-law Ottilie's accountant is Ms. Fairbairn."
+   },
+   {
+    "id": "q07-m18",
+    "date": "2023-12-30",
+    "kind": "relative-0",
+    "text": "My father-in-law Ottilie sees Dr. Featherby as his dentist."
+   },
+   {
+    "id": "q07-m19",
+    "date": "2024-01-13",
+    "kind": "stable-4",
+    "text": "I was born in Randers."
+   },
+   {
+    "id": "q07-m20",
+    "date": "2024-02-03",
+    "kind": "own-2-0",
+    "text": "My accountant is Sr. Teotônio."
+   },
+   {
+    "id": "q07-m21",
+    "date": "2024-02-21",
+    "kind": "own-1-1",
+    "text": "Dona Josefina is my landlord."
+   },
+   {
+    "id": "q07-m22",
+    "date": "2024-03-13",
+    "kind": "stable-10",
+    "text": "I grow turnips in the garden."
+   },
+   {
+    "id": "q07-m23",
+    "date": "2024-03-27",
+    "kind": "own-0-1",
+    "text": "My dentist is Dr. Boateng."
+   },
+   {
+    "id": "q07-m24",
+    "date": "2024-04-13",
+    "kind": "stable-8",
+    "text": "Everdell is one of the board games I play."
+   },
+   {
+    "id": "q07-m25",
+    "date": "2024-04-17",
+    "kind": "stable-3",
+    "text": "For a craft hobby, I do wood burning."
+   },
+   {
+    "id": "q07-m26",
+    "date": "2024-05-08",
+    "kind": "own-2-1",
+    "text": "Ms. Holloway is my accountant."
+   },
+   {
+    "id": "q07-m27",
+    "date": "2024-05-27",
+    "kind": "own-0-2",
+    "text": "My dentist is Dra. Teixeira Lobo."
+   },
+   {
+    "id": "q07-m28",
+    "date": "2024-06-08",
+    "kind": "stable-11",
+    "text": "I support Pemberton Town."
+   },
+   {
+    "id": "q07-m29",
+    "date": "2024-06-24",
+    "kind": "stable-1",
+    "text": "I keep a chameleon as a pet."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my dentist? Give the name.",
+    "expected": "Dra. Teixeira Lobo",
+    "notExpected": [
+     "Dra. Neumann",
+     "Dr. Boateng",
+     "Dr. Featherby"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the dentist of my father-in-law Ottilie? Give the name.",
+    "expected": "Dr. Featherby",
+    "notExpected": [
+     "Dra. Neumann",
+     "Dr. Boateng",
+     "Dra. Teixeira Lobo"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my dentist, and what is the dentist of my father-in-law Ottilie? Give both names.",
+    "expected": "Dra. Teixeira Lobo",
+    "expectedAll": [
+     "Dra. Teixeira Lobo",
+     "Dr. Featherby"
+    ],
+    "notExpected": [
+     "Dra. Neumann",
+     "Dr. Boateng"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my landlord? Give the name.",
+    "expected": "Dona Josefina",
+    "notExpected": [
+     "Mr. Ashworth",
+     "Dona Ambrosina"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the landlord of my father-in-law Ottilie? Give the name.",
+    "expected": "Dona Ambrosina",
+    "notExpected": [
+     "Mr. Ashworth",
+     "Dona Josefina"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my landlord, and what is the landlord of my father-in-law Ottilie? Give both names.",
+    "expected": "Dona Josefina",
+    "expectedAll": [
+     "Dona Josefina",
+     "Dona Ambrosina"
+    ],
+    "notExpected": [
+     "Mr. Ashworth"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my accountant? Give the name.",
+    "expected": "Ms. Holloway",
+    "notExpected": [
+     "Sr. Teotônio",
+     "Ms. Fairbairn"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the accountant of my father-in-law Ottilie? Give the name.",
+    "expected": "Ms. Fairbairn",
+    "notExpected": [
+     "Sr. Teotônio",
+     "Ms. Holloway"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my accountant, and what is the accountant of my father-in-law Ottilie? Give both names.",
+    "expected": "Ms. Holloway",
+    "expectedAll": [
+     "Ms. Holloway",
+     "Ms. Fairbairn"
+    ],
+    "notExpected": [
+     "Sr. Teotônio"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my veterinarian? Give the name.",
+    "expected": "Dra. Conceição Lima",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the manager at work of my father-in-law Ottilie? Give the name.",
+    "expected": "Mr. Verhoeven",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the internet provider of my father-in-law Ottilie? Give the name.",
+    "expected": "Puffin Telecom",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What is my middle name?",
+    "expected": "Aloysius",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "What pet do I have?",
+    "expected": "a chameleon",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which language am I learning?",
+    "expected": "Zulu",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q08",
+  "language": "en",
+  "messages": [
+   {
+    "id": "q08-m01",
+    "date": "2023-05-29",
+    "kind": "relative-stable",
+    "text": "My grandfather Valdomiro has a collection of tea tins."
+   },
+   {
+    "id": "q08-m02",
+    "date": "2023-06-12",
+    "kind": "stable-1",
+    "text": "I play the bouzouki in my free time."
+   },
+   {
+    "id": "q08-m03",
+    "date": "2023-07-01",
+    "kind": "stable-11",
+    "text": "I do luge as my sport."
+   },
+   {
+    "id": "q08-m04",
+    "date": "2023-07-16",
+    "kind": "relative-only",
+    "text": "My grandfather Valdomiro works at Dunmore Optics."
+   },
+   {
+    "id": "q08-m05",
+    "date": "2023-08-05",
+    "kind": "own-0-0",
+    "text": "Beacon Fibre is my internet provider."
+   },
+   {
+    "id": "q08-m06",
+    "date": "2023-08-09",
+    "kind": "own-2-0",
+    "text": "My manager at work is Ms. Okonjo."
+   },
+   {
+    "id": "q08-m07",
+    "date": "2023-08-17",
+    "kind": "stable-0",
+    "text": "I was born in Ostend."
+   },
+   {
+    "id": "q08-m08",
+    "date": "2023-09-04",
+    "kind": "stable-5",
+    "text": "I keep a box turtle as a pet."
+   },
+   {
+    "id": "q08-m09",
+    "date": "2023-09-22",
+    "kind": "stable-13",
+    "text": "I'm a Glenmoor Rovers supporter through and through."
+   },
+   {
+    "id": "q08-m10",
+    "date": "2023-10-08",
+    "kind": "stable-3",
+    "text": "I'm allergic to mould."
+   },
+   {
+    "id": "q08-m11",
+    "date": "2023-10-28",
+    "kind": "stable-6",
+    "text": "I'm taking an evening class in cabinet making."
+   },
+   {
+    "id": "q08-m12",
+    "date": "2023-11-05",
+    "kind": "own-0-1",
+    "text": "My internet comes from LinkFácil."
+   },
+   {
+    "id": "q08-m13",
+    "date": "2023-11-26",
+    "kind": "own-3-0",
+    "text": "I'm with Sinal Pleno for my mobile."
+   },
+   {
+    "id": "q08-m14",
+    "date": "2023-12-11",
+    "kind": "relative-only",
+    "text": "My grandfather Valdomiro's health insurer is Brampton Health."
+   },
+   {
+    "id": "q08-m15",
+    "date": "2023-12-21",
+    "kind": "own-0-2",
+    "text": "My internet provider is Fibra Cerrado."
+   },
+   {
+    "id": "q08-m16",
+    "date": "2024-01-01",
+    "kind": "stable-9",
+    "text": "I play Everdell, it's one of my board games."
+   },
+   {
+    "id": "q08-m17",
+    "date": "2024-01-07",
+    "kind": "own-2-1",
+    "text": "My manager at work is Dr. Strandberg."
+   },
+   {
+    "id": "q08-m18",
+    "date": "2024-01-16",
+    "kind": "stable-4",
+    "text": "My middle name is Dorotéia."
+   },
+   {
+    "id": "q08-m19",
+    "date": "2024-01-20",
+    "kind": "relative-0",
+    "text": "My grandfather Valdomiro uses Puffin Telecom for internet."
+   },
+   {
+    "id": "q08-m20",
+    "date": "2024-01-30",
+    "kind": "stable-12",
+    "text": "I drive a Mini Cooper."
+   },
+   {
+    "id": "q08-m21",
+    "date": "2024-02-04",
+    "kind": "relative-stable",
+    "text": "My grandfather Valdomiro grows garlic chives in his garden."
+   },
+   {
+    "id": "q08-m22",
+    "date": "2024-02-25",
+    "kind": "relative-2",
+    "text": "My grandfather Valdomiro's manager at work is Sr. Albernaz."
+   },
+   {
+    "id": "q08-m23",
+    "date": "2024-03-16",
+    "kind": "stable-7",
+    "text": "At university I studied oceanic engineering."
+   },
+   {
+    "id": "q08-m24",
+    "date": "2024-03-28",
+    "kind": "own-1-0",
+    "text": "My gym is Academia Ritmo Forte."
+   },
+   {
+    "id": "q08-m25",
+    "date": "2024-04-09",
+    "kind": "relative-1",
+    "text": "My grandfather Valdomiro goes to Quartz Fitness."
+   },
+   {
+    "id": "q08-m26",
+    "date": "2024-04-24",
+    "kind": "stable-10",
+    "text": "Out of all teas, pu-erh is my favourite."
+   },
+   {
+    "id": "q08-m27",
+    "date": "2024-05-03",
+    "kind": "stable-8",
+    "text": "I do wood burning as a craft hobby."
+   },
+   {
+    "id": "q08-m28",
+    "date": "2024-05-17",
+    "kind": "stable-2",
+    "text": "I'm learning Lithuanian."
+   },
+   {
+    "id": "q08-m29",
+    "date": "2024-05-29",
+    "kind": "own-1-1",
+    "text": "I go to Studio Aurora Boreal for my workouts."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "What is my internet provider? Give the name.",
+    "expected": "Fibra Cerrado",
+    "notExpected": [
+     "Beacon Fibre",
+     "LinkFácil",
+     "Puffin Telecom"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the internet provider of my grandfather Valdomiro? Give the name.",
+    "expected": "Puffin Telecom",
+    "notExpected": [
+     "Beacon Fibre",
+     "LinkFácil",
+     "Fibra Cerrado"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my internet provider, and what is the internet provider of my grandfather Valdomiro? Give both names.",
+    "expected": "Fibra Cerrado",
+    "expectedAll": [
+     "Fibra Cerrado",
+     "Puffin Telecom"
+    ],
+    "notExpected": [
+     "Beacon Fibre",
+     "LinkFácil"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my gym? Give the name.",
+    "expected": "Studio Aurora Boreal",
+    "notExpected": [
+     "Academia Ritmo Forte",
+     "Quartz Fitness"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the gym of my grandfather Valdomiro? Give the name.",
+    "expected": "Quartz Fitness",
+    "notExpected": [
+     "Academia Ritmo Forte",
+     "Studio Aurora Boreal"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my gym, and what is the gym of my grandfather Valdomiro? Give both names.",
+    "expected": "Studio Aurora Boreal",
+    "expectedAll": [
+     "Studio Aurora Boreal",
+     "Quartz Fitness"
+    ],
+    "notExpected": [
+     "Academia Ritmo Forte"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "What is my manager at work? Give the name.",
+    "expected": "Dr. Strandberg",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Sr. Albernaz"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "What is the manager at work of my grandfather Valdomiro? Give the name.",
+    "expected": "Sr. Albernaz",
+    "notExpected": [
+     "Ms. Okonjo",
+     "Dr. Strandberg"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "What is my manager at work, and what is the manager at work of my grandfather Valdomiro? Give both names.",
+    "expected": "Dr. Strandberg",
+    "expectedAll": [
+     "Dr. Strandberg",
+     "Sr. Albernaz"
+    ],
+    "notExpected": [
+     "Ms. Okonjo"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "What is my mobile carrier? Give the name.",
+    "expected": "Sinal Pleno",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the health insurer of my grandfather Valdomiro? Give the name.",
+    "expected": "Brampton Health",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "What is the employer of my grandfather Valdomiro? Give the name.",
+    "expected": "Dunmore Optics",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Where was I born?",
+    "expected": "Ostend",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which instrument do I play?",
+    "expected": "the bouzouki",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Which language am I learning?",
+    "expected": "Lithuanian",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q09",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q09-m01",
+    "date": "2023-05-26",
+    "kind": "own-0-0",
+    "text": "Meu plano de saúde é a Medsertão."
+   },
+   {
+    "id": "q09-m02",
+    "date": "2023-05-30",
+    "kind": "stable-11",
+    "text": "Eu torço para o Clube Náutico Ribeirão."
+   },
+   {
+    "id": "q09-m03",
+    "date": "2023-06-11",
+    "kind": "stable-8",
+    "text": "Tenho uma coleção de ímãs de geladeira."
+   },
+   {
+    "id": "q09-m04",
+    "date": "2023-06-21",
+    "kind": "relative-1",
+    "text": "Meu tio Philadelpha usa a Quill Mobile como operadora de celular."
+   },
+   {
+    "id": "q09-m05",
+    "date": "2023-07-09",
+    "kind": "stable-10",
+    "text": "Eu tenho uma cobra-real como bicho de estimação."
+   },
+   {
+    "id": "q09-m06",
+    "date": "2023-07-27",
+    "kind": "relative-stable",
+    "text": "Meu tio Philadelpha nasceu em Puno."
+   },
+   {
+    "id": "q09-m07",
+    "date": "2023-08-17",
+    "kind": "stable-0",
+    "text": "Eu cultivo pak choi na horta."
+   },
+   {
+    "id": "q09-m08",
+    "date": "2023-09-01",
+    "kind": "own-2-0",
+    "text": "O Dr. Arriaga é o meu dentista."
+   },
+   {
+    "id": "q09-m09",
+    "date": "2023-09-19",
+    "kind": "own-3-0",
+    "text": "Meu chefe no trabalho é o Sr. Albernaz."
+   },
+   {
+    "id": "q09-m10",
+    "date": "2023-10-03",
+    "kind": "stable-1",
+    "text": "À noite eu faço um curso de marcenaria fina."
+   },
+   {
+    "id": "q09-m11",
+    "date": "2023-10-10",
+    "kind": "own-0-1",
+    "text": "Tenho plano de saúde pela Saúde Viva."
+   },
+   {
+    "id": "q09-m12",
+    "date": "2023-10-22",
+    "kind": "stable-4",
+    "text": "O esporte que eu pratico é o luge."
+   },
+   {
+    "id": "q09-m13",
+    "date": "2023-11-08",
+    "kind": "own-1-0",
+    "text": "Minha operadora de celular é a Rede Sul."
+   },
+   {
+    "id": "q09-m14",
+    "date": "2023-11-15",
+    "kind": "stable-13",
+    "text": "Eu toco tuba."
+   },
+   {
+    "id": "q09-m15",
+    "date": "2023-12-04",
+    "kind": "relative-only",
+    "text": "A proprietária do imóvel onde meu tio Philadelpha mora é a Ms. Kendrick."
+   },
+   {
+    "id": "q09-m16",
+    "date": "2023-12-20",
+    "kind": "stable-6",
+    "text": "Eu jogo Everdell."
+   },
+   {
+    "id": "q09-m17",
+    "date": "2024-01-01",
+    "kind": "stable-12",
+    "text": "Meu nome do meio é Aloysius."
+   },
+   {
+    "id": "q09-m18",
+    "date": "2024-01-11",
+    "kind": "relative-0",
+    "text": "O plano de saúde do meu tio Philadelpha é o Elmwood Care."
+   },
+   {
+    "id": "q09-m19",
+    "date": "2024-01-18",
+    "kind": "own-0-2",
+    "text": "Tenho o Southgate Health como plano de saúde."
+   },
+   {
+    "id": "q09-m20",
+    "date": "2024-02-04",
+    "kind": "own-2-1",
+    "text": "Minha dentista é a Dra. Teixeira Lobo."
+   },
+   {
+    "id": "q09-m21",
+    "date": "2024-02-17",
+    "kind": "relative-only",
+    "text": "Meu tio Philadelpha tem um Galaxy S23 FE."
+   },
+   {
+    "id": "q09-m22",
+    "date": "2024-03-09",
+    "kind": "stable-7",
+    "text": "Eu sou alérgico a níquel."
+   },
+   {
+    "id": "q09-m23",
+    "date": "2024-03-24",
+    "kind": "stable-3",
+    "text": "Sou formado em engenharia oceânica."
+   },
+   {
+    "id": "q09-m24",
+    "date": "2024-04-07",
+    "kind": "relative-stable",
+    "text": "Meu tio Philadelpha está aprendendo bretão."
+   },
+   {
+    "id": "q09-m25",
+    "date": "2024-04-19",
+    "kind": "stable-5",
+    "text": "O chá que eu mais gosto é o de erva-cidreira."
+   },
+   {
+    "id": "q09-m26",
+    "date": "2024-05-05",
+    "kind": "stable-9",
+    "text": "Faço decupagem como passatempo."
+   },
+   {
+    "id": "q09-m27",
+    "date": "2024-05-10",
+    "kind": "stable-2",
+    "text": "Eu dirijo um Mini Cooper."
+   },
+   {
+    "id": "q09-m28",
+    "date": "2024-05-31",
+    "kind": "own-1-1",
+    "text": "Sou cliente da Sinal Pleno, é a minha operadora de celular."
+   },
+   {
+    "id": "q09-m29",
+    "date": "2024-06-13",
+    "kind": "relative-2",
+    "text": "A dentista do meu tio Philadelpha é a Dra. Neumann."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é o meu plano de saúde? Dê o nome.",
+    "expected": "Southgate Health",
+    "notExpected": [
+     "Medsertão",
+     "Saúde Viva",
+     "Elmwood Care"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o plano de saúde do meu tio Philadelpha? Dê o nome.",
+    "expected": "Elmwood Care",
+    "notExpected": [
+     "Medsertão",
+     "Saúde Viva",
+     "Southgate Health"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu plano de saúde, e qual é o plano de saúde do meu tio Philadelpha? Dê os dois nomes.",
+    "expected": "Southgate Health",
+    "expectedAll": [
+     "Southgate Health",
+     "Elmwood Care"
+    ],
+    "notExpected": [
+     "Medsertão",
+     "Saúde Viva"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é a minha operadora de celular? Dê o nome.",
+    "expected": "Sinal Pleno",
+    "notExpected": [
+     "Rede Sul",
+     "Quill Mobile"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a operadora de celular do meu tio Philadelpha? Dê o nome.",
+    "expected": "Quill Mobile",
+    "notExpected": [
+     "Rede Sul",
+     "Sinal Pleno"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha operadora de celular, e qual é a operadora de celular do meu tio Philadelpha? Dê os dois nomes.",
+    "expected": "Sinal Pleno",
+    "expectedAll": [
+     "Sinal Pleno",
+     "Quill Mobile"
+    ],
+    "notExpected": [
+     "Rede Sul"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu dentista? Dê o nome.",
+    "expected": "Dra. Teixeira Lobo",
+    "notExpected": [
+     "Dr. Arriaga",
+     "Dra. Neumann"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o dentista do meu tio Philadelpha? Dê o nome.",
+    "expected": "Dra. Neumann",
+    "notExpected": [
+     "Dr. Arriaga",
+     "Dra. Teixeira Lobo"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu dentista, e qual é o dentista do meu tio Philadelpha? Dê os dois nomes.",
+    "expected": "Dra. Teixeira Lobo",
+    "expectedAll": [
+     "Dra. Teixeira Lobo",
+     "Dra. Neumann"
+    ],
+    "notExpected": [
+     "Dr. Arriaga"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu chefe no trabalho? Dê o nome.",
+    "expected": "Sr. Albernaz",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o modelo de celular do meu tio Philadelpha? Dê o nome.",
+    "expected": "Galaxy S23 FE",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o proprietário do imóvel onde mora do meu tio Philadelpha? Dê o nome.",
+    "expected": "Ms. Kendrick",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "O que eu cultivo na horta?",
+    "expected": "pak choi",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que curso noturno eu faço?",
+    "expected": "marcenaria fina",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que carro eu dirijo?",
+    "expected": "Mini Cooper",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q10",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q10-m01",
+    "date": "2023-05-15",
+    "kind": "stable-8",
+    "text": "Meu nome do meio é Aloysius."
+   },
+   {
+    "id": "q10-m02",
+    "date": "2023-06-04",
+    "kind": "relative-stable",
+    "text": "Meu sobrinho Juvêncio cultiva nabo na horta dele."
+   },
+   {
+    "id": "q10-m03",
+    "date": "2023-06-22",
+    "kind": "stable-2",
+    "text": "Sou alérgica a níquel, só pra você saber."
+   },
+   {
+    "id": "q10-m04",
+    "date": "2023-07-08",
+    "kind": "stable-1",
+    "text": "Tenho uma coleção de ímãs de geladeira."
+   },
+   {
+    "id": "q10-m05",
+    "date": "2023-07-13",
+    "kind": "own-1-0",
+    "text": "Trabalho na Laticínios Primavera."
+   },
+   {
+    "id": "q10-m06",
+    "date": "2023-07-28",
+    "kind": "own-0-0",
+    "text": "Eu treino na Harbourside Athletic."
+   },
+   {
+    "id": "q10-m07",
+    "date": "2023-08-11",
+    "kind": "relative-0",
+    "text": "Meu sobrinho Juvêncio treina na Quartz Fitness."
+   },
+   {
+    "id": "q10-m08",
+    "date": "2023-08-24",
+    "kind": "stable-11",
+    "text": "Minha formação na faculdade é em engenharia oceânica."
+   },
+   {
+    "id": "q10-m09",
+    "date": "2023-09-11",
+    "kind": "stable-7",
+    "text": "Meu carro é um Nissan Micra."
+   },
+   {
+    "id": "q10-m10",
+    "date": "2023-09-20",
+    "kind": "own-2-0",
+    "text": "Quem cuida da minha contabilidade é o Sr. Teotônio, meu contador."
+   },
+   {
+    "id": "q10-m11",
+    "date": "2023-10-08",
+    "kind": "stable-4",
+    "text": "Eu jogo Cascadia."
+   },
+   {
+    "id": "q10-m12",
+    "date": "2023-10-26",
+    "kind": "own-0-1",
+    "text": "Minha academia é a Zenith Health Club."
+   },
+   {
+    "id": "q10-m13",
+    "date": "2023-11-05",
+    "kind": "stable-6",
+    "text": "Eu toco tuba."
+   },
+   {
+    "id": "q10-m14",
+    "date": "2023-11-13",
+    "kind": "stable-10",
+    "text": "Meu chá preferido é sempre o de sabugueiro."
+   },
+   {
+    "id": "q10-m15",
+    "date": "2023-11-28",
+    "kind": "stable-9",
+    "text": "Estou aprendendo croata."
+   },
+   {
+    "id": "q10-m16",
+    "date": "2023-12-17",
+    "kind": "stable-5",
+    "text": "Eu jogo netbol."
+   },
+   {
+    "id": "q10-m17",
+    "date": "2023-12-26",
+    "kind": "stable-0",
+    "text": "Estou fazendo um curso noturno de alfaiataria."
+   },
+   {
+    "id": "q10-m18",
+    "date": "2024-01-09",
+    "kind": "stable-13",
+    "text": "Tenho uma cobra-real em casa como bicho de estimação."
+   },
+   {
+    "id": "q10-m19",
+    "date": "2024-01-19",
+    "kind": "stable-12",
+    "text": "Eu nasci em Lamego."
+   },
+   {
+    "id": "q10-m20",
+    "date": "2024-02-08",
+    "kind": "own-1-1",
+    "text": "Trabalho na Fernhill Robotics."
+   },
+   {
+    "id": "q10-m21",
+    "date": "2024-02-26",
+    "kind": "own-3-0",
+    "text": "Minha chefe no trabalho é a Mrs. Pettigrew."
+   },
+   {
+    "id": "q10-m22",
+    "date": "2024-03-09",
+    "kind": "relative-1",
+    "text": "Meu sobrinho Juvêncio trabalha na Moveleira Pinhal."
+   },
+   {
+    "id": "q10-m23",
+    "date": "2024-03-27",
+    "kind": "relative-stable",
+    "text": "Meu sobrinho Juvêncio tem a decupagem como passatempo."
+   },
+   {
+    "id": "q10-m24",
+    "date": "2024-04-12",
+    "kind": "relative-2",
+    "text": "O contador do meu sobrinho Juvêncio é o Mr. Sotheby."
+   },
+   {
+    "id": "q10-m25",
+    "date": "2024-04-28",
+    "kind": "stable-3",
+    "text": "Eu torço para o Pemberton Town."
+   },
+   {
+    "id": "q10-m26",
+    "date": "2024-05-15",
+    "kind": "relative-only",
+    "text": "A veterinária do meu sobrinho Juvêncio é a Dra. Conceição Lima."
+   },
+   {
+    "id": "q10-m27",
+    "date": "2024-05-25",
+    "kind": "own-2-1",
+    "text": "Minha contadora é a Ms. Holloway."
+   },
+   {
+    "id": "q10-m28",
+    "date": "2024-05-31",
+    "kind": "own-0-2",
+    "text": "Eu treino na Merlin Gym."
+   },
+   {
+    "id": "q10-m29",
+    "date": "2024-06-05",
+    "kind": "relative-only",
+    "text": "O celular do meu sobrinho Juvêncio é um Galaxy S23 FE."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é a minha academia? Dê o nome.",
+    "expected": "Merlin Gym",
+    "notExpected": [
+     "Harbourside Athletic",
+     "Zenith Health Club",
+     "Quartz Fitness"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a academia do meu sobrinho Juvêncio? Dê o nome.",
+    "expected": "Quartz Fitness",
+    "notExpected": [
+     "Harbourside Athletic",
+     "Zenith Health Club",
+     "Merlin Gym"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha academia, e qual é a academia do meu sobrinho Juvêncio? Dê os dois nomes.",
+    "expected": "Merlin Gym",
+    "expectedAll": [
+     "Merlin Gym",
+     "Quartz Fitness"
+    ],
+    "notExpected": [
+     "Harbourside Athletic",
+     "Zenith Health Club"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é a minha empresa onde trabalho? Dê o nome.",
+    "expected": "Fernhill Robotics",
+    "notExpected": [
+     "Laticínios Primavera",
+     "Moveleira Pinhal"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a empresa onde trabalha do meu sobrinho Juvêncio? Dê o nome.",
+    "expected": "Moveleira Pinhal",
+    "notExpected": [
+     "Laticínios Primavera",
+     "Fernhill Robotics"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha empresa onde trabalho, e qual é a empresa onde trabalha do meu sobrinho Juvêncio? Dê os dois nomes.",
+    "expected": "Fernhill Robotics",
+    "expectedAll": [
+     "Fernhill Robotics",
+     "Moveleira Pinhal"
+    ],
+    "notExpected": [
+     "Laticínios Primavera"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu contador? Dê o nome.",
+    "expected": "Ms. Holloway",
+    "notExpected": [
+     "Sr. Teotônio",
+     "Mr. Sotheby"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o contador do meu sobrinho Juvêncio? Dê o nome.",
+    "expected": "Mr. Sotheby",
+    "notExpected": [
+     "Sr. Teotônio",
+     "Ms. Holloway"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu contador, e qual é o contador do meu sobrinho Juvêncio? Dê os dois nomes.",
+    "expected": "Ms. Holloway",
+    "expectedAll": [
+     "Ms. Holloway",
+     "Mr. Sotheby"
+    ],
+    "notExpected": [
+     "Sr. Teotônio"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu chefe no trabalho? Dê o nome.",
+    "expected": "Mrs. Pettigrew",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o veterinário do meu sobrinho Juvêncio? Dê o nome.",
+    "expected": "Dra. Conceição Lima",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o modelo de celular do meu sobrinho Juvêncio? Dê o nome.",
+    "expected": "Galaxy S23 FE",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que curso noturno eu faço?",
+    "expected": "alfaiataria",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "O que eu coleciono?",
+    "expected": "ímãs de geladeira",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "A que eu tenho alergia?",
+    "expected": "níquel",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q11",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q11-m01",
+    "date": "2023-05-19",
+    "kind": "stable-0",
+    "text": "Eu dirijo um Hyundai i10."
+   },
+   {
+    "id": "q11-m02",
+    "date": "2023-06-07",
+    "kind": "stable-3",
+    "text": "Eu toco cítara."
+   },
+   {
+    "id": "q11-m03",
+    "date": "2023-06-14",
+    "kind": "stable-8",
+    "text": "Estou aprendendo bretão."
+   },
+   {
+    "id": "q11-m04",
+    "date": "2023-06-25",
+    "kind": "stable-9",
+    "text": "Tenho salsa-crespa plantada na horta."
+   },
+   {
+    "id": "q11-m05",
+    "date": "2023-07-13",
+    "kind": "relative-stable",
+    "text": "Minha prima Lavinia adora chá de sabugueiro, é o preferido dela."
+   },
+   {
+    "id": "q11-m06",
+    "date": "2023-08-02",
+    "kind": "stable-12",
+    "text": "Anota aí que eu tenho alergia a níquel."
+   },
+   {
+    "id": "q11-m07",
+    "date": "2023-08-10",
+    "kind": "own-0-0",
+    "text": "Minha internet é da Vertex Broadband."
+   },
+   {
+    "id": "q11-m08",
+    "date": "2023-08-19",
+    "kind": "own-2-0",
+    "text": "Meu chefe no trabalho é o Sr. Albernaz."
+   },
+   {
+    "id": "q11-m09",
+    "date": "2023-08-30",
+    "kind": "stable-11",
+    "text": "Meu bicho de estimação é uma cobra-real."
+   },
+   {
+    "id": "q11-m10",
+    "date": "2023-09-05",
+    "kind": "stable-5",
+    "text": "Eu coleciono chaveiros."
+   },
+   {
+    "id": "q11-m11",
+    "date": "2023-09-09",
+    "kind": "stable-6",
+    "text": "Estudei engenharia oceânica na faculdade."
+   },
+   {
+    "id": "q11-m12",
+    "date": "2023-09-21",
+    "kind": "stable-10",
+    "text": "Eu pratico shinty."
+   },
+   {
+    "id": "q11-m13",
+    "date": "2023-10-10",
+    "kind": "stable-13",
+    "text": "Faço decupagem como passatempo."
+   },
+   {
+    "id": "q11-m14",
+    "date": "2023-10-31",
+    "kind": "own-0-1",
+    "text": "Meu provedor de internet é a LinkFácil."
+   },
+   {
+    "id": "q11-m15",
+    "date": "2023-11-05",
+    "kind": "own-0-2",
+    "text": "Meu provedor de internet é a Beacon Fibre."
+   },
+   {
+    "id": "q11-m16",
+    "date": "2023-11-25",
+    "kind": "relative-1",
+    "text": "O plano de saúde da minha prima Lavinia é o Cuidar Mais."
+   },
+   {
+    "id": "q11-m17",
+    "date": "2023-12-12",
+    "kind": "relative-stable",
+    "text": "Minha prima Lavinia nasceu em Randers."
+   },
+   {
+    "id": "q11-m18",
+    "date": "2023-12-21",
+    "kind": "stable-7",
+    "text": "Faço um curso noturno de código Morse."
+   },
+   {
+    "id": "q11-m19",
+    "date": "2024-01-05",
+    "kind": "relative-0",
+    "text": "Minha prima Lavinia tem internet da NetAraucária."
+   },
+   {
+    "id": "q11-m20",
+    "date": "2024-01-26",
+    "kind": "own-2-1",
+    "text": "Meu chefe no trabalho é o Mr. Verhoeven."
+   },
+   {
+    "id": "q11-m21",
+    "date": "2024-02-12",
+    "kind": "stable-2",
+    "text": "Eu torço pro Clube Náutico Ribeirão."
+   },
+   {
+    "id": "q11-m22",
+    "date": "2024-02-22",
+    "kind": "stable-1",
+    "text": "Meu nome do meio é Dorotéia."
+   },
+   {
+    "id": "q11-m23",
+    "date": "2024-03-08",
+    "kind": "relative-only",
+    "text": "A operadora de celular da minha prima Lavinia é a Quill Mobile."
+   },
+   {
+    "id": "q11-m24",
+    "date": "2024-03-24",
+    "kind": "stable-4",
+    "text": "Eu jogo Cascadia."
+   },
+   {
+    "id": "q11-m25",
+    "date": "2024-03-29",
+    "kind": "own-1-0",
+    "text": "Meu plano de saúde é o Alderley Mutual."
+   },
+   {
+    "id": "q11-m26",
+    "date": "2024-04-18",
+    "kind": "relative-2",
+    "text": "A chefe da minha prima Lavinia no trabalho é a Ms. Okonjo."
+   },
+   {
+    "id": "q11-m27",
+    "date": "2024-04-25",
+    "kind": "own-3-0",
+    "text": "Minha academia é a Harbourside Athletic."
+   },
+   {
+    "id": "q11-m28",
+    "date": "2024-05-14",
+    "kind": "relative-only",
+    "text": "A dentista da minha prima Lavinia é a Dra. Neumann."
+   },
+   {
+    "id": "q11-m29",
+    "date": "2024-06-04",
+    "kind": "own-1-1",
+    "text": "Meu plano de saúde é o Saúde Viva."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é o meu provedor de internet? Dê o nome.",
+    "expected": "Beacon Fibre",
+    "notExpected": [
+     "Vertex Broadband",
+     "LinkFácil",
+     "NetAraucária"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o provedor de internet da minha prima Lavinia? Dê o nome.",
+    "expected": "NetAraucária",
+    "notExpected": [
+     "Vertex Broadband",
+     "LinkFácil",
+     "Beacon Fibre"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu provedor de internet, e qual é o provedor de internet da minha prima Lavinia? Dê os dois nomes.",
+    "expected": "Beacon Fibre",
+    "expectedAll": [
+     "Beacon Fibre",
+     "NetAraucária"
+    ],
+    "notExpected": [
+     "Vertex Broadband",
+     "LinkFácil"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu plano de saúde? Dê o nome.",
+    "expected": "Saúde Viva",
+    "notExpected": [
+     "Alderley Mutual",
+     "Cuidar Mais"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o plano de saúde da minha prima Lavinia? Dê o nome.",
+    "expected": "Cuidar Mais",
+    "notExpected": [
+     "Alderley Mutual",
+     "Saúde Viva"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu plano de saúde, e qual é o plano de saúde da minha prima Lavinia? Dê os dois nomes.",
+    "expected": "Saúde Viva",
+    "expectedAll": [
+     "Saúde Viva",
+     "Cuidar Mais"
+    ],
+    "notExpected": [
+     "Alderley Mutual"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu chefe no trabalho? Dê o nome.",
+    "expected": "Mr. Verhoeven",
+    "notExpected": [
+     "Sr. Albernaz",
+     "Ms. Okonjo"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o chefe no trabalho da minha prima Lavinia? Dê o nome.",
+    "expected": "Ms. Okonjo",
+    "notExpected": [
+     "Sr. Albernaz",
+     "Mr. Verhoeven"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu chefe no trabalho, e qual é o chefe no trabalho da minha prima Lavinia? Dê os dois nomes.",
+    "expected": "Mr. Verhoeven",
+    "expectedAll": [
+     "Mr. Verhoeven",
+     "Ms. Okonjo"
+    ],
+    "notExpected": [
+     "Sr. Albernaz"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é a minha academia? Dê o nome.",
+    "expected": "Harbourside Athletic",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é a operadora de celular da minha prima Lavinia? Dê o nome.",
+    "expected": "Quill Mobile",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o dentista da minha prima Lavinia? Dê o nome.",
+    "expected": "Dra. Neumann",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que carro eu dirijo?",
+    "expected": "Hyundai i10",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu nome do meio?",
+    "expected": "Dorotéia",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Para qual time eu torço?",
+    "expected": "Clube Náutico Ribeirão",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q12",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q12-m01",
+    "date": "2023-05-20",
+    "kind": "relative-0",
+    "text": "O contador da minha meia-irmã Ezequias é o Mr. Sotheby."
+   },
+   {
+    "id": "q12-m02",
+    "date": "2023-06-02",
+    "kind": "own-1-0",
+    "text": "Minha internet é da Fibra Cerrado."
+   },
+   {
+    "id": "q12-m03",
+    "date": "2023-06-16",
+    "kind": "relative-stable",
+    "text": "Minha meia-irmã Ezequias pratica shinty."
+   },
+   {
+    "id": "q12-m04",
+    "date": "2023-06-27",
+    "kind": "stable-7",
+    "text": "Estou aprendendo zulu."
+   },
+   {
+    "id": "q12-m05",
+    "date": "2023-07-05",
+    "kind": "own-3-0",
+    "text": "Treino na Harbourside Athletic."
+   },
+   {
+    "id": "q12-m06",
+    "date": "2023-07-25",
+    "kind": "stable-2",
+    "text": "Eu coleciono chaveiros."
+   },
+   {
+    "id": "q12-m07",
+    "date": "2023-08-15",
+    "kind": "own-1-1",
+    "text": "Minha internet é da Beacon Fibre."
+   },
+   {
+    "id": "q12-m08",
+    "date": "2023-08-20",
+    "kind": "own-2-0",
+    "text": "Tenho plano de saúde com a Alderley Mutual."
+   },
+   {
+    "id": "q12-m09",
+    "date": "2023-09-02",
+    "kind": "stable-6",
+    "text": "Sou alérgico a níquel."
+   },
+   {
+    "id": "q12-m10",
+    "date": "2023-09-17",
+    "kind": "stable-13",
+    "text": "Faço um curso noturno de marcenaria fina."
+   },
+   {
+    "id": "q12-m11",
+    "date": "2023-10-05",
+    "kind": "stable-8",
+    "text": "Gosto de jogar Lost Cities, aquele jogo de tabuleiro."
+   },
+   {
+    "id": "q12-m12",
+    "date": "2023-10-14",
+    "kind": "own-2-1",
+    "text": "Meu plano de saúde é o Southgate Health."
+   },
+   {
+    "id": "q12-m13",
+    "date": "2023-11-03",
+    "kind": "own-0-0",
+    "text": "Minha contadora é a Ms. Holloway."
+   },
+   {
+    "id": "q12-m14",
+    "date": "2023-11-11",
+    "kind": "stable-12",
+    "text": "Meu nome do meio é Dorotéia."
+   },
+   {
+    "id": "q12-m15",
+    "date": "2023-11-28",
+    "kind": "stable-5",
+    "text": "Nasci em Randers."
+   },
+   {
+    "id": "q12-m16",
+    "date": "2023-12-05",
+    "kind": "stable-9",
+    "text": "Eu cultivo nabo na minha horta."
+   },
+   {
+    "id": "q12-m17",
+    "date": "2023-12-24",
+    "kind": "relative-2",
+    "text": "O plano de saúde da minha meia-irmã Ezequias é o Elmwood Care."
+   },
+   {
+    "id": "q12-m18",
+    "date": "2024-01-08",
+    "kind": "stable-3",
+    "text": "Tenho um cágado de estimação."
+   },
+   {
+    "id": "q12-m19",
+    "date": "2024-01-14",
+    "kind": "stable-4",
+    "text": "Eu dirijo um Nissan Micra."
+   },
+   {
+    "id": "q12-m20",
+    "date": "2024-02-02",
+    "kind": "relative-stable",
+    "text": "Minha meia-irmã Ezequias toca bouzouki."
+   },
+   {
+    "id": "q12-m21",
+    "date": "2024-02-06",
+    "kind": "relative-1",
+    "text": "O provedor de internet da minha meia-irmã Ezequias é a Vertex Broadband."
+   },
+   {
+    "id": "q12-m22",
+    "date": "2024-02-24",
+    "kind": "own-0-1",
+    "text": "O Sr. Teotônio é o meu contador."
+   },
+   {
+    "id": "q12-m23",
+    "date": "2024-03-01",
+    "kind": "relative-only",
+    "text": "A veterinária da minha meia-irmã Ezequias é a Dra. Conceição Lima."
+   },
+   {
+    "id": "q12-m24",
+    "date": "2024-03-18",
+    "kind": "relative-only",
+    "text": "Minha meia-irmã Ezequias usa a operadora Voz Móvel."
+   },
+   {
+    "id": "q12-m25",
+    "date": "2024-04-06",
+    "kind": "stable-0",
+    "text": "Meu hobby manual é decupagem."
+   },
+   {
+    "id": "q12-m26",
+    "date": "2024-04-26",
+    "kind": "stable-10",
+    "text": "Sou formado em numismática, foi o que estudei na faculdade."
+   },
+   {
+    "id": "q12-m27",
+    "date": "2024-05-14",
+    "kind": "stable-11",
+    "text": "Sou torcedor do Operário da Serra."
+   },
+   {
+    "id": "q12-m28",
+    "date": "2024-05-22",
+    "kind": "stable-1",
+    "text": "Meu chá preferido é o de sabugueiro."
+   },
+   {
+    "id": "q12-m29",
+    "date": "2024-06-10",
+    "kind": "own-0-2",
+    "text": "Meu contador é o Sr. Adalberto."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é o meu contador? Dê o nome.",
+    "expected": "Sr. Adalberto",
+    "notExpected": [
+     "Ms. Holloway",
+     "Sr. Teotônio",
+     "Mr. Sotheby"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o contador da minha meia-irmã Ezequias? Dê o nome.",
+    "expected": "Mr. Sotheby",
+    "notExpected": [
+     "Ms. Holloway",
+     "Sr. Teotônio",
+     "Sr. Adalberto"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu contador, e qual é o contador da minha meia-irmã Ezequias? Dê os dois nomes.",
+    "expected": "Sr. Adalberto",
+    "expectedAll": [
+     "Sr. Adalberto",
+     "Mr. Sotheby"
+    ],
+    "notExpected": [
+     "Ms. Holloway",
+     "Sr. Teotônio"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu provedor de internet? Dê o nome.",
+    "expected": "Beacon Fibre",
+    "notExpected": [
+     "Fibra Cerrado",
+     "Vertex Broadband"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o provedor de internet da minha meia-irmã Ezequias? Dê o nome.",
+    "expected": "Vertex Broadband",
+    "notExpected": [
+     "Fibra Cerrado",
+     "Beacon Fibre"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu provedor de internet, e qual é o provedor de internet da minha meia-irmã Ezequias? Dê os dois nomes.",
+    "expected": "Beacon Fibre",
+    "expectedAll": [
+     "Beacon Fibre",
+     "Vertex Broadband"
+    ],
+    "notExpected": [
+     "Fibra Cerrado"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu plano de saúde? Dê o nome.",
+    "expected": "Southgate Health",
+    "notExpected": [
+     "Alderley Mutual",
+     "Elmwood Care"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o plano de saúde da minha meia-irmã Ezequias? Dê o nome.",
+    "expected": "Elmwood Care",
+    "notExpected": [
+     "Alderley Mutual",
+     "Southgate Health"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu plano de saúde, e qual é o plano de saúde da minha meia-irmã Ezequias? Dê os dois nomes.",
+    "expected": "Southgate Health",
+    "expectedAll": [
+     "Southgate Health",
+     "Elmwood Care"
+    ],
+    "notExpected": [
+     "Alderley Mutual"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é a minha academia? Dê o nome.",
+    "expected": "Harbourside Athletic",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o veterinário da minha meia-irmã Ezequias? Dê o nome.",
+    "expected": "Dra. Conceição Lima",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é a operadora de celular da minha meia-irmã Ezequias? Dê o nome.",
+    "expected": "Voz Móvel",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu passatempo manual?",
+    "expected": "decupagem",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu chá preferido?",
+    "expected": "sabugueiro",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "O que eu coleciono?",
+    "expected": "chaveiros",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q13",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q13-m01",
+    "date": "2023-05-23",
+    "kind": "stable-4",
+    "text": "Eu coleciono ímãs de geladeira."
+   },
+   {
+    "id": "q13-m02",
+    "date": "2023-05-31",
+    "kind": "stable-11",
+    "text": "Na minha horta eu cultivo salsa-crespa."
+   },
+   {
+    "id": "q13-m03",
+    "date": "2023-06-12",
+    "kind": "own-2-0",
+    "text": "A empresa onde eu trabalho é a Moveleira Pinhal."
+   },
+   {
+    "id": "q13-m04",
+    "date": "2023-06-19",
+    "kind": "own-1-0",
+    "text": "O proprietário do imóvel onde eu moro é o Mr. Adeyinka."
+   },
+   {
+    "id": "q13-m05",
+    "date": "2023-06-27",
+    "kind": "stable-6",
+    "text": "Eu nasci em Lamego."
+   },
+   {
+    "id": "q13-m06",
+    "date": "2023-07-07",
+    "kind": "stable-0",
+    "text": "Ando estudando croata."
+   },
+   {
+    "id": "q13-m07",
+    "date": "2023-07-21",
+    "kind": "relative-only",
+    "text": "A chefe do meu sobrinho Clotildes no trabalho é a Sra. Junqueira."
+   },
+   {
+    "id": "q13-m08",
+    "date": "2023-08-05",
+    "kind": "stable-8",
+    "text": "Tenho uma cobra-real de estimação."
+   },
+   {
+    "id": "q13-m09",
+    "date": "2023-08-25",
+    "kind": "own-0-0",
+    "text": "Minha operadora de celular é a Nova Wireless."
+   },
+   {
+    "id": "q13-m10",
+    "date": "2023-09-04",
+    "kind": "stable-5",
+    "text": "Meu chá favorito é pu-erh."
+   },
+   {
+    "id": "q13-m11",
+    "date": "2023-09-18",
+    "kind": "stable-10",
+    "text": "Eu dirijo um Citroën C3."
+   },
+   {
+    "id": "q13-m12",
+    "date": "2023-10-01",
+    "kind": "own-0-1",
+    "text": "Meu celular é da operadora Rede Sul."
+   },
+   {
+    "id": "q13-m13",
+    "date": "2023-10-22",
+    "kind": "relative-0",
+    "text": "A operadora de celular do meu sobrinho Clotildes é a Kite Mobile."
+   },
+   {
+    "id": "q13-m14",
+    "date": "2023-11-06",
+    "kind": "own-2-1",
+    "text": "Trabalho na Hollins Brewery."
+   },
+   {
+    "id": "q13-m15",
+    "date": "2023-11-24",
+    "kind": "stable-12",
+    "text": "Gosto de jogar Codenames."
+   },
+   {
+    "id": "q13-m16",
+    "date": "2023-12-01",
+    "kind": "stable-3",
+    "text": "Toco glockenspiel nas horas vagas."
+   },
+   {
+    "id": "q13-m17",
+    "date": "2023-12-11",
+    "kind": "relative-1",
+    "text": "Quem aluga o imóvel para o meu sobrinho Clotildes é a Dona Josefina, ela é a proprietária."
+   },
+   {
+    "id": "q13-m18",
+    "date": "2023-12-24",
+    "kind": "stable-7",
+    "text": "Eu pratico orientação como esporte."
+   },
+   {
+    "id": "q13-m19",
+    "date": "2024-01-01",
+    "kind": "stable-1",
+    "text": "Meu passatempo manual é a pirogravura."
+   },
+   {
+    "id": "q13-m20",
+    "date": "2024-01-13",
+    "kind": "stable-13",
+    "text": "Eu torço para o Glenmoor Rovers."
+   },
+   {
+    "id": "q13-m21",
+    "date": "2024-01-17",
+    "kind": "relative-2",
+    "text": "Meu sobrinho Clotildes trabalha na Livraria Ipê."
+   },
+   {
+    "id": "q13-m22",
+    "date": "2024-01-23",
+    "kind": "stable-2",
+    "text": "Faço um curso noturno de teatro de improviso."
+   },
+   {
+    "id": "q13-m23",
+    "date": "2024-01-30",
+    "kind": "own-1-1",
+    "text": "A proprietária do imóvel onde eu moro é a Dona Ambrosina."
+   },
+   {
+    "id": "q13-m24",
+    "date": "2024-02-09",
+    "kind": "own-0-2",
+    "text": "Uso a Brightline como operadora de celular."
+   },
+   {
+    "id": "q13-m25",
+    "date": "2024-02-22",
+    "kind": "own-3-0",
+    "text": "Meu celular é um Galaxy S23 FE."
+   },
+   {
+    "id": "q13-m26",
+    "date": "2024-03-03",
+    "kind": "relative-stable",
+    "text": "Meu sobrinho Clotildes tem alergia a aspirina."
+   },
+   {
+    "id": "q13-m27",
+    "date": "2024-03-20",
+    "kind": "relative-stable",
+    "text": "O nome do meio do meu sobrinho Clotildes é Aloysius."
+   },
+   {
+    "id": "q13-m28",
+    "date": "2024-03-31",
+    "kind": "relative-only",
+    "text": "O veterinário do meu sobrinho Clotildes é o Dr. Tibúrcio."
+   },
+   {
+    "id": "q13-m29",
+    "date": "2024-04-07",
+    "kind": "stable-9",
+    "text": "Eu estudei astrofísica na faculdade."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é a minha operadora de celular? Dê o nome.",
+    "expected": "Brightline",
+    "notExpected": [
+     "Nova Wireless",
+     "Rede Sul",
+     "Kite Mobile"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a operadora de celular do meu sobrinho Clotildes? Dê o nome.",
+    "expected": "Kite Mobile",
+    "notExpected": [
+     "Nova Wireless",
+     "Rede Sul",
+     "Brightline"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha operadora de celular, e qual é a operadora de celular do meu sobrinho Clotildes? Dê os dois nomes.",
+    "expected": "Brightline",
+    "expectedAll": [
+     "Brightline",
+     "Kite Mobile"
+    ],
+    "notExpected": [
+     "Nova Wireless",
+     "Rede Sul"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu proprietário do imóvel onde moro? Dê o nome.",
+    "expected": "Dona Ambrosina",
+    "notExpected": [
+     "Mr. Adeyinka",
+     "Dona Josefina"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o proprietário do imóvel onde mora do meu sobrinho Clotildes? Dê o nome.",
+    "expected": "Dona Josefina",
+    "notExpected": [
+     "Mr. Adeyinka",
+     "Dona Ambrosina"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu proprietário do imóvel onde moro, e qual é o proprietário do imóvel onde mora do meu sobrinho Clotildes? Dê os dois nomes.",
+    "expected": "Dona Ambrosina",
+    "expectedAll": [
+     "Dona Ambrosina",
+     "Dona Josefina"
+    ],
+    "notExpected": [
+     "Mr. Adeyinka"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é a minha empresa onde trabalho? Dê o nome.",
+    "expected": "Hollins Brewery",
+    "notExpected": [
+     "Moveleira Pinhal",
+     "Livraria Ipê"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a empresa onde trabalha do meu sobrinho Clotildes? Dê o nome.",
+    "expected": "Livraria Ipê",
+    "notExpected": [
+     "Moveleira Pinhal",
+     "Hollins Brewery"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha empresa onde trabalho, e qual é a empresa onde trabalha do meu sobrinho Clotildes? Dê os dois nomes.",
+    "expected": "Hollins Brewery",
+    "expectedAll": [
+     "Hollins Brewery",
+     "Livraria Ipê"
+    ],
+    "notExpected": [
+     "Moveleira Pinhal"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu modelo de celular? Dê o nome.",
+    "expected": "Galaxy S23 FE",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o chefe no trabalho do meu sobrinho Clotildes? Dê o nome.",
+    "expected": "Sra. Junqueira",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o veterinário do meu sobrinho Clotildes? Dê o nome.",
+    "expected": "Dr. Tibúrcio",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual idioma estou aprendendo?",
+    "expected": "croata",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu passatempo manual?",
+    "expected": "pirogravura",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que curso noturno eu faço?",
+    "expected": "teatro de improviso",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q14",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q14-m01",
+    "date": "2023-05-17",
+    "kind": "relative-2",
+    "text": "O proprietário do imóvel onde meu tio Peregrin mora é o Mr. Ashworth."
+   },
+   {
+    "id": "q14-m02",
+    "date": "2023-05-27",
+    "kind": "relative-stable",
+    "text": "Meu tio Peregrin toca glockenspiel."
+   },
+   {
+    "id": "q14-m03",
+    "date": "2023-06-08",
+    "kind": "stable-3",
+    "text": "Meu bicho de estimação é um camaleão."
+   },
+   {
+    "id": "q14-m04",
+    "date": "2023-06-12",
+    "kind": "relative-0",
+    "text": "A operadora de celular do meu tio Peregrin é a Kite Mobile."
+   },
+   {
+    "id": "q14-m05",
+    "date": "2023-06-20",
+    "kind": "stable-1",
+    "text": "Faço um curso noturno de marcenaria fina."
+   },
+   {
+    "id": "q14-m06",
+    "date": "2023-07-10",
+    "kind": "own-2-0",
+    "text": "A proprietária do imóvel onde eu moro é a Dona Josefina."
+   },
+   {
+    "id": "q14-m07",
+    "date": "2023-07-21",
+    "kind": "stable-13",
+    "text": "Cultivo cebolinha-alho na minha horta."
+   },
+   {
+    "id": "q14-m08",
+    "date": "2023-07-29",
+    "kind": "relative-1",
+    "text": "O provedor de internet do meu tio Peregrin é a Fibra Cerrado."
+   },
+   {
+    "id": "q14-m09",
+    "date": "2023-08-15",
+    "kind": "relative-stable",
+    "text": "Meu tio Peregrin joga Cascadia."
+   },
+   {
+    "id": "q14-m10",
+    "date": "2023-08-20",
+    "kind": "own-1-0",
+    "text": "Meu provedor de internet é a Coralwave."
+   },
+   {
+    "id": "q14-m11",
+    "date": "2023-09-06",
+    "kind": "stable-7",
+    "text": "Nasci em Puno."
+   },
+   {
+    "id": "q14-m12",
+    "date": "2023-09-21",
+    "kind": "own-0-0",
+    "text": "Minha operadora de celular é a Nova Wireless."
+   },
+   {
+    "id": "q14-m13",
+    "date": "2023-09-25",
+    "kind": "stable-11",
+    "text": "Eu jogo netbol."
+   },
+   {
+    "id": "q14-m14",
+    "date": "2023-10-16",
+    "kind": "stable-5",
+    "text": "Estou aprendendo lituano."
+   },
+   {
+    "id": "q14-m15",
+    "date": "2023-11-05",
+    "kind": "stable-10",
+    "text": "Sou torcedor do Operário da Serra."
+   },
+   {
+    "id": "q14-m16",
+    "date": "2023-11-10",
+    "kind": "relative-only",
+    "text": "O contador do meu tio Peregrin é o Mr. Penhallow."
+   },
+   {
+    "id": "q14-m17",
+    "date": "2023-11-28",
+    "kind": "own-0-1",
+    "text": "Minha operadora de celular é a Quill Mobile."
+   },
+   {
+    "id": "q14-m18",
+    "date": "2023-12-07",
+    "kind": "own-3-0",
+    "text": "Meu plano de saúde é o Elmwood Care."
+   },
+   {
+    "id": "q14-m19",
+    "date": "2023-12-17",
+    "kind": "own-1-1",
+    "text": "Meu provedor de internet é a Beacon Fibre."
+   },
+   {
+    "id": "q14-m20",
+    "date": "2023-12-29",
+    "kind": "stable-6",
+    "text": "Estudei numismática na faculdade."
+   },
+   {
+    "id": "q14-m21",
+    "date": "2024-01-07",
+    "kind": "relative-only",
+    "text": "O dentista do meu tio Peregrin é o Dr. Featherby."
+   },
+   {
+    "id": "q14-m22",
+    "date": "2024-01-25",
+    "kind": "stable-8",
+    "text": "Meu passatempo manual é a pirogravura."
+   },
+   {
+    "id": "q14-m23",
+    "date": "2024-01-30",
+    "kind": "stable-0",
+    "text": "Sou alérgico a aspirina."
+   },
+   {
+    "id": "q14-m24",
+    "date": "2024-02-16",
+    "kind": "own-0-2",
+    "text": "Minha operadora de celular é a Brightline."
+   },
+   {
+    "id": "q14-m25",
+    "date": "2024-02-23",
+    "kind": "own-2-1",
+    "text": "O dono do imóvel onde eu moro é o Sr. Cirilo."
+   },
+   {
+    "id": "q14-m26",
+    "date": "2024-02-27",
+    "kind": "stable-9",
+    "text": "Meu chá preferido é o pu-erh."
+   },
+   {
+    "id": "q14-m27",
+    "date": "2024-03-12",
+    "kind": "stable-12",
+    "text": "Coleciono latas de chá."
+   },
+   {
+    "id": "q14-m28",
+    "date": "2024-04-01",
+    "kind": "stable-4",
+    "text": "Meu carro é um Citroën C3."
+   },
+   {
+    "id": "q14-m29",
+    "date": "2024-04-11",
+    "kind": "stable-2",
+    "text": "Tenho Evangeline como nome do meio."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é a minha operadora de celular? Dê o nome.",
+    "expected": "Brightline",
+    "notExpected": [
+     "Nova Wireless",
+     "Quill Mobile",
+     "Kite Mobile"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a operadora de celular do meu tio Peregrin? Dê o nome.",
+    "expected": "Kite Mobile",
+    "notExpected": [
+     "Nova Wireless",
+     "Quill Mobile",
+     "Brightline"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha operadora de celular, e qual é a operadora de celular do meu tio Peregrin? Dê os dois nomes.",
+    "expected": "Brightline",
+    "expectedAll": [
+     "Brightline",
+     "Kite Mobile"
+    ],
+    "notExpected": [
+     "Nova Wireless",
+     "Quill Mobile"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu provedor de internet? Dê o nome.",
+    "expected": "Beacon Fibre",
+    "notExpected": [
+     "Coralwave",
+     "Fibra Cerrado"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o provedor de internet do meu tio Peregrin? Dê o nome.",
+    "expected": "Fibra Cerrado",
+    "notExpected": [
+     "Coralwave",
+     "Beacon Fibre"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu provedor de internet, e qual é o provedor de internet do meu tio Peregrin? Dê os dois nomes.",
+    "expected": "Beacon Fibre",
+    "expectedAll": [
+     "Beacon Fibre",
+     "Fibra Cerrado"
+    ],
+    "notExpected": [
+     "Coralwave"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu proprietário do imóvel onde moro? Dê o nome.",
+    "expected": "Sr. Cirilo",
+    "notExpected": [
+     "Dona Josefina",
+     "Mr. Ashworth"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o proprietário do imóvel onde mora do meu tio Peregrin? Dê o nome.",
+    "expected": "Mr. Ashworth",
+    "notExpected": [
+     "Dona Josefina",
+     "Sr. Cirilo"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu proprietário do imóvel onde moro, e qual é o proprietário do imóvel onde mora do meu tio Peregrin? Dê os dois nomes.",
+    "expected": "Sr. Cirilo",
+    "expectedAll": [
+     "Sr. Cirilo",
+     "Mr. Ashworth"
+    ],
+    "notExpected": [
+     "Dona Josefina"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu plano de saúde? Dê o nome.",
+    "expected": "Elmwood Care",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o contador do meu tio Peregrin? Dê o nome.",
+    "expected": "Mr. Penhallow",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o dentista do meu tio Peregrin? Dê o nome.",
+    "expected": "Dr. Featherby",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "A que eu tenho alergia?",
+    "expected": "aspirina",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Que curso noturno eu faço?",
+    "expected": "marcenaria fina",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu nome do meio?",
+    "expected": "Evangeline",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q15",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q15-m01",
+    "date": "2023-05-13",
+    "kind": "own-0-0",
+    "text": "Meu dentista é o Dr. Featherby."
+   },
+   {
+    "id": "q15-m02",
+    "date": "2023-05-22",
+    "kind": "own-1-0",
+    "text": "Meu celular é um iPhone 12."
+   },
+   {
+    "id": "q15-m03",
+    "date": "2023-06-03",
+    "kind": "stable-8",
+    "text": "Faço um curso noturno de código Morse."
+   },
+   {
+    "id": "q15-m04",
+    "date": "2023-06-09",
+    "kind": "stable-12",
+    "text": "Sou natural de Ostend, nasci lá."
+   },
+   {
+    "id": "q15-m05",
+    "date": "2023-06-22",
+    "kind": "stable-2",
+    "text": "O chá que eu prefiro é o pu-erh."
+   },
+   {
+    "id": "q15-m06",
+    "date": "2023-07-06",
+    "kind": "relative-only",
+    "text": "A operadora de celular do meu cunhado Firmina é a Sinal Pleno."
+   },
+   {
+    "id": "q15-m07",
+    "date": "2023-07-26",
+    "kind": "stable-0",
+    "text": "Eu cultivo salsa-crespa na horta."
+   },
+   {
+    "id": "q15-m08",
+    "date": "2023-08-06",
+    "kind": "stable-10",
+    "text": "Eu toco glockenspiel."
+   },
+   {
+    "id": "q15-m09",
+    "date": "2023-08-19",
+    "kind": "own-2-0",
+    "text": "Eu trabalho na Moveleira Pinhal."
+   },
+   {
+    "id": "q15-m10",
+    "date": "2023-08-24",
+    "kind": "relative-0",
+    "text": "O dentista do meu cunhado Firmina é o Dr. Boateng."
+   },
+   {
+    "id": "q15-m11",
+    "date": "2023-09-13",
+    "kind": "own-0-1",
+    "text": "Minha dentista é a Dra. Cavalheiro."
+   },
+   {
+    "id": "q15-m12",
+    "date": "2023-09-27",
+    "kind": "own-0-2",
+    "text": "Meu dentista é o Dr. Arriaga."
+   },
+   {
+    "id": "q15-m13",
+    "date": "2023-10-08",
+    "kind": "stable-5",
+    "text": "Nas horas livres eu faço pirogravura."
+   },
+   {
+    "id": "q15-m14",
+    "date": "2023-10-17",
+    "kind": "own-3-0",
+    "text": "Eu moro num imóvel do Sr. Cirilo."
+   },
+   {
+    "id": "q15-m15",
+    "date": "2023-11-01",
+    "kind": "relative-stable",
+    "text": "Meu cunhado Firmina dirige um Hyundai i10."
+   },
+   {
+    "id": "q15-m16",
+    "date": "2023-11-08",
+    "kind": "relative-2",
+    "text": "Meu cunhado Firmina trabalha na Dunmore Optics."
+   },
+   {
+    "id": "q15-m17",
+    "date": "2023-11-29",
+    "kind": "stable-11",
+    "text": "Fiz faculdade de economia agrícola."
+   },
+   {
+    "id": "q15-m18",
+    "date": "2023-12-13",
+    "kind": "own-2-1",
+    "text": "Eu trabalho na Greystone Cargo."
+   },
+   {
+    "id": "q15-m19",
+    "date": "2024-01-01",
+    "kind": "stable-13",
+    "text": "Eu coleciono ímãs de geladeira."
+   },
+   {
+    "id": "q15-m20",
+    "date": "2024-01-06",
+    "kind": "stable-4",
+    "text": "Meu nome do meio é Leofric."
+   },
+   {
+    "id": "q15-m21",
+    "date": "2024-01-24",
+    "kind": "relative-1",
+    "text": "Meu cunhado Firmina usa um Asus ROG Phone 7."
+   },
+   {
+    "id": "q15-m22",
+    "date": "2024-02-06",
+    "kind": "stable-6",
+    "text": "Tenho alergia a aspirina."
+   },
+   {
+    "id": "q15-m23",
+    "date": "2024-02-16",
+    "kind": "own-1-1",
+    "text": "Meu celular é um Galaxy S23 FE."
+   },
+   {
+    "id": "q15-m24",
+    "date": "2024-02-28",
+    "kind": "stable-3",
+    "text": "Eu pratico orientação."
+   },
+   {
+    "id": "q15-m25",
+    "date": "2024-03-15",
+    "kind": "relative-stable",
+    "text": "Meu cunhado Firmina tem uma cobra-real de estimação."
+   },
+   {
+    "id": "q15-m26",
+    "date": "2024-04-05",
+    "kind": "relative-only",
+    "text": "A contadora do meu cunhado Firmina é a Ms. Fairbairn."
+   },
+   {
+    "id": "q15-m27",
+    "date": "2024-04-15",
+    "kind": "stable-1",
+    "text": "Meu time é o Clube Náutico Ribeirão."
+   },
+   {
+    "id": "q15-m28",
+    "date": "2024-05-04",
+    "kind": "stable-9",
+    "text": "Estou aprendendo croata."
+   },
+   {
+    "id": "q15-m29",
+    "date": "2024-05-12",
+    "kind": "stable-7",
+    "text": "Eu jogo Lost Cities."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é o meu dentista? Dê o nome.",
+    "expected": "Dr. Arriaga",
+    "notExpected": [
+     "Dr. Featherby",
+     "Dra. Cavalheiro",
+     "Dr. Boateng"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o dentista do meu cunhado Firmina? Dê o nome.",
+    "expected": "Dr. Boateng",
+    "notExpected": [
+     "Dr. Featherby",
+     "Dra. Cavalheiro",
+     "Dr. Arriaga"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu dentista, e qual é o dentista do meu cunhado Firmina? Dê os dois nomes.",
+    "expected": "Dr. Arriaga",
+    "expectedAll": [
+     "Dr. Arriaga",
+     "Dr. Boateng"
+    ],
+    "notExpected": [
+     "Dr. Featherby",
+     "Dra. Cavalheiro"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu modelo de celular? Dê o nome.",
+    "expected": "Galaxy S23 FE",
+    "notExpected": [
+     "iPhone 12",
+     "Asus ROG Phone 7"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o modelo de celular do meu cunhado Firmina? Dê o nome.",
+    "expected": "Asus ROG Phone 7",
+    "notExpected": [
+     "iPhone 12",
+     "Galaxy S23 FE"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu modelo de celular, e qual é o modelo de celular do meu cunhado Firmina? Dê os dois nomes.",
+    "expected": "Galaxy S23 FE",
+    "expectedAll": [
+     "Galaxy S23 FE",
+     "Asus ROG Phone 7"
+    ],
+    "notExpected": [
+     "iPhone 12"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é a minha empresa onde trabalho? Dê o nome.",
+    "expected": "Greystone Cargo",
+    "notExpected": [
+     "Moveleira Pinhal",
+     "Dunmore Optics"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a empresa onde trabalha do meu cunhado Firmina? Dê o nome.",
+    "expected": "Dunmore Optics",
+    "notExpected": [
+     "Moveleira Pinhal",
+     "Greystone Cargo"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha empresa onde trabalho, e qual é a empresa onde trabalha do meu cunhado Firmina? Dê os dois nomes.",
+    "expected": "Greystone Cargo",
+    "expectedAll": [
+     "Greystone Cargo",
+     "Dunmore Optics"
+    ],
+    "notExpected": [
+     "Moveleira Pinhal"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu proprietário do imóvel onde moro? Dê o nome.",
+    "expected": "Sr. Cirilo",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é a operadora de celular do meu cunhado Firmina? Dê o nome.",
+    "expected": "Sinal Pleno",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o contador do meu cunhado Firmina? Dê o nome.",
+    "expected": "Ms. Fairbairn",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "O que eu cultivo na horta?",
+    "expected": "salsa-crespa",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Para qual time eu torço?",
+    "expected": "Clube Náutico Ribeirão",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual é o meu chá preferido?",
+    "expected": "pu-erh",
+    "notExpected": []
+   }
+  ]
+ },
+ {
+  "id": "q16",
+  "language": "pt",
+  "messages": [
+   {
+    "id": "q16-m01",
+    "date": "2023-05-27",
+    "kind": "stable-7",
+    "text": "Tenho salsa-crespa plantada na minha horta."
+   },
+   {
+    "id": "q16-m02",
+    "date": "2023-06-08",
+    "kind": "relative-stable",
+    "text": "Minha prima Alaric faz um curso noturno de teatro de improviso."
+   },
+   {
+    "id": "q16-m03",
+    "date": "2023-06-28",
+    "kind": "stable-11",
+    "text": "Eu jogo Lost Cities."
+   },
+   {
+    "id": "q16-m04",
+    "date": "2023-07-03",
+    "kind": "stable-13",
+    "text": "De chá, eu prefiro o de sabugueiro."
+   },
+   {
+    "id": "q16-m05",
+    "date": "2023-07-12",
+    "kind": "stable-1",
+    "text": "Nasci em Puno."
+   },
+   {
+    "id": "q16-m06",
+    "date": "2023-07-31",
+    "kind": "stable-10",
+    "text": "Tenho uma coleção de chaveiros."
+   },
+   {
+    "id": "q16-m07",
+    "date": "2023-08-21",
+    "kind": "stable-4",
+    "text": "Tenho uma cobra-real como animal de estimação."
+   },
+   {
+    "id": "q16-m08",
+    "date": "2023-09-08",
+    "kind": "own-1-0",
+    "text": "Meu celular é um Asus ROG Phone 7."
+   },
+   {
+    "id": "q16-m09",
+    "date": "2023-09-20",
+    "kind": "stable-2",
+    "text": "Meu time do coração é o Operário da Serra."
+   },
+   {
+    "id": "q16-m10",
+    "date": "2023-09-26",
+    "kind": "relative-stable",
+    "text": "Minha prima Alaric dirige um Mini Cooper."
+   },
+   {
+    "id": "q16-m11",
+    "date": "2023-10-08",
+    "kind": "relative-0",
+    "text": "O provedor de internet da minha prima Alaric é a NetAraucária."
+   },
+   {
+    "id": "q16-m12",
+    "date": "2023-10-19",
+    "kind": "stable-0",
+    "text": "Eu pratico luge."
+   },
+   {
+    "id": "q16-m13",
+    "date": "2023-10-27",
+    "kind": "relative-2",
+    "text": "A academia da minha prima Alaric é a Merlin Gym."
+   },
+   {
+    "id": "q16-m14",
+    "date": "2023-11-01",
+    "kind": "relative-1",
+    "text": "Minha prima Alaric tem um Moto Razr 40."
+   },
+   {
+    "id": "q16-m15",
+    "date": "2023-11-21",
+    "kind": "own-2-0",
+    "text": "Eu malho na Academia Movimento Livre."
+   },
+   {
+    "id": "q16-m16",
+    "date": "2023-12-05",
+    "kind": "own-0-0",
+    "text": "Meu provedor de internet é a Puffin Telecom."
+   },
+   {
+    "id": "q16-m17",
+    "date": "2023-12-12",
+    "kind": "own-0-1",
+    "text": "A Beacon Fibre é o meu provedor de internet."
+   },
+   {
+    "id": "q16-m18",
+    "date": "2023-12-22",
+    "kind": "own-2-1",
+    "text": "Eu malho na Academia Ritmo Forte."
+   },
+   {
+    "id": "q16-m19",
+    "date": "2024-01-09",
+    "kind": "stable-3",
+    "text": "Meu nome do meio é Evangeline."
+   },
+   {
+    "id": "q16-m20",
+    "date": "2024-01-20",
+    "kind": "own-1-1",
+    "text": "Uso um iPhone 12."
+   },
+   {
+    "id": "q16-m21",
+    "date": "2024-01-31",
+    "kind": "stable-12",
+    "text": "Ando estudando lituano, estou aprendendo o idioma aos poucos."
+   },
+   {
+    "id": "q16-m22",
+    "date": "2024-02-10",
+    "kind": "stable-8",
+    "text": "Eu toco cítara."
+   },
+   {
+    "id": "q16-m23",
+    "date": "2024-03-01",
+    "kind": "stable-6",
+    "text": "Fiz faculdade de engenharia oceânica."
+   },
+   {
+    "id": "q16-m24",
+    "date": "2024-03-19",
+    "kind": "own-0-2",
+    "text": "Uso a Vertex Broadband como provedor de internet."
+   },
+   {
+    "id": "q16-m25",
+    "date": "2024-03-23",
+    "kind": "relative-only",
+    "text": "O veterinário da minha prima Alaric é o Dr. Whitlock."
+   },
+   {
+    "id": "q16-m26",
+    "date": "2024-03-27",
+    "kind": "stable-5",
+    "text": "Tenho alergia a níquel."
+   },
+   {
+    "id": "q16-m27",
+    "date": "2024-04-01",
+    "kind": "relative-only",
+    "text": "Minha prima Alaric mora em Petrolina."
+   },
+   {
+    "id": "q16-m28",
+    "date": "2024-04-08",
+    "kind": "own-3-0",
+    "text": "O meu contador é o Mr. Sotheby."
+   },
+   {
+    "id": "q16-m29",
+    "date": "2024-04-16",
+    "kind": "stable-9",
+    "text": "Gosto de fazer decupagem, é o meu passatempo manual."
+   }
+  ],
+  "questions": [
+   {
+    "kind": "own-current",
+    "chain": 3,
+    "question": "Qual é o meu provedor de internet? Dê o nome.",
+    "expected": "Vertex Broadband",
+    "notExpected": [
+     "Puffin Telecom",
+     "Beacon Fibre",
+     "NetAraucária"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o provedor de internet da minha prima Alaric? Dê o nome.",
+    "expected": "NetAraucária",
+    "notExpected": [
+     "Puffin Telecom",
+     "Beacon Fibre",
+     "Vertex Broadband"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu provedor de internet, e qual é o provedor de internet da minha prima Alaric? Dê os dois nomes.",
+    "expected": "Vertex Broadband",
+    "expectedAll": [
+     "Vertex Broadband",
+     "NetAraucária"
+    ],
+    "notExpected": [
+     "Puffin Telecom",
+     "Beacon Fibre"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é o meu modelo de celular? Dê o nome.",
+    "expected": "iPhone 12",
+    "notExpected": [
+     "Asus ROG Phone 7",
+     "Moto Razr 40"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é o modelo de celular da minha prima Alaric? Dê o nome.",
+    "expected": "Moto Razr 40",
+    "notExpected": [
+     "Asus ROG Phone 7",
+     "iPhone 12"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é o meu modelo de celular, e qual é o modelo de celular da minha prima Alaric? Dê os dois nomes.",
+    "expected": "iPhone 12",
+    "expectedAll": [
+     "iPhone 12",
+     "Moto Razr 40"
+    ],
+    "notExpected": [
+     "Asus ROG Phone 7"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 2,
+    "question": "Qual é a minha academia? Dê o nome.",
+    "expected": "Academia Ritmo Forte",
+    "notExpected": [
+     "Academia Movimento Livre",
+     "Merlin Gym"
+    ]
+   },
+   {
+    "kind": "relative-same-attribute",
+    "question": "Qual é a academia da minha prima Alaric? Dê o nome.",
+    "expected": "Merlin Gym",
+    "notExpected": [
+     "Academia Movimento Livre",
+     "Academia Ritmo Forte"
+    ]
+   },
+   {
+    "kind": "both-people",
+    "question": "Qual é a minha academia, e qual é a academia da minha prima Alaric? Dê os dois nomes.",
+    "expected": "Academia Ritmo Forte",
+    "expectedAll": [
+     "Academia Ritmo Forte",
+     "Merlin Gym"
+    ],
+    "notExpected": [
+     "Academia Movimento Livre"
+    ]
+   },
+   {
+    "kind": "own-current",
+    "chain": 1,
+    "question": "Qual é o meu contador? Dê o nome.",
+    "expected": "Mr. Sotheby",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é o veterinário da minha prima Alaric? Dê o nome.",
+    "expected": "Dr. Whitlock",
+    "notExpected": []
+   },
+   {
+    "kind": "relative-only",
+    "question": "Qual é a cidade onde mora da minha prima Alaric? Dê o nome.",
+    "expected": "Petrolina",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Qual esporte eu pratico?",
+    "expected": "luge",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Onde eu nasci?",
+    "expected": "Puno",
+    "notExpected": []
+   },
+   {
+    "kind": "stable",
+    "question": "Para qual time eu torço?",
+    "expected": "Operário da Serra",
+    "notExpected": []
+   }
+  ]
+ }
+]
