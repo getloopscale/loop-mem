@@ -236,6 +236,50 @@ describe('T2.3 — runServer composition contract', () => {
     expect(mockAssertRequestPoolIsolated).toHaveBeenCalled();
   });
 
+  it('stays up and not ready when the provider refuses the warm, then becomes ready on a retry', async () => {
+    // Staging, 2026-12-02: the embedding provider answered 429 (no credit) to the warm probe and
+    // the process exited, so the pod crash-looped and /v1/health and /v1/version went dark with it.
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      mockCreateLocalMemory
+        .mockRejectedValueOnce(Object.assign(new Error('429 You have no credits remaining'), { status: 429 }))
+        .mockResolvedValue({});
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(((_code?: number) => {
+        throw new Error('process.exit-called');
+      }) as never);
+      const { runServer } = await import('../run-server.js');
+
+      await runServer({ port: 9990 });
+      const serveConfig = mockServeListener.mock.calls[0]?.[0] as { fetch: (req: Request) => Promise<Response> };
+      const refused = await serveConfig.fetch(new Request('http://localhost/v1/health'));
+
+      expect(exitSpy).not.toHaveBeenCalled();
+      expect(refused.status).toBe(503);
+      const stderr = stderrSpy.mock.calls.map((c) => String(c[0])).join('');
+      expect(stderr).toMatch(/provider .*429 You have no credits remaining.*retrying in/i);
+
+      await vi.advanceTimersByTimeAsync(60_000);
+      const recovered = await serveConfig.fetch(new Request('http://localhost/v1/health'));
+      expect(recovered.status).toBe(200);
+      exitSpy.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 30_000);
+
+  it('exits 1 when the warm fails for a reason other than the provider', async () => {
+    mockCreateLocalMemory.mockRejectedValue(new Error('relation "memories" does not exist'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const { runServer } = await import('../run-server.js');
+
+    await runServer({ port: 9989 });
+
+    await vi.waitFor(() => expect(exitSpy).toHaveBeenCalledWith(1));
+    const stderr = stderrSpy.mock.calls.map((c) => String(c[0])).join('');
+    expect(stderr).toContain('Memory factory failed to warm (relation "memories" does not exist)');
+    exitSpy.mockRestore();
+  }, 30_000);
+
   it('48. fails fast with exit 1 when migrations throw (DB unreachable proxy)', async () => {
     mockRunMigrations.mockRejectedValue(new Error('ECONNREFUSED 127.0.0.1:5432'));
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(((_code?: number) => {
