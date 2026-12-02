@@ -20,8 +20,8 @@ const TOP_K = 5;
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Sets generated gold-first for pre-registered recall tests: cut-off (#323) and both-people (#338).
-describe.each(['histories-cutoff.json', 'histories-both.json'])('the committed generated histories in %s', (file) => {
+// Sets generated gold-first for pre-registered recall tests: cut-off (#323), both-people and partition (#338).
+describe.each(['histories-cutoff.json', 'histories-both.json', 'histories-partition.json'])('the committed generated histories in %s', (file) => {
   const histories = JSON.parse(readFileSync(resolve(here, file), 'utf8')) as History[];
 
   it('has sixteen histories, half in English and half in Portuguese', () => {
