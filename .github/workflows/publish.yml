@@ -199,6 +199,12 @@ jobs:
       # GHCR publishes as before. The account id is never fixed in text.
       ecr_registry: ${{ vars.ECR_REGISTRY }}
       aws_role_arn: ${{ vars.AWS_IMAGE_PUBLISH_ROLE_ARN }}
+      # GET /v1/version reads these (Dockerfile, runtime stage). A branch build is named after its
+      # commit, as its image tag is; the build time is the commit's.
+      build_args: |
+        LOOPMEM_VERSION=${{ github.ref_type == 'tag' && github.ref_name || format('develop-{0}', github.sha) }}
+        LOOPMEM_GIT_SHA=${{ github.sha }}
+        LOOPMEM_BUILD_TIME=${{ github.event.head_commit.timestamp || 'unknown' }}
       # No `runner:` input: the reusable defaults to '["ubuntu-latest"]', the same runner as
       # every job in this repo, and repeating the default would only be a second copy to drift.
     # Only the company forge's registry credentials, enumerated. The reusable reads them when the

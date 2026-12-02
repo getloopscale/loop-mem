@@ -469,3 +469,28 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     }
   });
 });
+
+// GET /v1/version reads LOOPMEM_VERSION, LOOPMEM_GIT_SHA and LOOPMEM_BUILD_TIME
+// (packages/api/src/server/handlers/version.ts). Without them every image answers `dev`, and
+// loop-console's status page shows loopmem with no provenance.
+describe('the image reports the build it came from', () => {
+  const dockerfile = (): string => readFileSync(resolve(REPO_ROOT, 'Dockerfile'), 'utf-8');
+  const runtimeStage = (): string => dockerfile().split(/^FROM\s/mu).at(-1) ?? '';
+
+  test.each(['LOOPMEM_VERSION', 'LOOPMEM_GIT_SHA', 'LOOPMEM_BUILD_TIME'])(
+    'the runtime stage sets %s from the build arg of the same name',
+    (name) => {
+      expect(runtimeStage()).toMatch(new RegExp(`^ARG ${name}=`, 'mu'));
+      expect(runtimeStage()).toMatch(new RegExp(`\\b${name}=\\$\\{${name}\\}`, 'u'));
+    },
+  );
+
+  test('the publish passes the three, naming a branch build after its commit', () => {
+    const text = workflowText();
+    expect(text).toContain(
+      "LOOPMEM_VERSION=${{ github.ref_type == 'tag' && github.ref_name || format('develop-{0}', github.sha) }}",
+    );
+    expect(text).toContain('LOOPMEM_GIT_SHA=${{ github.sha }}');
+    expect(text).toContain('LOOPMEM_BUILD_TIME=');
+  });
+});
