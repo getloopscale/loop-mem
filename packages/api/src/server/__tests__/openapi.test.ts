@@ -105,12 +105,12 @@ describe('T1.4 — GET /v1/openapi.json', () => {
     expect(json).toContain('getRecallTrace');
   });
 
-  test('4. spec advertises license MIT', async () => {
+  test('4. spec advertises the proprietary license', async () => {
     const app = createServer({ memory: stubMemory() });
     const res = await app.fetch(new Request('http://localhost/v1/openapi.json'));
     interface Spec { info: { license?: { name: string } } }
     const spec = (await res.json()) as Spec;
-    expect(spec.info.license?.name).toBe('MIT');
+    expect(spec.info.license?.name).toBe('Proprietary');
   });
 
   test('8. FC2-T1.4-RED — ScopeTypeEnum description documents 501-for-skill semantic (F-arch-2 + F-dom-api-6 absorption)', async () => {
