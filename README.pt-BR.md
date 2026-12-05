@@ -5,9 +5,9 @@
 **Persistente e multi-tenant — seus agentes lembram fatos, conversas e _skills executáveis_ entre usuários e sessões, no seu próprio Postgres.**
 
 `remember` · `recall` · `forget` · `reflect` — um SDK TypeScript, uma API REST, um servidor MCP.
-Funciona com qualquer LLM. Sem banco de grafos. Sem lock-in. Apache-2.0.
+Funciona com qualquer LLM. Sem banco de grafos. Sem lock-in.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-7C3AED?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-proprietary-7C3AED?style=flat-square)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-1%2C500%2B%20passing-brightgreen?style=flat-square)](#testes)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
@@ -61,7 +61,7 @@ Assim seu agente consegue lembrar que a Alice é vegetariana, que o último tick
 ou que o script de deploy precisa da flag `--force` às terças — entre usuários, sessões, e até como
 **skills executáveis reutilizáveis**.
 
-- **Roda na sua infra** — Postgres + pgvector puro, sua chave de LLM. Sem banco de grafos, sem lock-in de fornecedor, Apache-2.0.
+- **Roda na sua infra** — Postgres + pgvector puro, sua chave de LLM. Sem banco de grafos, sem lock-in de fornecedor.
 - **Três formas de plugar** — SDK TypeScript, API REST (OpenAPI 3.1), ou servidor MCP (funciona com Claude, Cursor, e qualquer agente MCP).
 - **Multi-tenant desde o primeiro dia** — isolamento por workspace + RBAC `owner`/`admin`/`member`, no pacote **gratuito** (não numa camada paga).
 
@@ -585,7 +585,7 @@ aviso continue aqui.
 
 ## Licença
 
-[Apache-2.0](./LICENSE) — [getloopscale.com](https://getloopscale.com)
+Proprietária. Todos os direitos reservados. Veja [LICENSE](./LICENSE). As atribuições de terceiros estão em [NOTICE](./NOTICE).
 
 <div align="center">
 
