@@ -4,7 +4,7 @@
   "private": true,
   "description": "REST API server for loopmem (Hono + OpenAPI 3.1)",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "exports": {
     ".": {
       "types": "./src/server/index.ts",
