@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="LoopMem — a camada de memória open-source para agentes de IA" width="840" />
+<img src="./assets/banner.svg" alt="LoopMem — a camada de memória para agentes de IA" width="840" />
 
 **Persistente e multi-tenant — seus agentes lembram fatos, conversas e _skills executáveis_ entre usuários e sessões, no seu próprio Postgres.**
 
@@ -511,7 +511,7 @@ contra o código:
 
 | Capacidade | O que este repositório entrega |
 |---|---|
-| Licença | Apache-2.0, para tudo abaixo — nenhuma capacidade trancada atrás de uma camada hospedada |
+| Licença | Proprietária ([LICENSE](./LICENSE)). Nenhuma capacidade abaixo fica trancada atrás de uma camada hospedada |
 | Linguagem principal | **TypeScript**, de ponta a ponta |
 | Store padrão | **Postgres + pgvector puro** — sem banco de grafos para operar |
 | Modelo de memória | `user` · `session` · `agent` · **`skills`** |
@@ -523,7 +523,7 @@ contra o código:
 | Isolamento multi-tenant + RBAC | Fronteira de workspace + `owner`/`admin`/`member`, no pacote gratuito |
 
 <sub>Os três que apontaríamos primeiro: memória de **código-como-skill** (uma camada para
-procedimentos executáveis), **multi-tenancy com RBAC completo no pacote OSS**, e um deploy em **Postgres
+procedimentos executáveis), **multi-tenancy com RBAC completo no pacote**, e um deploy em **Postgres
 puro**. O LoopMem em si está em
 **[pré-release](#status)** — veja Status para o que exatamente isso significa.</sub>
 

@@ -74,5 +74,5 @@ For anything with a security impact, do **not** open a public issue — see [SEC
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the
-[Apache License 2.0](./LICENSE), the same license that covers the project.
+By contributing, you agree that your contributions are covered by the project
+[LICENSE](./LICENSE).
