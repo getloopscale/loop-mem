@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "CLI consumidor do LoopMem \u2014 fala HTTP com o servidor.",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "type": "module",
   "bin": {
     "loopmem": "./dist/agent-tools/cli.js"

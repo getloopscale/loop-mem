@@ -5,9 +5,9 @@
 **Persistent and multi-tenant — your agents remember facts, conversations, and _executable skills_ across every user and session, on your own Postgres.**
 
 `remember` · `recall` · `forget` · `reflect` — one TypeScript SDK, one REST API, one MCP server.
-Works with any LLM. No graph DB. No lock-in. Apache-2.0.
+Works with any LLM. No graph DB. No lock-in.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-7C3AED?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-proprietary-7C3AED?style=flat-square)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-1%2C500%2B%20passing-brightgreen?style=flat-square)](#testing)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
@@ -56,7 +56,7 @@ So your agent can recall that Alice is vegetarian, that the last ticket was abou
 the deploy script needs a `--force` flag on Tuesdays — across users, sessions, and even as
 **reusable executable skills**.
 
-- **Runs on your infra** — plain Postgres + pgvector, your LLM key. No graph DB, no vendor lock-in, Apache-2.0.
+- **Runs on your infra** — plain Postgres + pgvector, your LLM key. No graph DB, no vendor lock-in.
 - **Three ways to plug in** — TypeScript SDK, REST API (OpenAPI 3.1), or MCP server (works with Claude, Cursor, and any MCP agent).
 - **Multi-tenant from day one** — workspace isolation + `owner`/`admin`/`member` RBAC, in the **free** package (not a paid tier).
 
@@ -582,7 +582,7 @@ We welcome issues, PRs, and feedback. See [CONTRIBUTING.md](./CONTRIBUTING.md) f
 
 ## License
 
-[Apache-2.0](./LICENSE) — [getloopscale.com](https://getloopscale.com)
+Proprietary. All rights reserved. See [LICENSE](./LICENSE). Third-party attributions are in [NOTICE](./NOTICE).
 
 <div align="center">
 
