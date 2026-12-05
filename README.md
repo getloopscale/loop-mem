@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="LoopMem — the open-source memory layer for AI agents" width="840" />
+<img src="./assets/banner.svg" alt="LoopMem — the memory layer for AI agents" width="840" />
 
 **Persistent and multi-tenant — your agents remember facts, conversations, and _executable skills_ across every user and session, on your own Postgres.**
 
@@ -512,7 +512,7 @@ one against the code:
 
 | Capability | What ships in this repo |
 |---|---|
-| License | Apache-2.0, for everything below — no capability gated behind a hosted tier |
+| License | Proprietary ([LICENSE](./LICENSE)). No capability below is gated behind a hosted tier |
 | Primary language | **TypeScript**, end to end |
 | Default store | **Plain Postgres + pgvector** — no graph database to operate |
 | Memory model | `user` · `session` · `agent` · **`skills`** |
@@ -524,7 +524,7 @@ one against the code:
 | Multi-tenant isolation + RBAC | Workspace boundary + `owner`/`admin`/`member`, in the free package |
 
 <sub>The three we would point at first: **code-as-skill** memory (a tier for executable
-procedures), **multi-tenancy with full RBAC in the OSS package**, and a **plain-Postgres**
+procedures), **multi-tenancy with full RBAC in the package**, and a **plain-Postgres**
 deployment. LoopMem itself is
 **[pre-release](#status)** — see Status for exactly what that means.</sub>
 

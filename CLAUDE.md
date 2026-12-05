@@ -42,7 +42,7 @@ Every decision to store, ignore, deduplicate, expire or replace a memory can be 
 
 ## What this project is
 
-LoopMem (`loopmem`) is the managed memory layer of the [LoopScale](https://getloopscale.com) ecosystem: vector search plus LLM fact extraction plus hybrid retrieval, with three scope tiers (User / Session / Agent) and a `Repo` tier for skills. It is designed for two runtimes: local Postgres + pgvector (shipped) and a LoopScaleCloud-managed one (not built). Apache-2.0. Native to LoopZero by design. It is a Community auxiliary of LoopScale, positioned as the memory line item on the LoopScaleCloud invoice (analog: Vercel KV and Vercel); the lock-in to LoopZero + LoopScaleCloud is deliberate.
+LoopMem (`loopmem`) is the managed memory layer of the [LoopScale](https://getloopscale.com) ecosystem: vector search plus LLM fact extraction plus hybrid retrieval, with three scope tiers (User / Session / Agent) and a `Repo` tier for skills. It is designed for two runtimes: local Postgres + pgvector (shipped) and a LoopScaleCloud-managed one (not built). Proprietary since 2026-12-05. Native to LoopZero by design. It is a Community auxiliary of LoopScale, positioned as the memory line item on the LoopScaleCloud invoice (analog: Vercel KV and Vercel); the lock-in to LoopZero + LoopScaleCloud is deliberate.
 
 Status: **pre-release**. Both technical v1.0 gates are resolved (`/dogfood` is `EVIDENCE_SUFFICIENT`; the comparative-benchmark gate was dropped by ADR-0020). Calling it production-ready and cutting `v1.0.0` is a release decision the owner has not made. The SDK is **not on npm** right now: `npm view loopmem versions` lists only `0.0.0-stage` and `0.0.1`, a name reservation with no functionality, created 2026-11-19 (checked 2026-12-01). The `0.2.0` and `0.3.0` published in July are no longer listed. `packages/core/package.json` declares `0.4.0`, and `.github/workflows/publish-npm.yml` publishes whatever version it declares when a `v*` tag is pushed; confirm the trusted-publisher setup on npmjs.com before the next publish (`docs/npm-trusted-publishing.md`). Never write "install from npm" in docs until a real version is listed.
 
@@ -134,8 +134,8 @@ Changing any of these requires a CLAUDE.md update, a CHANGELOG entry and a strat
 | Marketing name | **LoopMem** |
 | Repository directory | `loopmem` |
 | Canonical install command | `npm install loopmem` (installs a placeholder until a real release is published) |
-| License | **Apache-2.0** (realigned with the ecosystem standard 2026-06-09, reverting the MIT carve-out of 2026-05-21) |
-| Tier | Community auxiliary (OSS) |
+| License | **Proprietary** since 2026-12-05 (Apache-2.0 before that; `NOTICE` keeps the history) |
+| Tier | Community auxiliary |
 | Memory tiers | `User` · `Session` · `Agent` (+ `Repo` for skills only, ADR-0010) |
 | API verbs | `remember` / `recall` / `forget` / `reflect` |
 | Two runtimes | `local` (Postgres + pgvector) + `cloud` (LoopScaleCloud-managed, not built) |
@@ -173,7 +173,7 @@ Three overrides of the old ecosystem-root contract, confirmed by the owner on 20
 
 - **Vendor lock-in exception.** LoopZero + LoopMem + LoopScaleCloud is a deliberate single-platform consolidation; leaving it costs a memory migration, and the local runtime stays open.
 - **Phase 1 scope.** LoopMem entered Phase 1 as LoopScaleCloud capacity, not as a separate vertical product.
-- **License.** Apache-2.0, aligned with the ecosystem standard (the MIT carve-out was reverted on 2026-06-09).
+- **License.** Proprietary since 2026-12-05, by owner decision. It was Apache-2.0 before that.
 
 ## Relationship to other pillars
 

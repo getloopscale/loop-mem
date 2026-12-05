@@ -35,7 +35,7 @@ function registerOpenApiDoc(app: OpenAPIHono): void {
       description:
         'Standalone REST distribution surface for LoopMem — 4 verbs ' +
         '(remember/recall/forget/reflect) + health + paginated scope listing.',
-      license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' },
+      license: { name: 'Proprietary', url: 'https://github.com/getloopscale/loop-mem/blob/main/LICENSE' },
     },
   });
 }
