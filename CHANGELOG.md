@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `RecallOptions.partitionByPerson`: a question about the user and a named relative at once ("my dentist, and the dentist of my aunt Philippa") gets a share of top-K for each person the question names, plus the user when the question has a clause of its own about them. Without it the relative's facts fill the list, because the name boosts every one of them. On a fresh set of English and Portuguese questions, top-5 lists holding both values went from 11 to 117 of 144, with no loss on questions about one person. Other phrasings were not measured, so it is off by default. It needs the entity store: without one, or with `entityBoost: false`, it throws `PersonPartitionNotConfigured`. It bypasses the recall cache, cannot be combined with `diversify`, `rerank`, `scopes` or `recencyCollapse`, and emits `recall_partitioned`. `MemoryEntityStore` gains the optional `namedPeople` method that serves it. (#338)
 
+### Changed
+
+- The LoopScale proprietary license replaces the Apache-2.0 license, and the package manifests declare it. Versions already published keep the license they shipped with. (#348)
+
 ### Fixed
 
 - `loopmem server` stays up when the embedding provider refuses the warm-up probe with 429, 408 or 5xx, or cannot be reached. `/v1/health` answers 503 `warming_up` and the warm-up is tried again after 1, 2, 5, 15, 30 and then every 60 seconds, each attempt logged with the provider's message. The server exited with code 1 instead, so a provider account without credit put the pod in CrashLoopBackOff. Any other warm-up failure still exits with code 1. (#346)

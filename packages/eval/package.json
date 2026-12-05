@@ -4,7 +4,7 @@
   "private": true,
   "description": "Private per-stage LLM eval harness for loopmem (extraction + consolidation) with a versioned baseline + regression gate. Never published.",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
     "eval": "tsx --tsconfig tsconfig.json src/run.ts",

@@ -4,7 +4,7 @@
   "private": true,
   "description": "MCP server for loopmem (4 tools: remember/recall/forget/reflect)",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "exports": {
     ".": {
       "types": "./src/index.ts",

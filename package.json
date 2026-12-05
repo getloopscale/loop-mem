@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Workspace root for loopmem monorepo",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "bin": {
     "loopmem": "./dist/agent-tools/cli.js",
     "loopmem-mcp": "./dist/agent-tools/cli.js"
