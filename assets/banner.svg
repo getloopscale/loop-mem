@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="LoopMem — the open-source memory layer for AI agents" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="LoopMem — the memory layer for AI agents" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B0D12"/>
@@ -21,7 +21,7 @@
   <rect x="72" y="96" width="6" height="108" rx="3" fill="url(#accent)"/>
 
   <text x="102" y="140" font-size="58" font-weight="800" fill="#FFFFFF">LoopScale <tspan fill="#C4B5FD">Memory</tspan></text>
-  <text x="104" y="182" font-size="24" font-weight="500" fill="#AAB2C5">The open-source memory layer for AI agents.</text>
+  <text x="104" y="182" font-size="24" font-weight="500" fill="#AAB2C5">The memory layer for AI agents.</text>
 
   <text x="104" y="228" font-size="16" font-weight="600" letter-spacing="1" fill="#7C8398" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">remember  ·  recall  ·  forget  ·  reflect</text>
 

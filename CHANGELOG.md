@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The OpenAPI document of `loopmem-api` names the proprietary license in `info.license`, with a link to the LICENSE file. It said MIT. (#350)
 - The LoopScale proprietary license replaces the Apache-2.0 license, and the package manifests declare it. Versions already published keep the license they shipped with. (#348)
 
 ### Fixed
