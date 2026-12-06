@@ -84,15 +84,6 @@ export interface LocalMemoryConfig extends MemoryConfig {
    */
   readonly importanceScoring?: boolean;
   /**
-   * @internal An experiment, not part of the public contract, and off unless `true`. Each write
-   * makes one more LLM call over the facts it is about to store, and those the call names as
-   * remarks about the world (#311) are not stored; a failed call keeps every fact. It stays
-   * internal until the pre-registered measurement in
-   * docs/research/world-remark-check-preregistration.md decides whether it ships or is removed.
-   * Durable jobs (`loopmem worker`) do not run it.
-   */
-  readonly worldRemarkCheck?: boolean;
-  /**
    * ADR-0027 — raw message log. On by default: `createLocalMemory` builds a PgMessageLog over a
    * PgvectorStore's pool, or an InMemoryMessageLog otherwise. Every write is logged and linked to
    * the memories it produced, and the extractor sees the scope's preceding turns as context. A hard

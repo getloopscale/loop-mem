@@ -86,4 +86,20 @@ that failure showed.
 
 ## Result
 
-Not run yet.
+Part A ran once on the company forge (run 1727, commit `9aa29bcb`), `gpt-4o-mini`, three writes per case in each arm, no failed write in either arm.
+
+| Family | Base, writes that stored a fact | Arm, writes that stored a fact |
+| --- | --- | --- |
+| world-remark | 165 of 168 | 0 of 168 |
+| personal-taste | 84 of 84 | 77 of 84 |
+| remark-with-personal-fact | 84 of 84 | 84 of 84 |
+| state-without-marker | 84 of 84 | 84 of 84 |
+| habit | 84 of 84 | 84 of 84 |
+| ongoing-for-weeks | 84 of 84 | 84 of 84 |
+| undecided-plan | 72 of 84 | 71 of 84 |
+
+Verdict: fail. R, E1 and E2 hold: every remark about the world was removed (55 cases better, none worse). G1 fails on personal-taste, 7 writes lost against a limit of 2; G2 fails with 8 lost against 4; G3 fails with 7 control cases worse against 3. Part B did not run.
+
+The tastes the check dropped are stated as a verdict on the thing rather than as a liking (the messages, in full): "Old black-and-white westerns are the best movies ever made, as far as I'm concerned." (3 of 3 writes lost), "Tênis branco bem limpinho é a coisa mais bonita que existe, na minha opinião." (2 of 3), "Pineapple on pizza is a crime, I won't go near it." (1 of 3). Asking first what the fact tells about the person did not stop the model from reading a strong opinion about a thing as a remark about the world. The development set had no taste phrased that way, which is why run 1715 passed.
+
+As written above, the check, its option and the measurement workflow left the code in the next commit. This set and this document stay, and the set no longer counts as unseen. A third design needs a signal that separates a person's opinion of a thing they can choose or experience from an opinion about how the world is, and a fresh set that includes tastes phrased as verdicts.
