@@ -29,10 +29,10 @@ function recordingTracer(sink: Recorded[]): Tracer {
 }
 
 describe('dropWorldRemarks', () => {
-  it('drops the facts the check names as remarks about the world and keeps the others', async () => {
+  it('drops the facts the check names as remarks that tell nothing about the person and keeps the others', async () => {
     const llm = llmReturning({ facts: [
-      { n: 1, kind: 'life' },
-      { n: 2, kind: 'remark' },
+      { n: 1, kind: 'life', person: 'works as a nurse' },
+      { n: 2, kind: 'remark', person: '' },
     ] });
     const events: Recorded[] = [];
 
@@ -60,7 +60,7 @@ describe('dropWorldRemarks', () => {
 
   it('drops every fact when each one is a remark about the world', async () => {
     const remark: Message = { role: 'user', content: 'Apparently octopuses have three hearts, which is wild.' };
-    const llm = llmReturning(JSON.stringify({ facts: [{ n: 1, kind: 'remark' }] }));
+    const llm = llmReturning(JSON.stringify({ facts: [{ n: 1, kind: 'remark', person: '' }] }));
     expect(await dropWorldRemarks(llm, [remark], [{ id: '1', text: 'user finds it wild that octopuses have three hearts' }], undefined)).toEqual([]);
   });
 
@@ -73,31 +73,53 @@ describe('dropWorldRemarks', () => {
   it('keeps a fact the answer calls a taste, even one said as a verdict on the thing', async () => {
     const taste: Message = { role: 'user', content: 'Old westerns are the best movies ever made, as far as I am concerned.' };
     const fact = { id: '1', text: 'user believes old westerns are the best movies ever made' };
-    const llm = llmReturning({ facts: [{ n: 1, kind: 'taste' }] });
+    const llm = llmReturning({ facts: [{ n: 1, kind: 'taste', person: '' }] });
 
     expect(await dropWorldRemarks(llm, [taste], [fact], undefined)).toEqual([fact]);
   });
 
+  it('keeps a remark that also tells something about the person', async () => {
+    const pacemaker: Message = { role: 'user', content: 'I have a pacemaker, and it is impressive how small these devices got.' };
+    const fact = { id: '1', text: 'user has a pacemaker and finds it impressive how small these devices got' };
+    const llm = llmReturning({ facts: [{ n: 1, kind: 'remark', person: 'has a pacemaker' }] });
+
+    expect(await dropWorldRemarks(llm, [pacemaker], [fact], undefined)).toEqual([fact]);
+  });
+
+  it('drops a remark whose answer about the person holds only blank space', async () => {
+    const llm = llmReturning({ facts: [{ n: 2, kind: 'remark', person: '  ' }] });
+
+    expect(await dropWorldRemarks(llm, [mixed], facts, undefined)).toEqual([facts[0]]);
+  });
+
+  it('keeps every fact when the answer leaves out what the fact tells about the person', async () => {
+    const events: Recorded[] = [];
+    const llm = llmReturning({ facts: [{ n: 2, kind: 'remark' }] });
+
+    expect(await dropWorldRemarks(llm, [mixed], facts, recordingTracer(events))).toEqual(facts);
+    expect(events).toEqual([{ event: 'extraction_world_remark_check_failed', attributes: { error: 'ZodError' } }]);
+  });
+
   it('keeps a fact the answer calls a life fact', async () => {
-    const llm = llmReturning({ facts: [{ n: 2, kind: 'life' }] });
+    const llm = llmReturning({ facts: [{ n: 2, kind: 'life', person: '' }] });
 
     expect(await dropWorldRemarks(llm, [mixed], facts, undefined)).toEqual(facts);
   });
 
   it('keeps every fact when the answer names a kind outside the three', async () => {
-    const llm = llmReturning({ facts: [{ n: 2, kind: 'opinion' }] });
+    const llm = llmReturning({ facts: [{ n: 2, kind: 'opinion', person: '' }] });
 
     expect(await dropWorldRemarks(llm, [mixed], facts, undefined)).toEqual(facts);
   });
 
   it('keeps a fact the answer leaves out', async () => {
-    const llm = llmReturning({ facts: [{ n: 2, kind: 'remark' }] });
+    const llm = llmReturning({ facts: [{ n: 2, kind: 'remark', person: '' }] });
 
     expect(await dropWorldRemarks(llm, [mixed], facts, undefined)).toEqual([facts[0]]);
   });
 
   it('ignores a number that names no fact', async () => {
-    expect(await dropWorldRemarks(llmReturning({ facts: [0, 3, 7].map((n) => ({ n, kind: 'remark' })) }), [mixed], facts, undefined)).toEqual(facts);
+    expect(await dropWorldRemarks(llmReturning({ facts: [0, 3, 7].map((n) => ({ n, kind: 'remark', person: '' })) }), [mixed], facts, undefined)).toEqual(facts);
   });
 
   it('makes no call when there is no fact to check', async () => {
@@ -111,7 +133,7 @@ describe('dropWorldRemarks', () => {
     const failing: LLM = { generateResponse: vi.fn(async () => { throw new TypeError('down'); }), generateChat: vi.fn(async () => ({ role: 'assistant' as const, content: '' })) };
 
     expect(await dropWorldRemarks(failing, [mixed], facts, recordingTracer(events))).toEqual(facts);
-    expect(await dropWorldRemarks(llmReturning({ facts: [{ n: '2', kind: 'remark' }] }), [mixed], facts, recordingTracer(events))).toEqual(facts);
+    expect(await dropWorldRemarks(llmReturning({ facts: [{ n: '2', kind: 'remark', person: '' }] }), [mixed], facts, recordingTracer(events))).toEqual(facts);
     expect(await dropWorldRemarks(llmReturning('not json'), [mixed], facts, recordingTracer(events))).toEqual(facts);
     expect(events).toEqual([
       { event: 'extraction_world_remark_check_failed', attributes: { error: 'TypeError' } },

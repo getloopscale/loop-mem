@@ -18,8 +18,10 @@ import type { Message } from '../message.js';
  * removes facts; it never adds or rewrites one. The first two designs also dropped the person's
  * tastes, the second those said as a verdict on the thing
  * (docs/research/world-remark-check-preregistration.md, world-remark-check-v2-preregistration.md).
- * This one gives taste a kind of its own and drops only remarks. Whether it stays depends on
- * docs/research/world-remark-check-v3-preregistration.md.
+ * Giving taste a kind of its own kept the tastes but dropped facts that join a life fact to a
+ * remark, which the second design's question about the person had kept. So the answer gives both,
+ * and a fact is dropped only when it is a remark and tells nothing about the person. Whether it
+ * stays depends on docs/research/world-remark-check-v3-preregistration.md.
  */
 export const WORLD_REMARK_CHECK_PROMPT = [
   'You read what a person wrote to an assistant that keeps long-term memories about them, and a',
@@ -35,12 +37,15 @@ export const WORLD_REMARK_CHECK_PROMPT = [
   'thing curious, strange, surprising or impressive.',
   'A fact that holds a life fact or a taste besides a remark is "life" or "taste". When a fact could',
   'be a taste or a remark, answer "taste".',
-  'Reply with JSON: {"facts": [{"n": <fact number>, "kind": "life" | "taste" | "remark"}]}, one entry',
-  'per fact.',
+  'Also give "person": what the fact tells about the person\'s own life or tastes, in a few words, or',
+  '"" when it tells nothing about them. Finding something about the world curious, strange,',
+  'surprising or impressive tells nothing about them.',
+  'Reply with JSON: {"facts": [{"n": <fact number>, "kind": "life" | "taste" | "remark", "person":',
+  '"<...>"}]}, one entry per fact.',
 ].join(' ');
 
 const ResponseSchema = z.object({
-  facts: z.array(z.object({ n: z.number().int(), kind: z.enum(['life', 'taste', 'remark']) })),
+  facts: z.array(z.object({ n: z.number().int(), kind: z.enum(['life', 'taste', 'remark']), person: z.string() })),
 });
 
 function checkInput(messages: readonly Message[], facts: readonly { readonly text: string }[]): string {
@@ -54,7 +59,8 @@ function checkInput(messages: readonly Message[], facts: readonly { readonly tex
 }
 
 /**
- * Returns the facts minus those the check names as remarks about the world, in their order.
+ * Returns the facts minus the remarks about the world that tell nothing about the person, in
+ * their order.
  * Drops are counted in `extraction_world_remark_dropped`. A failed or malformed call drops
  * nothing, is counted in `extraction_world_remark_check_failed` and never fails the write.
  */
@@ -75,8 +81,9 @@ export async function dropWorldRemarks<T extends { readonly text: string }>(
       { type: 'json' },
     );
     const parsed = ResponseSchema.parse(typeof raw === 'string' ? JSON.parse(raw) : raw);
-    // Only a fact the answer calls a remark is dropped; a fact the answer leaves out is kept.
-    remarks = new Set(parsed.facts.filter((f) => f.kind === 'remark').map((f) => f.n));
+    // Only a remark that tells nothing about the person is dropped; a fact the answer leaves out
+    // is kept.
+    remarks = new Set(parsed.facts.filter((f) => f.kind === 'remark' && f.person.trim() === '').map((f) => f.n));
   } catch (error) {
     emitEvent(tracer, 'extraction_world_remark_check_failed', { error: error instanceof Error ? error.name : 'UnknownError' });
     return facts;
