@@ -27,12 +27,13 @@ on:
           - case-set
           - extraction-recall
       case_file:
-        description: Case set for part A (cases-world-remark.json is seen and serves development only)
+        description: Case set for part A (cases-world-remark.json is seen and serves development only; cases-world-remark-fresh.json is the confirmation set of the second design)
         required: true
         default: cases-world-remark.json
         type: choice
         options:
           - cases-world-remark.json
+          - cases-world-remark-fresh.json
 
 permissions:
   contents: read
@@ -138,8 +139,10 @@ jobs:
         working-directory: packages/eval
         run: npx tsx --tsconfig tsconfig.json src/stages/world-remark-check/verdict-run.ts "$PART" "$REPORTS/base.json" "$REPORTS/arm.json" "$REPORTS/cost-ledger.json" "$REPORTS/verdict.json"
 
+      # The company forge (Gitea) does not support upload-artifact v4; there the verdict and the
+      # changed cases are read from the log above.
       - name: Keep the reports
-        if: always()
+        if: always() && github.server_url == 'https://github.com'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: world-remark-check-${{ inputs.part }}

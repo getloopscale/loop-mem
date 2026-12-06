@@ -7,16 +7,18 @@ import type { Message } from '../message.js';
 
 /**
  * An experiment, off unless `ExtractionDeps.worldRemarkCheck` is true: a narrow look at the facts
- * a write is about to store, asking which of them only record a remark the person made about the
- * world.
+ * a write is about to store, asking of each one what it tells about the person's own life and
+ * whether the rest only records a remark about the world.
  *
  * "It seems like fashion just keeps repeating itself every few decades." was stored as "user
  * observes that fashion keeps repeating itself every few decades" in about a third of the writes
  * (#311). The fact is true to what was said and tells nothing about the person's life. Rules
  * added to the extraction prompt for other slips each fixed one case and broke another (#298,
- * #302, #306), so this is a call of its own, with one question, and the extraction prompt is
- * unchanged. It only removes facts; it never adds or rewrites one. Whether it stays depends on
- * the pre-registered measurement in docs/research/world-remark-check-preregistration.md.
+ * #302, #306), so this is a call of its own, and the extraction prompt is unchanged. It only
+ * removes facts; it never adds or rewrites one. The first design asked only which facts were
+ * remarks and also dropped the person's tastes (docs/research/world-remark-check-preregistration.md);
+ * this one drops a fact only when the answer names nothing about the person. Whether it stays
+ * depends on docs/research/world-remark-check-v2-preregistration.md.
  */
 export const WORLD_REMARK_CHECK_PROMPT = [
   'You read what a person wrote to an assistant that keeps long-term memories about them, and a',
