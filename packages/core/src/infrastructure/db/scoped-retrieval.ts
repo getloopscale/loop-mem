@@ -160,6 +160,7 @@ export async function retrieveResults(
   const cache = ctx.recallCacheStore;
   // #342: diversify (MMR) reorders top-K the same way and bypasses too.
   // #338: partitionByPerson reshapes top-K and is not in the cache key either, so it bypasses too.
+  // #242: entityBoostUnlinked changes the scores and is not in the cache key, so it bypasses too.
   // M22 / #141 (ADR D3): recencyCollapse re-orders/prunes the pool like scopes/rerank/
   // graphExpand and is NOT in the cache key, so it MUST bypass too (else a cached plain
   // result poisons a collapse request, and vice-versa).
@@ -173,6 +174,7 @@ export async function retrieveResults(
     options?.scopes === undefined &&
     options?.recencyCollapse === undefined &&
     options?.partitionByPerson !== true &&
+    options?.entityBoostUnlinked !== true &&
     ctx.config.retrievalPolicy === undefined;
 
   if (!cacheApplicable || cache === undefined) {

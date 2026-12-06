@@ -51,3 +51,64 @@ describe('computeEntityBoost (Step 6 monotonicity end-to-end — #125)', () => {
     expect(entityBoost(0)).toBe(0);
   });
 });
+
+describe('computeEntityBoost with creditUnlinked (#242)', () => {
+  // The scope owner is linked to most candidates; the precise fact has no entity link at all.
+  const QUESTION = 'What pet did Priya adopt last spring?';
+  const LINKED = {
+    generic1: ['priya'],
+    generic2: ['priya', 'picnic'],
+    otherPerson: ['tomasz'],
+  };
+  const CANDIDATES = ['generic1', 'generic2', 'otherPerson', 'unlinked'];
+
+  test('a candidate with no entity link gets the single-match boost when the question entity boosts others', async () => {
+    const deps: EntityBoostDeps = { entityBoostStore: fakeStore(LINKED) };
+
+    const boostById = await computeEntityBoost(QUESTION, CANDIDATES, NO_FILTERS, deps, { creditUnlinked: true });
+
+    expect(boostById.get('unlinked')).toBe(entityBoost(1));
+    expect(boostById.get('generic1')).toBe(entityBoost(1));
+  });
+
+  test('a candidate linked only to entities the question does not name gets no credit', async () => {
+    const deps: EntityBoostDeps = { entityBoostStore: fakeStore(LINKED) };
+
+    const boostById = await computeEntityBoost(QUESTION, CANDIDATES, NO_FILTERS, deps, { creditUnlinked: true });
+
+    expect(boostById.has('otherPerson')).toBe(false);
+  });
+
+  test('no candidate is credited when the question names no linked entity', async () => {
+    const deps: EntityBoostDeps = { entityBoostStore: fakeStore(LINKED) };
+
+    const boostById = await computeEntityBoost('What pet was adopted last spring?', CANDIDATES, NO_FILTERS, deps, {
+      creditUnlinked: true,
+    });
+
+    expect(boostById.size).toBe(0);
+  });
+
+  test('without the option an unlinked candidate stays unboosted', async () => {
+    const deps: EntityBoostDeps = { entityBoostStore: fakeStore(LINKED) };
+
+    const boostById = await computeEntityBoost(QUESTION, CANDIDATES, NO_FILTERS, deps);
+
+    expect(boostById.has('unlinked')).toBe(false);
+    expect([...boostById.keys()].sort()).toEqual(['generic1', 'generic2']);
+  });
+
+  test('a candidate matching two question entities keeps more boost than a credited unlinked one', async () => {
+    const deps: EntityBoostDeps = {
+      entityBoostStore: fakeStore({ both: ['priya', 'tomasz'], one: ['priya'] }),
+    };
+
+    const boostById = await computeEntityBoost('Where did Priya and Tomasz meet?', ['both', 'one', 'unlinked'], NO_FILTERS, deps, {
+      creditUnlinked: true,
+    });
+
+    expect(boostById.get('both')).toBe(entityBoost(2));
+    expect(boostById.get('unlinked')).toBe(entityBoost(1));
+    expect(entityBoost(2)).toBeGreaterThan(entityBoost(1));
+  });
+});
