@@ -21,6 +21,7 @@ const mockRunMigrations = vi.fn();
 
 vi.mock('loopmem', () => ({
   runMigrations: mockRunMigrations,
+  createPgPool: () => ({ end: mockPoolEnd, query: vi.fn().mockResolvedValue({ rows: [] }), on: vi.fn() }),
 }));
 
 vi.mock('pg', () => ({

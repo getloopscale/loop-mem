@@ -13,8 +13,9 @@
  * Before this module the MCP transport handed a RAW pool to the stores, which put them in
  * single-tenant mode: every write without a workspace scope landed in `default`.
  */
-import { assertRequestPoolIsolated, runMigrations, tenantScopedPool } from 'loopmem';
-import { Pool } from 'pg';
+import { assertRequestPoolIsolated, createPgPool, runMigrations, tenantScopedPool } from 'loopmem';
+import { resolvePgPoolEnv } from 'loopmem-agent-core';
+import type { Pool } from 'pg';
 
 export interface TenantScopedPools {
   /** Schema work and liveness only — no tenant, and it must not pretend to have one. */
@@ -42,14 +43,10 @@ export interface OpenTenantScopedPoolsOptions {
  * the caller must not start the listener.
  */
 export async function openTenantScopedPools(opts: OpenTenantScopedPoolsOptions): Promise<TenantScopedPools> {
-  // Bounds are declared, never inherited — see run-server.ts for the failover argument.
-  const rawPool = new Pool({
-    connectionString: opts.pgUri,
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 5_000,
-    maxLifetimeSeconds: 3_600,
-  });
+  // Bounds are declared, never inherited (see run-server.ts for the failover argument), and
+  // the pool has the 'error' listener that keeps a Postgres restart from ending the process.
+  const poolEnv = resolvePgPoolEnv();
+  const rawPool = createPgPool({ connectionString: opts.pgUri, label: 'mcp-request', ...poolEnv });
 
   let role: string;
   try {
@@ -65,10 +62,11 @@ export async function openTenantScopedPools(opts: OpenTenantScopedPoolsOptions):
 
   if (!opts.skipMigrations) {
     const migrateUri = opts.migratePgUri ?? opts.pgUri;
+    // Migrations never run under the statement timeout: an index build may take minutes.
     const migratePool =
-      migrateUri === opts.pgUri
+      migrateUri === opts.pgUri && poolEnv.statementTimeoutMs === undefined
         ? rawPool
-        : new Pool({ connectionString: migrateUri, max: 2, connectionTimeoutMillis: 5_000 });
+        : createPgPool({ connectionString: migrateUri, label: 'mcp-migrate', max: 2 });
     try {
       await runMigrations(migratePool, { embeddingDim: opts.embeddingDim });
     } catch (err) {

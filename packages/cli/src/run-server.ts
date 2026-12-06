@@ -13,6 +13,7 @@ import { PgMemoryEvidenceStore, PgMemoryJobStore } from 'loopmem';
  * @see Plan loopmem-standalone-p0 § T2.3 + ADR D8 + EC-31/32/33 + EC-47
  */
 import {
+  createPgPool,
   runMigrations,
   PgMemoryEntityStore,
   PgMemoryGraphStore,
@@ -37,6 +38,7 @@ import {
   resolveEmbedderKind,
   resolveRecallTraceEnabled,
   resolveRecallTraceMaxAgeSeconds,
+  resolvePgPoolEnv,
   OPENAI_API_KEY_ENV_SPEC,
   PG_URI_ENV_SPEC,
   wireMemoryFromPool,
@@ -47,7 +49,7 @@ import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
 import { createServer, parseRequireCredentialEnv } from 'loopmem-api';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 
 import { resolveMigratePgUri } from './resolve-migrate-pg-uri.js';
 import { resolvePgUri } from './resolve-pg-uri.js';
@@ -155,14 +157,11 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   //
   // Absent configuration is worse than a wrong value: a wrong one is visible in a
   // diff and arguable, an absent one is invisible and inherited from whatever the
-  // library ships next.
-  const rawPool = new Pool({
-    connectionString: pgUri,
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 5_000,
-    maxLifetimeSeconds: 3_600,
-  });
+  // library ships next. `createPgPool` declares them, takes `max`, the idle timeout and
+  // `statement_timeout` from LOOPMEM_PG_* (resolvePgPoolEnv), and registers the 'error'
+  // listener without which a Postgres restart killed this process.
+  const poolEnv = resolvePgPoolEnv();
+  const rawPool = createPgPool({ connectionString: pgUri, label: 'request', ...poolEnv });
   const pool = tenantScopedPool(rawPool);
 
   // A PRÉ-CONDIÇÃO DE TUDO, medida antes de bindar a porta.
@@ -204,10 +203,12 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // BYPASSRLS, não o dono comum).
   const migrateUri = resolveMigratePgUri() ?? process.env['LOOPMEM_MIGRATE_PG_URI'] ?? pgUri;
   if (!shouldSkipMigrations()) {
+    // A statement timeout on the request pool would also cut an index build short, so the
+    // migrations get their own pool whenever one is configured.
     const migratePool =
-      migrateUri === pgUri
+      migrateUri === pgUri && poolEnv.statementTimeoutMs === undefined
         ? rawPool
-        : new Pool({ connectionString: migrateUri, max: 2, connectionTimeoutMillis: 5_000 });
+        : createPgPool({ connectionString: migrateUri, label: 'migrate', max: 2 });
     try {
       await runMigrations(migratePool, { embeddingDim: embedderDim });
     } catch (err) {
@@ -415,15 +416,9 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
       process.exit(1);
       return;
     }
-    workerPool = new Pool({
-      connectionString: workerUri,
-      // Small on purpose: one cron tick at a time. Same declared lifetime as the
-      // request pool — an inherited default is invisible, a wrong value is not.
-      max: 2,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
-      maxLifetimeSeconds: 3_600,
-    });
+    // Small on purpose: one cron tick at a time. No statement timeout: the retention
+    // DELETE is housekeeping that nobody waits on, and a backlog can make it long.
+    workerPool = createPgPool({ connectionString: workerUri, label: 'recall-trace-retention', max: 2 });
     try {
       const reach = await assertBackgroundPoolCrossWorkspace(workerPool, 'recall_traces');
       process.stderr.write(
