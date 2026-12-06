@@ -78,7 +78,7 @@ Test setup facts that are easy to get wrong:
 
 - The three vitest configs alias `loopmem`, `loopmem/*`, `loopmem-agent-core` and `loopmem-mcp` to their `src/` entries, so tests run against live source, never a stale `dist/`. A new subpath export needs an alias in each config that imports it.
 - Without `LOOPMEM_PG_URI` the integration files skip (`describe.skipIf`) instead of failing. A green run with no URI proved nothing.
-- `tests/integration/global-setup.ts` migrates a `loopmem_template` database and provisions the `loopmem_app` / `loopmem_worker` roles before any file runs (migrations 0029/0030/0032 only grant to roles that already exist). New DB tests should clone it with `createIsolatedDb()` instead of using the shared database. Files run serially (`fileParallelism: false`) and failed tests retry twice.
+- `tests/integration/global-setup.ts` migrates a `loopmem_template` database and provisions the `loopmem_app` / `loopmem_worker` / `loopmem_admin` roles before any file runs (migrations 0029/0030/0032/0042 only grant to roles that already exist). New DB tests should clone it with `createIsolatedDb()` instead of using the shared database. Files run serially (`fileParallelism: false`) and failed tests retry twice.
 - The server refuses to boot as a Postgres superuser, because superusers bypass row level security. Point `loopmem server` at the `loopmem_app` role from `dev/roles.sql` (the compose mounts it on first volume init; run it by hand on an existing volume).
 - A few files under `tests/integration/` are static checks on workflow YAML and are listed in the contract config instead.
 

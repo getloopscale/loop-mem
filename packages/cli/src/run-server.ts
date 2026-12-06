@@ -15,6 +15,7 @@ import { PgMemoryEvidenceStore, PgMemoryJobStore } from 'loopmem';
 import {
   createPgPool,
   runMigrations,
+  measureRequestPosture,
   PgMemoryEntityStore,
   PgMemoryGraphStore,
   PgUsageCounterStore,
@@ -48,9 +49,16 @@ import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
-import { createServer, parseRequireCredentialEnv, ProviderCredentialRejected } from 'loopmem-api';
+import {
+  createPostgresMembersRepository,
+  createServer,
+  parseRequireCredentialEnv,
+  ProviderCredentialRejected,
+} from 'loopmem-api';
 import type { Pool } from 'pg';
 
+import { openAdminApiPool } from './admin-api-pool.js';
+import { resolveAdminPgUri } from './resolve-admin-pg-uri.js';
 import { resolveMigratePgUri } from './resolve-migrate-pg-uri.js';
 import { resolvePgUri } from './resolve-pg-uri.js';
 import { resolveWorkerPgUri } from './resolve-worker-pg-uri.js';
@@ -351,8 +359,33 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   //     which workspace the key belongs to.
   //   * The admin sub-app mounts ahead of bearerAuth by design (it resolves
   //     loopscale_live_* keys through its own lookup), so no scope is bound yet.
+  //
+  // With LOOPMEM_ADMIN_PG_URI set, the admin key API gets its own pool on
+  // `loopmem_admin` (migration 0042): it can mint keys and create the workspace a
+  // platform key targets, and it holds no privilege on memory data. The member
+  // routes share the repository the mint consults, and they serve ordinary
+  // workspace requests, so they stay on the request role either way.
+  let adminPool: Pool | undefined;
+  if (bootstrapToken !== undefined) {
+    try {
+      const opened = await openAdminApiPool({
+        adminUri: resolveAdminPgUri() ?? process.env['LOOPMEM_ADMIN_PG_URI'],
+        requestPool: rawPool,
+        createPool: (connectionString) => createPgPool({ connectionString, label: 'admin', max: 4 }),
+        measure: measureRequestPosture,
+      });
+      if (opened.role !== undefined) {
+        adminPool = opened.pool;
+        process.stderr.write(`loopmem server: admin key API runs as "${opened.role}".\n`);
+      }
+    } catch (err) {
+      process.stderr.write(`loopmem server: ${errorMessage(err)}\n`);
+      process.exit(1);
+      return;
+    }
+  }
   const adminApi = bootstrapToken !== undefined
-    ? { pool: rawPool, bootstrapToken }
+    ? { pool: adminPool ?? rawPool, bootstrapToken }
     : undefined;
   // When admin path active without OIDC, swap to ApiKeyAuthVerifier so
   // loopscale_live_* keys auth via SHA-256 lookup against loopscale_api_keys.
@@ -384,7 +417,9 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     requireCredential: parseRequireCredentialEnv(process.env['LOOPMEM_REQUIRE_CREDENTIAL']),
     ...(authVerifier !== undefined ? { authVerifier } : {}),
     ...(oidcDiscovery !== undefined ? { oidcDiscovery } : {}),
-    ...(adminApi !== undefined ? { adminApi } : {}),
+    ...(adminApi !== undefined
+      ? { adminApi, membersRepository: createPostgresMembersRepository(rawPool) }
+      : {}),
     dbProbe,
     readinessProbe: () => isReady,
     providerFailureProbe: () => providerFailure,
@@ -474,6 +509,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     pool: rawPool,
     ...(retentionCron !== undefined ? { retentionCron } : {}),
     ...(workerPool !== undefined ? { workerPool } : {}),
+    ...(adminPool !== undefined ? { adminPool } : {}),
     shutdownTimeoutMs: SHUTDOWN_TIMEOUT_MS,
   });
 

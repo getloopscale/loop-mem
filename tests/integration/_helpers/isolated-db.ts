@@ -22,17 +22,18 @@
  * existing.
  *
  * So the default is now the CONTAINED role, and a test that needs to cross
- * workspaces has to say so by name. Three pools, three different jobs:
+ * workspaces has to say so by name. Four pools, four different jobs:
  *
  *   `pool`                 `loopmem_app`     subject to the policies — THE DEFAULT
  *   `crossWorkspacePool()` `loopmem_worker`  crosses by NAMED policy, on request
+ *   `adminPool`            `loopmem_admin`   the admin key API; no grant on memory data
  *   `setupPool`            LOOPMEM_PG_URI    DDL, truncate, fixtures — bypasses RLS
  *
  * `setupPool` is honestly named: it is not "the owner", it is whatever role the
  * environment points at, and here that role is a superuser. Never assert
  * isolation over it — an assertion that passes there proves nothing.
  *
- * @see ../global-setup.ts — provisions the two roles before the template is migrated
+ * @see ../global-setup.ts: provisions the roles before the template is migrated
  * @see ../../../packages/core/src/infrastructure/db/migrations/0032_app_role_grants.sql
  * @see ../../../packages/core/src/infrastructure/db/migrations/0030_worker_role_grants.sql
  */
@@ -41,6 +42,8 @@ import pg from 'pg';
 import { runMigrations } from 'loopmem';
 
 import {
+  ADMIN_PASSWORD,
+  ADMIN_ROLE,
   APP_PASSWORD,
   APP_ROLE,
   TEMPLATE_DB,
@@ -83,6 +86,12 @@ export interface IsolatedDb {
    */
   readonly crossWorkspacePool: (reason: string) => pg.Pool;
   /**
+   * The role `loopmem server` runs the admin key API on when `LOOPMEM_ADMIN_PG_URI`
+   * is set: `loopmem_admin`, `NOSUPERUSER NOBYPASSRLS`. It may mint keys and create
+   * workspace rows, and it holds no privilege on memory data at all (migration 0042).
+   */
+  readonly adminPool: pg.Pool;
+  /**
    * DDL, `TRUNCATE`, `runMigrations`, and the two tables the application role
    * deliberately has no grant on (`admin_config`). Authenticates as the role in
    * `LOOPMEM_PG_URI`, which in this repo's compose is a SUPERUSER and therefore
@@ -97,6 +106,8 @@ export interface IsolatedDb {
   readonly uri: string;
   /** Connection string for the setup role — migrations (`LOOPMEM_MIGRATE_PG_URI`). */
   readonly setupUri: string;
+  /** Connection string for the admin role, what a server receives as `LOOPMEM_ADMIN_PG_URI`. */
+  readonly adminUri: string;
   /** Close every pool and DROP the cloned database. Call in `afterAll`. */
   readonly dropDb: () => Promise<void>;
 }
@@ -136,17 +147,17 @@ export async function createIsolatedDb(opts?: {
   if (rootUri === undefined || rootUri === '') {
     throw new Error('createIsolatedDb: LOOPMEM_PG_URI is not set');
   }
-  const adminUri = siblingUri(rootUri, 'postgres');
+  const maintenanceUri = siblingUri(rootUri, 'postgres');
   const dbName = uniqueDbName();
   const sourceTemplate = opts?.fresh === true ? 'template0' : TEMPLATE_DB;
 
   // Clone the source template (ms-level byte clone). loopmem_template MUST have
   // no open connections — global-setup closes its builder pool before tests run.
-  const adminPool = new pg.Pool({ connectionString: adminUri, max: 1 });
+  const maintenancePool = new pg.Pool({ connectionString: maintenanceUri, max: 1 });
   try {
-    await adminPool.query(`CREATE DATABASE ${dbName} TEMPLATE ${sourceTemplate}`);
+    await maintenancePool.query(`CREATE DATABASE ${dbName} TEMPLATE ${sourceTemplate}`);
   } finally {
-    await adminPool.end();
+    await maintenancePool.end();
   }
 
   const setupUri = siblingUri(rootUri, dbName);
@@ -162,6 +173,9 @@ export async function createIsolatedDb(opts?: {
   }
 
   const pool = new pg.Pool({ connectionString: uri });
+  // Opens no connection until the first query, like the others.
+  const adminRoleUri = uriAsRole(setupUri, ADMIN_ROLE, ADMIN_PASSWORD);
+  const adminPool = new pg.Pool({ connectionString: adminRoleUri });
 
   // Both extra pools are built on demand and memoised: a file that never pins
   // and never crosses opens neither, which matters on a container that is also
@@ -208,10 +222,11 @@ export async function createIsolatedDb(opts?: {
     await Promise.all([
       pool.end().catch(() => undefined),
       setupPool.end().catch(() => undefined),
+      adminPool.end().catch(() => undefined),
       crossPool?.end().catch(() => undefined) ?? Promise.resolve(),
       ...[...pinned.values()].map((p) => p.end().catch(() => undefined)),
     ]);
-    const drop = new pg.Pool({ connectionString: adminUri, max: 1 });
+    const drop = new pg.Pool({ connectionString: maintenanceUri, max: 1 });
     try {
       await drop.query(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`);
     } finally {
@@ -219,5 +234,15 @@ export async function createIsolatedDb(opts?: {
     }
   };
 
-  return { pool, poolPinnedTo, crossWorkspacePool, setupPool, uri, setupUri, dropDb };
+  return {
+    pool,
+    poolPinnedTo,
+    crossWorkspacePool,
+    adminPool,
+    setupPool,
+    uri,
+    setupUri,
+    adminUri: adminRoleUri,
+    dropDb,
+  };
 }

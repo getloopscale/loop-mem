@@ -29,7 +29,7 @@ services:
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      # Cria `loopmem_app` e `loopmem_worker` na primeira subida do volume. O
+      # Cria `loopmem_app`, `loopmem_worker` e `loopmem_admin` na primeira subida do volume. O
       # usuário do compose é SUPERUSUÁRIO e superusuário ignora row level
       # security: apontar o serviço para ele faz a isolação da 0029 valer zero,
       # e o guard de boot recusa subir. Este arquivo é o que dá ao dev um papel

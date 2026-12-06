@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `RecallOptions.partitionByPerson`: a question about the user and a named relative at once ("my dentist, and the dentist of my aunt Philippa") gets a share of top-K for each person the question names, plus the user when the question has a clause of its own about them. Without it the relative's facts fill the list, because the name boosts every one of them. On a fresh set of English and Portuguese questions, top-5 lists holding both values went from 11 to 117 of 144, with no loss on questions about one person. Other phrasings were not measured, so it is off by default. It needs the entity store: without one, or with `entityBoost: false`, it throws `PersonPartitionNotConfigured`. It bypasses the recall cache, cannot be combined with `diversify`, `rerank`, `scopes` or `recencyCollapse`, and emits `recall_partitioned`. `MemoryEntityStore` gains the optional `namedPeople` method that serves it. (#338)
 
+- `LOOPMEM_ADMIN_PG_URI` runs the admin key API (`/v1/admin/keys/*`) on the new `loopmem_admin` database role, which migration 0042 grants the key table and workspace creation and no privilege on memory data. Unset, the admin API stays on `LOOPMEM_PG_URI`; `loopmem server` refuses to start when the variable names a superuser or a `BYPASSRLS` role. Create the role before migrating (`dev/roles.sql` does it locally). (#197)
+
 ### Changed
 
 - The OpenAPI document of `loopmem-api` names the proprietary license in `info.license`, with a link to the LICENSE file. It said MIT. (#351)
@@ -23,6 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `loopmem server` no longer exits when the model provider rejects its credential (HTTP 401 or 403) during the warm-up. It starts degraded: `/v1/health` stays 200 with `status: "degraded"` and the cause under `provider`, so a liveness probe does not restart a process that a restart cannot fix; `/v1/health/ready` answers 503 with `reason: "provider_credential_rejected"`; `remember`, `recall`, `forget` and `reflect` answer 503 `PROVIDER_CREDENTIAL_REJECTED`; routes that do not go through the Memory factory, such as `/v1/version`, keep answering. One error line on stderr names the HTTP status and never the key or the provider's message, which echoes the key. The warm-up keeps re-checking on the #346 schedule, so a key the provider accepts again recovers without a restart; a new key in the environment still needs one. Before this an invalid `OPENAI_API_KEY` put the pod in CrashLoopBackOff. `loopmem-api` exports `ProviderCredentialRejected` and `createServer` takes `providerFailureProbe`. (#328)
 - The image published from the company forge goes through the Trivy gate before it is pushed. The forge delivered the shared build's `trivy` and `sign` switches as `false` whatever this repository passed, so the scan was skipped; the build now takes them as text (getloopscale/loop-runtime#289).
 - `recall({ diversify })` no longer reads or writes the recall cache. The cache key does not encode the option, so with `recallCache` configured a diversified recall could get the plain ranking cached for the same query, and a plain recall could get a diversified one. (#342)
+
+### Security
+
+- The `loopmem` image runs on a distroless Node 22 base that ships OpenSSL 3.5.10 (CVE-2026-107494), and `mongoose`, which `natural` pulls in, resolves to 9.12.2 (CVE-2026-142596). Both were HIGH findings that stopped the image publication. (#357)
 
 ## [0.59.2] - 2026-12-01
 

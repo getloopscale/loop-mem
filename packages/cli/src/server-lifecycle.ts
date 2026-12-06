@@ -28,6 +28,8 @@ export interface ServerLifecycleDeps {
    * in the same order for the same reason — after the cron has drained.
    */
   readonly workerPool?: { end: () => Promise<void> };
+  /** The admin key API pool (`LOOPMEM_ADMIN_PG_URI`), when the server opened one. */
+  readonly adminPool?: { end: () => Promise<void> };
   /** Max ms to wait for the listener to close before forcing shutdown (EC-32). */
   readonly shutdownTimeoutMs: number;
 }
@@ -37,7 +39,7 @@ export interface ServerLifecycleDeps {
  * shutdown. Returns the (idempotent) shutdown function for callers/tests.
  */
 export function installServerLifecycle(deps: ServerLifecycleDeps): () => void {
-  const { listener, port, pool, retentionCron, workerPool, shutdownTimeoutMs } = deps;
+  const { listener, port, pool, retentionCron, workerPool, adminPool, shutdownTimeoutMs } = deps;
 
   if (listener.on !== undefined) {
     listener.on('error', (err: NodeJS.ErrnoException) => {
@@ -66,6 +68,7 @@ export function installServerLifecycle(deps: ServerLifecycleDeps): () => void {
         ]);
         await retentionCron?.stop(); // M4 FX5 — drain the in-flight sweep before the pool closes
         await workerPool?.end();
+        await adminPool?.end();
         await pool.end();
       } finally {
         process.exit(0);

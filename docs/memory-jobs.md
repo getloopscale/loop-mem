@@ -1,5 +1,26 @@
 # Durable extraction jobs
 
+## When to use jobs instead of `POST /v1/remember`
+
+`POST /v1/remember` stays synchronous. With inference on (the default), the server calls the
+extraction model and the embedder inside the request, and the `201` comes back after the facts
+are stored. A recall made right after it finds them: an agent can remember and recall in the
+same turn (read-your-writes). The price is that every write waits on the model provider, so the
+provider's latency and rate limit, not Postgres, set how many writes per second the server can
+take.
+
+Jobs are the route for high volume. `POST /v1/memory-jobs` stores the input and answers `202`
+without calling the model; `loopmem worker` extracts it later, with retries and backoff. The
+facts reach recall only when the job is `succeeded`, so a caller that needs them in the same
+turn polls `GET /v1/memory-jobs/{jobId}` first or uses `/v1/remember`. Typical fits: bulk
+imports, transcripts and conversation logs written after the fact, and any producer that can
+outrun the provider's rate limit.
+
+`infer: false` on `/v1/remember` stores the text verbatim and calls no extraction model, for
+callers that already extracted their facts.
+
+## Setup
+
 Apply migrations 0035 and 0036 with the migration credential before starting the server or
 worker. They add explicit expiry, source evidence and receipts, then the durable queue and a
 hard-erasure redaction trigger. Existing rows retain unknown provenance; no implicit TTL is

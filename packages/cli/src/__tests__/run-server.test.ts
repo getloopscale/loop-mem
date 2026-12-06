@@ -40,6 +40,9 @@ const mockRequireStrictWorkspaceWrites = vi.fn();
 const mockAssertRequestPoolIsolated = vi.fn(() =>
   Promise.resolve({ role: 'loopmem_app', superuser: false, bypassRls: false }),
 );
+const mockMeasureRequestPosture = vi.fn(() =>
+  Promise.resolve({ role: 'loopmem_admin', superuser: false, bypassRls: false }),
+);
 const mockAssertBackgroundPoolCrossWorkspace = vi.fn(() =>
   Promise.resolve({ role: 'loopmem_worker', bypassRls: false, policy: 'recall_traces_worker_cross_workspace' }),
 );
@@ -78,6 +81,9 @@ vi.mock('loopmem', () => ({
   // packages/core/src/infrastructure/db/request-pool-guard.unit.test.ts e contra
   // papéis reais em tests/integration/tenant-isolation/request-pool-guard.test.ts.
   assertRequestPoolIsolated: mockAssertRequestPoolIsolated,
+  // Measures the role behind LOOPMEM_ADMIN_PG_URI; the rule it feeds is proven in
+  // packages/cli/src/admin-api-pool.test.ts.
+  measureRequestPosture: mockMeasureRequestPosture,
   assertBackgroundPoolCrossWorkspace: mockAssertBackgroundPoolCrossWorkspace,
   createPgPool: () => ({ end: mockPoolEnd, query: vi.fn().mockResolvedValue({ rows: [] }), on: vi.fn() }),
 }));
@@ -420,6 +426,32 @@ describe('T2.3 — runServer composition contract', () => {
     exitSpy.mockRestore();
     localStderrSpy.mockRestore();
   });
+
+  it('runs the admin key API as the role behind LOOPMEM_ADMIN_PG_URI', async () => {
+    vi.stubEnv('LOOPMEM_ADMIN_BOOTSTRAP_TOKEN', 'bootstrap-token-for-the-admin-pool-test');
+    vi.stubEnv('LOOPMEM_ADMIN_PG_URI', 'postgres://loopmem_admin:loopmem_admin@localhost:5432/loopmem');
+    const { runServer } = await import('../run-server.js');
+    await runServer({ port: 9990 });
+    const captured = stderrSpy.mock.calls.flat().map((arg: unknown) => String(arg)).join(' ');
+    expect(captured).toContain('admin key API runs as "loopmem_admin"');
+  }, 30_000);
+
+  it('refuses to boot when LOOPMEM_ADMIN_PG_URI authenticates as a superuser', async () => {
+    vi.stubEnv('LOOPMEM_ADMIN_BOOTSTRAP_TOKEN', 'bootstrap-token-for-the-admin-pool-test');
+    vi.stubEnv('LOOPMEM_ADMIN_PG_URI', 'postgres://loopmem:loopmem@localhost:5432/loopmem');
+    mockMeasureRequestPosture.mockResolvedValueOnce({ role: 'loopmem', superuser: true, bypassRls: false });
+    // The refusal closes the pool it opened, and `end()` of a real pool returns a promise.
+    mockPoolEnd.mockResolvedValue(undefined);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(((_code?: number) => {
+      throw new Error('process.exit-called');
+    }) as never);
+    const { runServer } = await import('../run-server.js');
+    await expect(runServer({ port: 9989 })).rejects.toThrow('process.exit-called');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    const captured = stderrSpy.mock.calls.flat().map((arg: unknown) => String(arg)).join(' ');
+    expect(captured).toMatch(/LOOPMEM_ADMIN_PG_URI authenticates as "loopmem", which is a SUPERUSER/);
+    exitSpy.mockRestore();
+  }, 30_000);
 
   it('FC1-T2.2. runServer writes the real-providers disclosure to stderr on startup (post-T3.2)', async () => {
     // Post-T3.2 (mirror of MCP e43d801): stub-embedder warning REMOVED;

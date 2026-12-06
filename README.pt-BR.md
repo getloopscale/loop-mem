@@ -209,6 +209,8 @@ Construída sobre [Hono](https://hono.dev), com spec [OpenAPI 3.1](https://swagg
 | `GET` | `/v1/health` | Liveness (isento de auth) |
 | `GET` | `/v1/openapi.json` | Spec (isenta de auth) |
 
+O `POST /v1/remember` é síncrono: com a inferência ligada (o padrão), ele chama o modelo de extração antes de responder, e um recall logo depois já encontra os fatos novos. Cada requisição espera o provedor do modelo, então a latência e o rate limit dele limitam quantas escritas por segundo o servidor aceita. Para volume alto, ligue os jobs de extração duráveis e envie o texto para `POST /v1/memory-jobs`: ele responde `202` quando o job está gravado, um worker faz a extração depois, e os fatos só aparecem no recall quando o job termina com sucesso. Veja [`docs/memory-jobs.md`](docs/memory-jobs.md).
+
 **Segurança** — auth Bearer (`LOOPMEM_API_KEY`), rate limiting (30 escritas/min, 100 leituras/min), CORS, corpo limitado a 1 MB, ponte OIDC para multi-tenant.
 
 ### Esquecimento auditável (opt-in)
@@ -278,6 +280,8 @@ curl -X POST $BASE/v1/admin/keys \
 > **Breaking change de pré-release.** O `AuthVerifier` evolui de `verify(token): Promise<boolean>` ("esta chave é válida?") para resolver `resolvePrincipal(token): Promise<Principal | null>` ("de quem é esta chave?") — o `Principal` carrega `{ workspaceId, userId, role, scopes }`. O `verify` permanece durante a janela de migração; implementações customizadas de verifier devem adicionar `resolvePrincipal`.
 
 > **A gestão de chaves de admin é de nível de deploy.** Os endpoints `/v1/admin/keys/*` (com gate no scope `memory:admin`) gerenciam chaves no nível do deploy; a administração de membros por workspace é a superfície `/v1/members` acima. Trate `memory:admin` como privilégio de operador do deploy. O transporte MCP hoje vincula o workspace `default`; MCP por workspace é um follow-up rastreado.
+
+> **Um papel de banco para a API de admin.** Com `LOOPMEM_ADMIN_PG_URI` apontando para uma conexão autenticada como `loopmem_admin`, os endpoints `/v1/admin/keys/*` passam a rodar nela em vez de `LOOPMEM_PG_URI`. Esse papel emite chaves e cria o workspace que uma chave de plataforma aponta, e não tem privilégio nenhum sobre dados de memória. Sem a variável, a API de admin continua na conexão de requisição. O servidor recusa subir quando `LOOPMEM_ADMIN_PG_URI` é superusuário ou papel com `BYPASSRLS`. Como criar o papel e conceder os privilégios: [`docs/security/database-roles.md`](docs/security/database-roles.md).
 
 ## Loops de agente via MCP
 
