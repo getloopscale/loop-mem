@@ -209,6 +209,8 @@ Construída sobre [Hono](https://hono.dev), com spec [OpenAPI 3.1](https://swagg
 | `GET` | `/v1/health` | Liveness (isento de auth) |
 | `GET` | `/v1/openapi.json` | Spec (isenta de auth) |
 
+O `POST /v1/remember` é síncrono: com a inferência ligada (o padrão), ele chama o modelo de extração antes de responder, e um recall logo depois já encontra os fatos novos. Cada requisição espera o provedor do modelo, então a latência e o rate limit dele limitam quantas escritas por segundo o servidor aceita. Para volume alto, ligue os jobs de extração duráveis e envie o texto para `POST /v1/memory-jobs`: ele responde `202` quando o job está gravado, um worker faz a extração depois, e os fatos só aparecem no recall quando o job termina com sucesso. Veja [`docs/memory-jobs.md`](docs/memory-jobs.md).
+
 **Segurança** — auth Bearer (`LOOPMEM_API_KEY`), rate limiting (30 escritas/min, 100 leituras/min), CORS, corpo limitado a 1 MB, ponte OIDC para multi-tenant.
 
 ### Esquecimento auditável (opt-in)

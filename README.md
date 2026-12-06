@@ -212,6 +212,8 @@ Built on [Hono](https://hono.dev) with auto-generated [OpenAPI 3.1](https://swag
 | `GET` | `/v1/health` | Liveness (auth-exempt) |
 | `GET` | `/v1/openapi.json` | Spec (auth-exempt) |
 
+`POST /v1/remember` is synchronous: with inference on (the default) it calls the extraction model before answering, so a recall right after it finds the new facts. Each request waits on the model provider, so the provider's latency and rate limit bound how many writes per second the server takes. For high volume, enable durable extraction jobs and send the text to `POST /v1/memory-jobs`: it answers `202` once the job is stored and a worker extracts it later, so the facts appear in recall only after the job succeeds. See [`docs/memory-jobs.md`](docs/memory-jobs.md).
+
 **Security** — Bearer auth (`LOOPMEM_API_KEY`), rate limiting (30 writes/min, 100 reads/min), CORS, 1 MB body cap, OIDC bridge for multi-tenant.
 
 ### Accountable forgetting (opt-in)

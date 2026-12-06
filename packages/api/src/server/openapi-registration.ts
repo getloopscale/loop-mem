@@ -78,6 +78,14 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
     path: '/v1/remember',
     operationId: 'remember',
     summary: 'Persist a memory under exactly one scope tier.',
+    description:
+      'Synchronous by design. With inference on (the default), the server calls the extraction ' +
+      'model and the embedder before it answers, so a recall made after the 201 finds what was ' +
+      'just remembered (read-your-writes). The cost is that each request waits on the model ' +
+      'provider, and throughput is bounded by its latency and rate limit. For high volume, ' +
+      'submit the text to POST /v1/memory-jobs instead (available when the deployment enables ' +
+      'memory jobs): it answers 202 once the job is stored, and a worker extracts it later. ' +
+      'With `infer: false` the text is stored verbatim and no extraction model is called.',
     request: {
       body: { content: { 'application/json': { schema: RememberBody } } },
     },
