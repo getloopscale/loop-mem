@@ -1,0 +1,1765 @@
+{
+  "seed": 1194773,
+  "scopes": [
+    {
+      "id": "scope-wilhelmina",
+      "owner": "Wilhelmina",
+      "other": "Ebenezer",
+      "memories": [
+        {
+          "key": "m58",
+          "text": "Ebenezer is allergic to shellfish and carries an epinephrine pen.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m21",
+          "text": "Wilhelmina once lived on a houseboat in Amsterdam for a year.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Amsterdam",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m57",
+          "text": "Ebenezer owns a small bakery called Crumb and Kettle.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            },
+            {
+              "name": "Kettle",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m22",
+          "text": "Ebenezer translates children books from Polish into English.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m08",
+          "text": "Cello practice with the community orchestra happens on Thursday evenings.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m19",
+          "text": "Ebenezer moved from Winnipeg to Halifax for a new job.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            },
+            {
+              "name": "Halifax",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m62",
+          "text": "Ebenezer makes candles from beeswax and sells them online.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m17",
+          "text": "Wilhelmina brews cider from apples in the orchard each autumn.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m11",
+          "text": "Sailing was learned on a lake in Ontario during the teenage years.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m26",
+          "text": "Wilhelmina volunteers at an animal shelter every Sunday morning.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m02",
+          "text": "Flaming torches get juggled at summer street fairs.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m33",
+          "text": "Wilhelmina has a younger brother who is a pilot for a cargo airline.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m27",
+          "text": "Wilhelmina runs a small online shop selling hand-dyed yarn.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m28",
+          "text": "Wilhelmina cares for a rescued tortoise named Admiral that is sixty years old.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Admiral",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m45",
+          "text": "Wilhelmina drives a green 2014 Subaru Forester.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Subaru",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m36",
+          "text": "Wilhelmina is vegetarian and has not eaten meat for ten years.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m61",
+          "text": "Ebenezer built a wooden canoe in the garage over two winters.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m12",
+          "text": "A wrist was broken in a skateboarding fall last August.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m56",
+          "text": "Ebenezer goes to a sauna every Wednesday after work.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m63",
+          "text": "Ebenezer fixes antique clocks as a weekend hobby.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m01",
+          "text": "Pest control came twice this year because of spiders.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m30",
+          "text": "Wilhelmina coaches an under-twelve football team on Saturdays.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m42",
+          "text": "Wilhelmina keeps a sourdough starter called Gertrude in the fridge.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Gertrude",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m05",
+          "text": "The Lisbon half marathon was finished in 1 hour 52 minutes.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m15",
+          "text": "Wilhelmina spent a semester abroad in Seoul studying design.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Seoul",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m53",
+          "text": "Wilhelmina has type 1 diabetes and wears an insulin pump.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m03",
+          "text": "Weekends are for cooking Ethiopian stews with injera.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m54",
+          "text": "Ebenezer repairs vintage radios for a museum in Leeds.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            },
+            {
+              "name": "Leeds",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m04",
+          "text": "Study time goes to the commercial pilot licence.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m64",
+          "text": "Ebenezer hand-builds mechanical keyboards for friends.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m24",
+          "text": "Ebenezer keeps bees and harvested twelve jars of honey this summer.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m59",
+          "text": "Ebenezer keeps a kayak on the roof rack all summer.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m06",
+          "text": "The collection holds vintage fountain pens from the 1950s.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m51",
+          "text": "Wilhelmina restored a 1967 Vespa scooter with a friend.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Vespa",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m52",
+          "text": "Wilhelmina designs board games and published one called Harbor Lights.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Harbor Lights",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m29",
+          "text": "Wilhelmina is writing a fantasy novel about a city built on stilts.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m65",
+          "text": "Ebenezer has a collection of more than three hundred vinyl records.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m60",
+          "text": "Ebenezer has a fear of deep water after nearly drowning as a child.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m09",
+          "text": "The master degree in marine biology came from Dalhousie.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m55",
+          "text": "Ebenezer works as a structural engineer at a bridge consultancy.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m14",
+          "text": "Wilhelmina hates cilantro because it tastes like soap.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m38",
+          "text": "Wilhelmina prefers night shifts because the hospital is quieter then.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m25",
+          "text": "Wilhelmina rowed for the university team and still rows on weekends.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m10",
+          "text": "Migraines get worse with bright screens.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m46",
+          "text": "Wilhelmina studies the history of medieval castles in a reading group.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m07",
+          "text": "Heirloom tomatoes grow in raised beds behind the house.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m20",
+          "text": "Ebenezer once met a famous astronaut at a science festival.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m43",
+          "text": "Wilhelmina plans to open a bicycle repair shop next spring.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m31",
+          "text": "Wilhelmina bakes bread for a soup kitchen every Friday.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m23",
+          "text": "Wilhelmina takes care of an elderly father who lives next door.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m13",
+          "text": "Wilhelmina switched from accounting to nursing at thirty-five.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m37",
+          "text": "Wilhelmina is learning Japanese with a tutor twice a week.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m40",
+          "text": "Wilhelmina keeps chickens and sells eggs at the farmers market.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m47",
+          "text": "Wilhelmina has a tattoo of a compass on the left forearm.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m32",
+          "text": "Wilhelmina won second place in a photography contest with a picture of fog.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m66",
+          "text": "Ebenezer drove a delivery van for a florist during college.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m39",
+          "text": "Wilhelmina rents a flat above a laundromat on Quayside Street.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Quayside",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m48",
+          "text": "Wilhelmina goes ice fishing on frozen lakes every February.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m50",
+          "text": "Wilhelmina had knee surgery in January and is doing physiotherapy.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m35",
+          "text": "Wilhelmina started a vegetable patch on the apartment balcony.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m44",
+          "text": "Wilhelmina has a twin sister who lives in Nairobi.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Nairobi",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m49",
+          "text": "Wilhelmina is training a border collie puppy called Pippin to herd sheep.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Pippin",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m18",
+          "text": "Ebenezer drinks oolong tea every afternoon instead of coffee.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Ebenezer",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m16",
+          "text": "Wilhelmina prefers tea with honey when a cold comes on.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m34",
+          "text": "Wilhelmina lost a phone on the ferry to Tasmania.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            },
+            {
+              "name": "Tasmania",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m41",
+          "text": "Wilhelmina works night shifts as an air traffic controller.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Wilhelmina",
+              "type": "PERSON"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "key": "q01",
+          "kind": "unlinked-owner",
+          "query": "Why did Wilhelmina call pest control?",
+          "targets": [
+            "m01"
+          ]
+        },
+        {
+          "key": "q02",
+          "kind": "unlinked-owner",
+          "query": "What does Wilhelmina perform at street fairs?",
+          "targets": [
+            "m02"
+          ]
+        },
+        {
+          "key": "q03",
+          "kind": "unlinked-owner",
+          "query": "What cuisine does Wilhelmina cook on weekends?",
+          "targets": [
+            "m03"
+          ]
+        },
+        {
+          "key": "q04",
+          "kind": "unlinked-owner",
+          "query": "Which licence is Wilhelmina studying for?",
+          "targets": [
+            "m04"
+          ]
+        },
+        {
+          "key": "q05",
+          "kind": "unlinked-owner",
+          "query": "How long did Wilhelmina take to finish the half marathon?",
+          "targets": [
+            "m05"
+          ]
+        },
+        {
+          "key": "q06",
+          "kind": "linked-owner",
+          "query": "What career did Wilhelmina switch to at thirty-five?",
+          "targets": [
+            "m13"
+          ]
+        },
+        {
+          "key": "q07",
+          "kind": "linked-owner",
+          "query": "Which herb does Wilhelmina hate?",
+          "targets": [
+            "m14"
+          ]
+        },
+        {
+          "key": "q08",
+          "kind": "linked-owner",
+          "query": "Where did Wilhelmina spend a semester abroad?",
+          "targets": [
+            "m15"
+          ]
+        },
+        {
+          "key": "q09",
+          "kind": "linked-owner",
+          "query": "What does Wilhelmina drink when catching a cold?",
+          "targets": [
+            "m16"
+          ]
+        },
+        {
+          "key": "q10",
+          "kind": "linked-owner",
+          "query": "What does Wilhelmina brew each autumn?",
+          "targets": [
+            "m17"
+          ]
+        },
+        {
+          "key": "q11",
+          "kind": "linked-other",
+          "query": "What does Ebenezer drink in the afternoon?",
+          "targets": [
+            "m18"
+          ]
+        },
+        {
+          "key": "q12",
+          "kind": "linked-other",
+          "query": "Which city did Ebenezer move to for the new job?",
+          "targets": [
+            "m19"
+          ]
+        },
+        {
+          "key": "q13",
+          "kind": "linked-other",
+          "query": "Who did Ebenezer meet at the science festival?",
+          "targets": [
+            "m20"
+          ]
+        },
+        {
+          "key": "q14",
+          "kind": "two-fact",
+          "query": "Where did Wilhelmina live on a houseboat, and what does Ebenezer translate?",
+          "targets": [
+            "m21",
+            "m22"
+          ]
+        },
+        {
+          "key": "q15",
+          "kind": "two-fact",
+          "query": "Who does Wilhelmina take care of, and how much honey did Ebenezer harvest this summer?",
+          "targets": [
+            "m23",
+            "m24"
+          ]
+        },
+        {
+          "key": "q16",
+          "kind": "two-fact",
+          "query": "Which sport did Wilhelmina do for the university team, and where does Wilhelmina volunteer on Sundays?",
+          "targets": [
+            "m25",
+            "m26"
+          ]
+        },
+        {
+          "key": "q17",
+          "kind": "control",
+          "query": "What does the online shop of this person sell?",
+          "targets": [
+            "m27"
+          ]
+        },
+        {
+          "key": "q18",
+          "kind": "control",
+          "query": "How old is the tortoise this person cares for?",
+          "targets": [
+            "m28"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope-zoltan",
+      "owner": "Zoltan",
+      "other": "Perpetua",
+      "memories": [
+        {
+          "key": "m47",
+          "text": "Zoltan once lived on a houseboat in Amsterdam for a year.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Amsterdam",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m35",
+          "text": "Zoltan is allergic to shellfish and carries an epinephrine pen.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m01",
+          "text": "The voice part in the church choir is tenor.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m32",
+          "text": "Zoltan is the treasurer of the neighbourhood residents association.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m14",
+          "text": "Zoltan ran the Lisbon half marathon in 1 hour 52 minutes.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Lisbon",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m13",
+          "text": "Zoltan once met a famous astronaut at a science festival.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m12",
+          "text": "The saltwater aquarium holds a pair of clownfish.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m51",
+          "text": "Zoltan rents a flat above a laundromat on Quayside Street.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Quayside",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m38",
+          "text": "Zoltan has a twin sister who lives in Nairobi.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Nairobi",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m22",
+          "text": "Perpetua plays goalkeeper in a Sunday hockey league.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m55",
+          "text": "Perpetua juggles flaming torches at summer street fairs.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m21",
+          "text": "Zoltan uses a wheelchair since a climbing accident in 2019.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m53",
+          "text": "Zoltan is afraid of spiders and called pest control twice this year.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m48",
+          "text": "Zoltan goes to a sauna every Wednesday after work.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m15",
+          "text": "Zoltan is renovating a farmhouse with a thatched roof.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m24",
+          "text": "Perpetua prefers tea with honey when a cold comes on.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m60",
+          "text": "Perpetua moved from Winnipeg to Halifax for a new job.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            },
+            {
+              "name": "Halifax",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m66",
+          "text": "Perpetua drinks oolong tea every afternoon instead of coffee.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m41",
+          "text": "Zoltan rowed for the university team and still rows on weekends.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m16",
+          "text": "Zoltan speaks Portuguese because of four years spent in Recife.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Recife",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m20",
+          "text": "Perpetua lost a grandmother in November and went to the funeral in Cork.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            },
+            {
+              "name": "Cork",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m52",
+          "text": "Zoltan has a tattoo of a compass on the left forearm.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m30",
+          "text": "Zoltan drives a green 2014 Subaru Forester.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Subaru",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m08",
+          "text": "Tuesday evenings mean rock climbing at an indoor gym.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m04",
+          "text": "Sailing was learned on a lake in Ontario during the teenage years.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m56",
+          "text": "Perpetua hand-builds mechanical keyboards for friends.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m39",
+          "text": "Zoltan has a collection of more than three hundred vinyl records.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m43",
+          "text": "Zoltan has a fear of deep water after nearly drowning as a child.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m37",
+          "text": "Zoltan has a peanut butter cookie recipe that won a county fair ribbon.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m54",
+          "text": "Perpetua lent a camping tent to a neighbour and never got it back.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m26",
+          "text": "Zoltan volunteers at an animal shelter every Sunday morning.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m19",
+          "text": "Perpetua works night shifts as an air traffic controller.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m40",
+          "text": "Zoltan designs board games and published one called Harbor Lights.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Harbor Lights",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m28",
+          "text": "Zoltan reads one science fiction novel every week.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m45",
+          "text": "Zoltan likes to cook Ethiopian stews with injera on weekends.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m33",
+          "text": "Zoltan runs a weekly trivia night at a pub called The Wren.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Wren",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m09",
+          "text": "Summer sunrise yoga happens on the beach.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m06",
+          "text": "The twin daughters turn eight in May.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m17",
+          "text": "Zoltan won second place in a photography contest with a picture of fog.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m03",
+          "text": "Childhood was spent on a dairy farm with forty cows.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m31",
+          "text": "Zoltan is colorblind and cannot tell red from green.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m27",
+          "text": "Zoltan is training a border collie puppy called Pippin to herd sheep.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Pippin",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m64",
+          "text": "Perpetua prefers night shifts because the hospital is quieter then.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m42",
+          "text": "Zoltan is vegetarian and has not eaten meat for ten years.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m50",
+          "text": "Zoltan has a parrot called Mango that says good morning.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Mango",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m58",
+          "text": "Perpetua switched from accounting to nursing at thirty-five.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m36",
+          "text": "Zoltan manages a team of nine software testers.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m10",
+          "text": "Twenty years in the navy left a pension.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m23",
+          "text": "Zoltan keeps a kayak on the roof rack all summer.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m44",
+          "text": "Zoltan hates cilantro because it tastes like soap.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m07",
+          "text": "The online shop sells hand-dyed yarn.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m46",
+          "text": "Zoltan keeps forgetting to water the fern on the windowsill.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m29",
+          "text": "Zoltan goes ice fishing on frozen lakes every February.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m57",
+          "text": "Perpetua repairs vintage radios for a museum in Leeds.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            },
+            {
+              "name": "Leeds",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m11",
+          "text": "Beeswax candles are made and sold online.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m02",
+          "text": "Cello practice with the community orchestra happens on Thursday evenings.",
+          "link": "none",
+          "entities": []
+        },
+        {
+          "key": "m49",
+          "text": "Zoltan painted a mural of humpback whales at a primary school.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m25",
+          "text": "Zoltan cares for a rescued tortoise named Admiral that is sixty years old.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            },
+            {
+              "name": "Admiral",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m61",
+          "text": "Perpetua goes scuba diving to photograph shipwrecks.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m63",
+          "text": "Perpetua collects vintage fountain pens from the 1950s.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m59",
+          "text": "Perpetua built a wooden canoe in the garage over two winters.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m62",
+          "text": "Perpetua goes to a book club that meets at the Larkspur library.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            },
+            {
+              "name": "Larkspur",
+              "type": "OTHER"
+            }
+          ]
+        },
+        {
+          "key": "m34",
+          "text": "Zoltan has migraines that get worse with bright screens.",
+          "link": "owner",
+          "entities": [
+            {
+              "name": "Zoltan",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m18",
+          "text": "Perpetua grows heirloom tomatoes in raised beds behind the house.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m65",
+          "text": "Perpetua broke a wrist while skateboarding last August.",
+          "link": "other",
+          "entities": [
+            {
+              "name": "Perpetua",
+              "type": "PERSON"
+            }
+          ]
+        },
+        {
+          "key": "m05",
+          "text": "Antique clocks get repaired as a weekend hobby.",
+          "link": "none",
+          "entities": []
+        }
+      ],
+      "questions": [
+        {
+          "key": "q01",
+          "kind": "unlinked-owner",
+          "query": "Which voice part does Zoltan sing in the choir?",
+          "targets": [
+            "m01"
+          ]
+        },
+        {
+          "key": "q02",
+          "kind": "unlinked-owner",
+          "query": "Which instrument does Zoltan play in the orchestra?",
+          "targets": [
+            "m02"
+          ]
+        },
+        {
+          "key": "q03",
+          "kind": "unlinked-owner",
+          "query": "Where did Zoltan grow up?",
+          "targets": [
+            "m03"
+          ]
+        },
+        {
+          "key": "q04",
+          "kind": "unlinked-owner",
+          "query": "Where did Zoltan learn to sail?",
+          "targets": [
+            "m04"
+          ]
+        },
+        {
+          "key": "q05",
+          "kind": "unlinked-owner",
+          "query": "What does Zoltan repair on weekends?",
+          "targets": [
+            "m05"
+          ]
+        },
+        {
+          "key": "q06",
+          "kind": "linked-owner",
+          "query": "Who did Zoltan meet at the science festival?",
+          "targets": [
+            "m13"
+          ]
+        },
+        {
+          "key": "q07",
+          "kind": "linked-owner",
+          "query": "How long did Zoltan take to finish the half marathon?",
+          "targets": [
+            "m14"
+          ]
+        },
+        {
+          "key": "q08",
+          "kind": "linked-owner",
+          "query": "What kind of house is Zoltan renovating?",
+          "targets": [
+            "m15"
+          ]
+        },
+        {
+          "key": "q09",
+          "kind": "linked-owner",
+          "query": "Why does Zoltan speak Portuguese?",
+          "targets": [
+            "m16"
+          ]
+        },
+        {
+          "key": "q10",
+          "kind": "linked-owner",
+          "query": "Which picture won Zoltan a prize in the photography contest?",
+          "targets": [
+            "m17"
+          ]
+        },
+        {
+          "key": "q11",
+          "kind": "linked-other",
+          "query": "What does Perpetua grow in the raised beds?",
+          "targets": [
+            "m18"
+          ]
+        },
+        {
+          "key": "q12",
+          "kind": "linked-other",
+          "query": "What is the job of Perpetua at the airport?",
+          "targets": [
+            "m19"
+          ]
+        },
+        {
+          "key": "q13",
+          "kind": "linked-other",
+          "query": "Where was the funeral that Perpetua attended in November?",
+          "targets": [
+            "m20"
+          ]
+        },
+        {
+          "key": "q14",
+          "kind": "two-fact",
+          "query": "Why does Zoltan use a wheelchair, and which position does Perpetua play in hockey?",
+          "targets": [
+            "m21",
+            "m22"
+          ]
+        },
+        {
+          "key": "q15",
+          "kind": "two-fact",
+          "query": "What does Zoltan keep on the roof rack, and what does Perpetua drink when catching a cold?",
+          "targets": [
+            "m23",
+            "m24"
+          ]
+        },
+        {
+          "key": "q16",
+          "kind": "two-fact",
+          "query": "How old is the tortoise Zoltan cares for, and where does Zoltan volunteer on Sundays?",
+          "targets": [
+            "m25",
+            "m26"
+          ]
+        },
+        {
+          "key": "q17",
+          "kind": "control",
+          "query": "What is this person training the puppy to do?",
+          "targets": [
+            "m27"
+          ]
+        },
+        {
+          "key": "q18",
+          "kind": "control",
+          "query": "What kind of books does this person read every week?",
+          "targets": [
+            "m28"
+          ]
+        }
+      ]
+    }
+  ]
+}
