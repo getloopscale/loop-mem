@@ -1,6 +1,5 @@
-import { MemoryJobWorker, PgMemoryJobProcessor, PgMemoryJobStore, tenantScopedPool, assertRequestPoolIsolated, assertBackgroundPoolCrossWorkspace } from 'loopmem';
-import { buildEmbedder, embeddingDimForKind, resolveEmbedderKind } from 'loopmem-agent-core';
-import { Pool } from 'pg';
+import { MemoryJobWorker, PgMemoryJobProcessor, PgMemoryJobStore, tenantScopedPool, assertRequestPoolIsolated, assertBackgroundPoolCrossWorkspace, createPgPool } from 'loopmem';
+import { buildEmbedder, embeddingDimForKind, resolveEmbedderKind, resolvePgPoolEnv } from 'loopmem-agent-core';
 
 import { resolvePgUri } from './resolve-pg-uri.js';
 import { resolveWorkerPgUri } from './resolve-worker-pg-uri.js';
@@ -9,7 +8,8 @@ import { resolveWorkerPgUri } from './resolve-worker-pg-uri.js';
 export async function runWorker(options:{once?:boolean;concurrency?:number;purgeExpired?:boolean}={}):Promise<void> {
   const requestUri=resolvePgUri()??process.env['LOOPMEM_PG_URI'],workerUri=resolveWorkerPgUri()??process.env['LOOPMEM_WORKER_PG_URI'];
   if(requestUri===undefined||workerUri===undefined)throw new Error('loopmem worker requires LOOPMEM_PG_URI and LOOPMEM_WORKER_PG_URI. Run migrations separately first.');
-  const raw=new Pool({connectionString:requestUri}),discovery=new Pool({connectionString:workerUri,max:2});
+  const poolEnv=resolvePgPoolEnv();
+  const raw=createPgPool({connectionString:requestUri,label:'worker-request',...poolEnv}),discovery=createPgPool({connectionString:workerUri,label:'worker-discovery',max:2,...(poolEnv.statementTimeoutMs!==undefined?{statementTimeoutMs:poolEnv.statementTimeoutMs}:{})});
   const controller=new AbortController();
   const stop=()=>controller.abort();
   let pruneTimer:ReturnType<typeof setInterval>|undefined;

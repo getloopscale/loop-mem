@@ -4,7 +4,10 @@
  * Owns the SDK server instance + the capability declaration. Tool registration
  * (T2.1+) and transport binding (T6.1+) wire into this wrapper.
  *
- * @see ADR D2 — Tool schema: 4 separate tools, capabilities.tools.listChanged: false (4 tools static)
+ * The native tool set is the `HANDLERS` map in `tools/dispatch.ts`, the single source for the
+ * tool names; `toolset: 'openmemory'` serves the OpenMemory-compatible set instead.
+ *
+ * @see ADR D2: one tool per operation, `capabilities.tools.listChanged: false` (the set is fixed per process)
  * @see ADR D4 — SDK integration via SDK's existing MCP client (no SDK changes)
  * @see ADR D8 — Package surface: exported via `loopmem-agent-core` subpath only
  */
@@ -72,11 +75,11 @@ const DEFAULT_SERVER_NAME = 'loopmem';
 const DEFAULT_SERVER_VERSION = '0.3.0';
 
 /**
- * Capability shape declared by all v0.3 McpServer instances.
+ * Capability shape declared by every McpServer instance.
  *
- * `listChanged: false` per ADR D2 — v0.3 ships 4 static tools (`remember`, `recall`,
- * `forget`, `reflect`); the tool set never changes at runtime so no `notifications/tools/list_changed`
- * traffic is emitted (the procedural skill library lands v0.6 per CLAUDE.md Roadmap Item 8).
+ * `listChanged: false` per ADR D2. The tool set is fixed when the server is built (the
+ * `HANDLERS` map in `tools/dispatch.ts`, or the OpenMemory set) and never changes at runtime,
+ * so no `notifications/tools/list_changed` traffic is emitted.
  */
 const STATIC_CAPABILITIES: ServerCapabilities = Object.freeze({
   tools: { listChanged: false },

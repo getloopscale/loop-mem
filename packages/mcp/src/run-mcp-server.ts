@@ -21,18 +21,20 @@
  * @see Plan loopmem-standalone-p0 § T2.1 (extraction motivation)
  */
 import { trace } from '@opentelemetry/api';
-import { runMigrations, PgMemoryEntityStore, requireStrictWorkspaceWrites } from 'loopmem';
+import { createPgPool, PgMemoryEntityStore, requireStrictWorkspaceWrites } from 'loopmem';
 import { PgRecallTraceStore } from 'loopmem/recall-trace-pg';
 import {
   assertEnvOrExit,
   embeddingDimForKind,
   resolveEmbedderKind,
   resolveRecallTraceEnabled,
+  resolvePgPoolEnv,
+  runMigrationsOutsideStatementTimeout,
   OPENAI_API_KEY_ENV_SPEC,
   PG_URI_ENV_SPEC,
   wireMemoryFromPool,
 } from 'loopmem-agent-core';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 
 import { createJwtAccessTokenVerifier, loadResourceServerConfig } from './auth/oauth-resource-server.js';
 import type { ResourceServerConfig } from './auth/oauth-resource-server.js';
@@ -298,8 +300,14 @@ export async function runMcpServer(options?: RunMcpServerOptions): Promise<void>
     );
     pool = pools.pool;
   } else {
-    pool = new Pool({ connectionString: pgUri });
-    await runMigrations(pool, { embeddingDim: embedderDim });
+    const poolEnv = resolvePgPoolEnv();
+    pool = createPgPool({ connectionString: pgUri, label: 'mcp', ...poolEnv });
+    await runMigrationsOutsideStatementTimeout(pool, {
+      connectionString: pgUri,
+      label: 'mcp-migrate',
+      embeddingDim: embedderDim,
+      poolEnv,
+    });
   }
 
   const embedderLabel =

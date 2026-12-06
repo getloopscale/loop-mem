@@ -39,6 +39,7 @@ vi.mock('loopmem', () => ({
     generateResponse = vi.fn();
   },
   PgvectorStore: class MockPgvectorStore {},
+  createPgPool: () => ({ end: mockPoolEnd, query: mockPoolQuery, on: vi.fn() }),
 }));
 
 vi.mock('pg', () => ({

@@ -701,29 +701,33 @@ export class PgvectorStore implements VectorStore {
     // and IDF keeps a term that nearly every row contains (a speaker's own name) from
     // dominating. ts_rank was used before; it has no IDF and returns values two orders of
     // magnitude below what the recall pipeline's sigmoid normalization is centered on.
+    //
+    // The tsvector and its token count are stored columns (migration 0041). The scope
+    // statistics (n, avgdl) read only the token count; the per-term work runs on the rows
+    // that contain a query term, which the GIN index on search_tsv finds. A document
+    // frequency counted over those rows equals one counted over the scope, because a row
+    // without the term contributes nothing to it. loopmem_any_lexeme_tsquery (migration 0041)
+    // turns the query terms into an OR tsquery of quoted lexemes. The scope
+    // predicate is written twice on purpose: a CTE read by both statements would be
+    // materialized, and the index could not serve the match. A row with no lexeme counts as
+    // length 1 in avgdl, as it did when the length was computed here.
     const sql = `
       WITH q AS (
         SELECT array_agg(DISTINCT lexeme) AS lexemes FROM unnest(to_tsvector('english', $1))
       ),
-      docs AS (
-        SELECT id, text, hash, payload, user_id, session_id, agent_id, attributed_to, category,
-               kind, code, description, code_language, derived_from, superseded_by, t_valid, t_invalid, expires_at,
-               distinct_source_count, confirmation_count, embedding,
-               to_tsvector('english', text) AS tsv
+      stats AS (
+        SELECT COUNT(*)::float8 AS n, COALESCE(AVG(GREATEST(search_token_count, 1)), 0)::float8 AS avgdl
         FROM memories
         WHERE ${temporal.sql}${filter.sql}
       ),
-      doc_len AS (
-        SELECT d.id, COALESCE(SUM(COALESCE(array_length(u.positions, 1), 1)), 0)::float8 AS dl
-        FROM docs d LEFT JOIN LATERAL unnest(d.tsv) u ON true
-        GROUP BY d.id
-      ),
-      stats AS (
-        SELECT COUNT(*)::float8 AS n, COALESCE(AVG(dl), 0)::float8 AS avgdl FROM doc_len
+      matched AS (
+        SELECT id, search_tsv, search_token_count::float8 AS dl
+        FROM memories
+        WHERE search_tsv @@ loopmem_any_lexeme_tsquery($1) AND ${temporal.sql}${filter.sql}
       ),
       terms AS (
-        SELECT d.id, u.lexeme, COALESCE(array_length(u.positions, 1), 1)::float8 AS tf
-        FROM docs d, q, unnest(d.tsv) u
+        SELECT m.id, u.lexeme, COALESCE(array_length(u.positions, 1), 1)::float8 AS tf
+        FROM matched m, q, unnest(m.search_tsv) u
         WHERE u.lexeme = ANY(q.lexemes)
       ),
       df AS (
@@ -733,10 +737,10 @@ export class PgvectorStore implements VectorStore {
         SELECT t.id,
                SUM(ln(1 + (s.n - f.df + 0.5) / (f.df + 0.5))
                    * t.tf * (${String(BM25_K1)} + 1)
-                   / (t.tf + ${String(BM25_K1)} * (1 - ${String(BM25_B)} + ${String(BM25_B)} * l.dl / NULLIF(s.avgdl, 0)))) AS rank
+                   / (t.tf + ${String(BM25_K1)} * (1 - ${String(BM25_B)} + ${String(BM25_B)} * m.dl / NULLIF(s.avgdl, 0)))) AS rank
         FROM terms t
         JOIN df f USING (lexeme)
-        JOIN doc_len l ON l.id = t.id
+        JOIN matched m ON m.id = t.id
         CROSS JOIN stats s
         GROUP BY t.id
       )
@@ -746,7 +750,7 @@ export class PgvectorStore implements VectorStore {
              sc.rank,
              CASE WHEN $2::vector IS NULL THEN NULL ELSE 1 - (d.embedding <=> $2::vector) END AS similarity
       FROM scored sc
-      JOIN docs d ON d.id = sc.id
+      JOIN memories d ON d.id = sc.id
       ORDER BY sc.rank DESC, d.id
       LIMIT $${filter.nextParamIndex}
     `;

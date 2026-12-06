@@ -83,4 +83,13 @@ describe('OpenAICompatibleEmbedder', () => {
     });
     await expect(embedder.embed('x')).rejects.toThrow(/non-finite/);
   });
+
+  it('builds its own client with an explicit timeout and retry count', () => {
+    const read = (e: OpenAICompatibleEmbedder) => (e as unknown as { client: { timeout: number; maxRetries: number } }).client;
+    expect(read(new OpenAICompatibleEmbedder({ apiKey: 'test' }))).toMatchObject({ timeout: 30_000, maxRetries: 2 });
+    expect(read(new OpenAICompatibleEmbedder({ apiKey: 'test', timeoutMs: 5_000, maxRetries: 0 }))).toMatchObject({
+      timeout: 5_000,
+      maxRetries: 0,
+    });
+  });
 });

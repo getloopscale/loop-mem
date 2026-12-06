@@ -73,6 +73,7 @@ vi.mock('loopmem', () => ({
   // papéis reais em tests/integration/tenant-isolation/request-pool-guard.test.ts.
   assertRequestPoolIsolated: mockAssertRequestPoolIsolated,
   assertBackgroundPoolCrossWorkspace: mockAssertBackgroundPoolCrossWorkspace,
+  createPgPool: () => ({ end: mockPoolEnd, query: vi.fn().mockResolvedValue({ rows: [] }), on: vi.fn() }),
 }));
 
 // FLAKY-boot-import — `run-server.ts` importa `loopmem-agent-core` e

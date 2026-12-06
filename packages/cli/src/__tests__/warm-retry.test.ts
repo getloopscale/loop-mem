@@ -1,3 +1,4 @@
+import { APIConnectionError, APIConnectionTimeoutError } from 'openai';
 import { describe, expect, it, vi } from 'vitest';
 import { isTransientProviderError, startWarm, WARM_RETRY_DELAYS_MS } from '../warm-retry.js';
 
@@ -19,6 +20,12 @@ describe('isTransientProviderError', () => {
 
   it.each(['APIConnectionError', 'APIConnectionTimeoutError'])('treats %s as transient', (name) => {
     expect(isTransientProviderError(namedError(name))).toBe(true);
+  });
+
+  // The SDK's own error classes leave `name` as 'Error', so a check on `name` alone missed them.
+  it('treats the connection errors the openai SDK throws as transient', () => {
+    expect(isTransientProviderError(new APIConnectionError({ message: 'connect ECONNREFUSED' }))).toBe(true);
+    expect(isTransientProviderError(new APIConnectionTimeoutError())).toBe(true);
   });
 
   it.each([400, 401, 403, 404])('treats HTTP %i as a configuration error', (status) => {
