@@ -56,6 +56,10 @@ vi.mock('loopmem', () => ({
   assertRequestPoolIsolated: mockAssertRequestPoolIsolated,
   tenantScopedPool: mockTenantScopedPool,
   requireStrictWorkspaceWrites: mockRequireStrictWorkspaceWrites,
+  createPgPool: () => {
+    poolsConstructed += 1;
+    return { end: mockPoolEnd, query: vi.fn().mockResolvedValue({ rows: [] }), on: vi.fn() };
+  },
 }));
 
 // FLAKY-boot-import — `loopmem/recall-trace-pg` nao estava mockado, e o

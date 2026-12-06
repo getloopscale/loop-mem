@@ -27,9 +27,8 @@
  * @see Plan loopmem-standalone-p0 § T2.5 + EC-37 + EC-17 + EC-7
  */
 
-import { createLocalMemory, StubEmbedder, StubLLM } from 'loopmem';
+import { createLocalMemory, createPgPool, StubEmbedder, StubLLM } from 'loopmem';
 import { PgvectorStore } from 'loopmem';
-import { Pool } from 'pg';
 
 const DB_PROBE_TIMEOUT_MS = 2_000;
 
@@ -58,7 +57,7 @@ export async function runHealth(options?: RunHealthOptions): Promise<number> {
     return 2;
   }
 
-  const pool = new Pool({ connectionString: pgUri });
+  const pool = createPgPool({ connectionString: pgUri, label: 'health', max: 1 });
   try {
     // Mandatory check 1 — DB SELECT 1 within 2s (EC-17).
     try {

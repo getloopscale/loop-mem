@@ -64,6 +64,13 @@ const ErrorEnvelopeSchema = z.object({
   field: z.string().optional(),
 });
 
+/** Why the model provider is unusable; present on the health routes while the server is degraded. */
+const ProviderFailureSchema = z.object({
+  status: z.literal('failed'),
+  reason: z.literal('provider_credential_rejected'),
+  message: z.string(),
+});
+
 export function registerAllPaths(registry: OpenAPIRegistry): void {
   registerMemoryJobPaths(registry);
   registry.registerPath({
@@ -71,6 +78,14 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
     path: '/v1/remember',
     operationId: 'remember',
     summary: 'Persist a memory under exactly one scope tier.',
+    description:
+      'Synchronous by design. With inference on (the default), the server calls the extraction ' +
+      'model and the embedder before it answers, so a recall made after the 201 finds what was ' +
+      'just remembered (read-your-writes). The cost is that each request waits on the model ' +
+      'provider, and throughput is bounded by its latency and rate limit. For high volume, ' +
+      'submit the text to POST /v1/memory-jobs instead (available when the deployment enables ' +
+      'memory jobs): it answers 202 once the job is stored, and a worker extracts it later. ' +
+      'With `infer: false` the text is stored verbatim and no extraction model is called.',
     request: {
       body: { content: { 'application/json': { schema: RememberBody } } },
     },
@@ -86,6 +101,11 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: ErrorEnvelopeSchema } },
       },
       422: { description: 'Validation failure.', content: { 'application/json': { schema: ErrorEnvelopeSchema } } },
+      503: {
+        description:
+          'The model provider rejected the credential (`PROVIDER_CREDENTIAL_REJECTED`) or is unavailable (`SERVICE_UNAVAILABLE`).',
+        content: { 'application/json': { schema: ErrorEnvelopeSchema } },
+      },
       500: { description: 'Internal error.', content: { 'application/json': { schema: ErrorEnvelopeSchema } } },
     },
   });
@@ -122,6 +142,11 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: ErrorEnvelopeSchema } },
       },
       422: { description: 'Validation failure.', content: { 'application/json': { schema: ErrorEnvelopeSchema } } },
+      503: {
+        description:
+          'The model provider rejected the credential (`PROVIDER_CREDENTIAL_REJECTED`) or is unavailable (`SERVICE_UNAVAILABLE`).',
+        content: { 'application/json': { schema: ErrorEnvelopeSchema } },
+      },
     },
   });
 
@@ -140,6 +165,11 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: ErrorEnvelopeSchema } },
       },
       422: { description: 'Validation failure.', content: { 'application/json': { schema: ErrorEnvelopeSchema } } },
+      503: {
+        description:
+          'The model provider rejected the credential (`PROVIDER_CREDENTIAL_REJECTED`) or is unavailable (`SERVICE_UNAVAILABLE`).',
+        content: { 'application/json': { schema: ErrorEnvelopeSchema } },
+      },
     },
   });
 
@@ -161,6 +191,11 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
         content: { 'application/json': { schema: ErrorEnvelopeSchema } },
       },
       422: { description: 'Validation failure.', content: { 'application/json': { schema: ErrorEnvelopeSchema } } },
+      503: {
+        description:
+          'The model provider rejected the credential (`PROVIDER_CREDENTIAL_REJECTED`) or is unavailable (`SERVICE_UNAVAILABLE`).',
+        content: { 'application/json': { schema: ErrorEnvelopeSchema } },
+      },
     },
   });
 
@@ -171,8 +206,21 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
     summary: 'Liveness — the process is up.',
     responses: {
       200: {
-        description: 'Ready.',
-        content: { 'application/json': { schema: z.object({ status: z.literal('ok') }) } },
+        description:
+          'Live. `degraded` means the model provider rejected the credential: the process stays up, ' +
+          'readiness and the memory verbs answer 503 PROVIDER_CREDENTIAL_REJECTED.',
+        content: {
+          'application/json': {
+            schema: z.object({
+              status: z.enum(['ok', 'degraded']),
+              provider: ProviderFailureSchema.optional(),
+            }),
+          },
+        },
+      },
+      503: {
+        description: 'The Memory factory is still warming up.',
+        content: { 'application/json': { schema: z.object({ status: z.literal('unavailable'), reason: z.string().optional() }) } },
       },
     },
   });
@@ -201,12 +249,22 @@ export function registerAllPaths(registry: OpenAPIRegistry): void {
     method: 'get',
     path: '/v1/health/ready',
     operationId: 'getHealthReady',
-    summary: 'Readiness — the service can serve, database included.',
+    summary: 'Readiness: the service can serve, database and model provider included.',
     responses: {
       200: { description: 'Ready.', content: { 'application/json': { schema: z.object({ status: z.literal('ok') }) } } },
       503: {
-        description: 'A dependency is unavailable; do not send traffic here.',
-        content: { 'application/json': { schema: z.object({ status: z.literal('unavailable'), reason: z.string().optional() }) } },
+        description:
+          'A dependency is unavailable; do not send traffic here. `reason` is `provider_credential_rejected` ' +
+          'when the model provider rejected the credential.',
+        content: {
+          'application/json': {
+            schema: z.object({
+              status: z.literal('unavailable'),
+              reason: z.string().optional(),
+              provider: ProviderFailureSchema.optional(),
+            }),
+          },
+        },
       },
     },
   });

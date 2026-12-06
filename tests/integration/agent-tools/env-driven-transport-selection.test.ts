@@ -44,6 +44,7 @@ vi.mock('../../../packages/agent-core/src/agent-tools-memory.js', async () => {
 vi.mock('pg', () => ({
   Pool: class MockPool {
     end = mockPoolEnd;
+    on = vi.fn();
     // The OAuth path measures the request role's posture before binding; answer as the
     // contained application role so the composition proceeds to the transport.
     query = vi.fn().mockResolvedValue({

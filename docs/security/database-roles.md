@@ -1,4 +1,4 @@
-# Os três papéis do banco, e por que o serviço não usa o dono
+# Os papéis do banco, e por que o serviço não usa o dono
 
 Este documento existe porque a mudança tem consequência operacional imediata: a
 partir da migration 0032 e do guard de boot, **`loopmem server` se recusa a subir
@@ -28,6 +28,7 @@ depois repetiu aqui. O serviço deixou de fazer isso no #195; a suíte, no #196
 | dono (ex.: `loopmem`) | migrations, DDL | tudo | posse das tabelas; **não** deve atender requisição |
 | `loopmem_app` | `loopmem server` | um workspace por vez | contido pelas policies da 0029, via `app.workspace_id` |
 | `loopmem_worker` | retenção e manutenção | todos os workspaces | policy **nomeada** `*_worker_cross_workspace` |
+| `loopmem_admin` | the admin key API (`LOOPMEM_ADMIN_PG_URI`) | the key table, plus creating a workspace row | migration 0042 grants; no privilege on memory data (see § The admin role) |
 
 O papel de travessia recebe privilégio de tabela na 0030 e de **sequência** na
 0033 — sem a segunda, qualquer `INSERT` atravessando falha com `permission denied
@@ -68,6 +69,9 @@ export LOOPMEM_PG_URI="postgres://loopmem_app:loopmem_app@localhost:5432/loopmem
 
 # atravessa workspaces de propósito (retenção); só quando a retenção está ligada
 export LOOPMEM_WORKER_PG_URI="postgres://loopmem_worker:loopmem_worker@localhost:5432/loopmem"
+
+# the admin key API (/v1/admin/keys/*); optional, see § The admin role
+export LOOPMEM_ADMIN_PG_URI="postgres://loopmem_admin:loopmem_admin@localhost:5432/loopmem"
 ```
 
 Migrations continuam sendo aplicadas **pelo dono** — DDL não é afetado por RLS, e
@@ -100,6 +104,7 @@ contido**:
 | `pool` | `loopmem_app` | um workspace por vez — **o padrão** |
 | `poolPinnedTo(ws)` | `loopmem_app` | idem, com `app.workspace_id` já fixado na conexão |
 | `crossWorkspacePool(motivo)` | `loopmem_worker` | todos os workspaces, por policy nomeada |
+| `adminPool` | `loopmem_admin` | the admin key API: keys, workspace creation, no memory data |
 | `setupPool` | o papel do `LOOPMEM_PG_URI` | DDL, `TRUNCATE`, `admin_config` — **ignora RLS** |
 
 `setupPool` tem o nome honesto: não é "o dono", é o papel que o ambiente aponta,
@@ -136,6 +141,62 @@ arquivo de teste **não** cria nem remove esses papéis: eles são do cluster e
 compartilhados, e um `DROP ROLE` de um arquivo derruba a conexão de outro rodando
 em paralelo.
 
+## The admin role (`loopmem_admin`)
+
+`POST /v1/admin/keys` with a target `workspace_id` (the platform mint the gateway
+uses, Model B) writes two tables in one transaction: it creates the target row in
+`workspaces`, which is under `FORCE ROW LEVEL SECURITY`, and it inserts the key into
+`loopscale_api_keys`, which has no row level security. `loopmem_admin` is the role
+for that path. It exists so the connection that mints credentials is not the one
+that serves memory reads and writes.
+
+### What it is granted (migration 0042)
+
+| Table | Privilege | Used by |
+|---|---|---|
+| `loopscale_api_keys` | `SELECT`, `INSERT`, `UPDATE` | caller lookup, mint, list, lineage, rotate, revoke |
+| `workspaces` | `INSERT`, `SELECT (id)` | provisioning the target with `INSERT ... ON CONFLICT (id) DO NOTHING` |
+| `workspace_users` | `SELECT` | the anti-escalation guard reads the caller's and the bound member's role |
+| `admin_config` | `SELECT`, `UPDATE (bootstrap_consumed, consumed_at)` | the bootstrap token flow, as 0034 grants `loopmem_app` |
+
+Nothing else: no `DELETE` anywhere, no sequence, no named cross-workspace policy, no
+`BYPASSRLS`. The role stays subject to the 0029 policies. It reaches a workspace row
+only after the handler sets `app.workspace_id` to that workspace for the
+transaction. `SELECT (id)` is there because a conflict target needs `SELECT` on the
+columns it names; without it the insert fails with `permission denied for table
+workspaces`.
+
+What it cannot do is the point of the role: it has no privilege on `memories` or on
+any other tenant data table, so a `SELECT` from `memories` fails with `permission
+denied` even with `app.workspace_id` set. The integration test
+`tests/integration/auth/admin-keys-platform.test.ts` asserts the exact set of
+tables the role can touch.
+
+### How a deployment provisions it
+
+1. Create the role before migrating (the migration grants only to a role that
+   exists, like 0030 and 0032):
+
+   ```sql
+   CREATE ROLE loopmem_admin LOGIN PASSWORD '<secret>' NOSUPERUSER NOBYPASSRLS;
+   ```
+
+   Locally, `dev/roles.sql` does this on the first start of the compose volume.
+   On an existing volume, run it by hand.
+2. Run the migrations as the schema owner (`LOOPMEM_MIGRATE_PG_URI`). If the role
+   was created after the database was migrated, run the migrations again: 0042 is
+   idempotent.
+3. Set `LOOPMEM_ADMIN_PG_URI` on `loopmem server` to a connection string for
+   that role. It is read only when `LOOPMEM_ADMIN_BOOTSTRAP_TOKEN` mounts the admin
+   API.
+
+At boot the server measures the role behind `LOOPMEM_ADMIN_PG_URI` and refuses to
+start when it is a superuser or has `BYPASSRLS`, and it logs `admin key API runs
+as "<role>"` otherwise. Without the variable the admin API keeps running on
+`LOOPMEM_PG_URI`, which is how every deployment ran before this role existed. The
+member routes (`/v1/members`) serve ordinary workspace requests and stay on the
+request connection in both cases.
+
 ## Relacionado
 
 - `packages/core/src/infrastructure/db/request-pool-guard.ts` — o guard e a medida
@@ -143,3 +204,5 @@ em paralelo.
 - `packages/core/src/infrastructure/db/migrations/0029_rls_fail_closed.sql` — as policies
 - `tests/integration/_helpers/isolated-db.ts` — os três pools da suíte
 - `tests/integration/global-setup.ts` — onde os papéis são provisionados
+- `packages/core/src/infrastructure/db/migrations/0042_admin_role_grants.sql`: the admin role's grants
+- `packages/cli/src/admin-api-pool.ts`: which connection the admin key API runs on

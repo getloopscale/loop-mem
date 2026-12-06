@@ -42,24 +42,43 @@
  */
 import OpenAI from 'openai';
 
+
 import type { LLM } from '../../domain/dip/llm.js';
 import type { LLMResponse, Message } from '../../domain/message.js';
+import {
+  resolveProviderRequestLimits,
+  type ProviderRequestLimitOptions,
+} from '../provider-request-limits.js';
 
 // Lazy singleton — instantiated on first call so build-time page-data
 // collection (which runs without runtime env) does not throw.
 let _openai: OpenAI | null = null;
 function client(): OpenAI {
   if (_openai === null) {
-    _openai = new OpenAI({ apiKey: process.env['OPENAI_API_KEY'] });
+    _openai = new OpenAI({
+      apiKey: process.env['OPENAI_API_KEY'],
+      ...toClientLimits(resolveProviderRequestLimits('llm')),
+    });
   }
   return _openai;
 }
 
-/** A client for an explicit key, or null to use the shared one that reads the environment. */
-function ownClient(apiKey: string | undefined, owner: string): OpenAI | null {
-  if (apiKey === undefined) return null;
-  if (apiKey.trim() === '') throw new RangeError(`${owner} apiKey must not be empty; omit it to read OPENAI_API_KEY`);
-  return new OpenAI({ apiKey });
+function toClientLimits(limits: { timeoutMs: number; maxRetries: number }): { timeout: number; maxRetries: number } {
+  return { timeout: limits.timeoutMs, maxRetries: limits.maxRetries };
+}
+
+/**
+ * A client for an explicit key or explicit limits, or null to use the shared one that reads
+ * the environment. The limits are resolved here, so a bad value fails the constructor.
+ */
+function ownClient(options: { readonly apiKey?: string } & ProviderRequestLimitOptions, owner: string): OpenAI | null {
+  const { apiKey } = options;
+  if (apiKey !== undefined && apiKey.trim() === '') {
+    throw new RangeError(`${owner} apiKey must not be empty; omit it to read OPENAI_API_KEY`);
+  }
+  const limits = resolveProviderRequestLimits('llm', options);
+  if (apiKey === undefined && options.timeoutMs === undefined && options.maxRetries === undefined) return null;
+  return new OpenAI({ apiKey: apiKey ?? process.env['OPENAI_API_KEY'], ...toClientLimits(limits) });
 }
 
 const DEFAULT_CHAT_MODEL = 'gpt-4o-mini';
@@ -94,7 +113,7 @@ function toOpenAIMessages(
 }
 
 /** Constructor options for {@link OpenAILLM}. */
-export interface OpenAILLMOptions {
+export interface OpenAILLMOptions extends ProviderRequestLimitOptions {
   /**
    * Sampling temperature sent on every call, in [0, 2]. Defaults to 0 so the same input yields
    * the same extraction and a recorded write can be replayed (#241). Without it the provider
@@ -118,7 +137,7 @@ export class OpenAILLM implements LLM {
       throw new RangeError(`OpenAILLM temperature must be a number in [0, 2], got ${String(options.temperature)}`);
     }
     this.#temperature = temperature;
-    this.#own = ownClient(options.apiKey, 'OpenAILLM');
+    this.#own = ownClient(options, 'OpenAILLM');
   }
 
   async generateResponse(

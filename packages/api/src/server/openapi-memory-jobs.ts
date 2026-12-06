@@ -14,6 +14,11 @@ const result=(status:number)=>({[status]:{description:status===202?'Durably acce
 export function registerMemoryJobPaths(registry:OpenAPIRegistry):void {
   registry.registerPath({method:'post',path:'/v1/memory-jobs',operationId:'submitMemoryJob',
     summary:'Accept durable extraction when memory jobs are enabled; requires memory:write.',
+    description:'The asynchronous route for high-volume writes. The 202 means the job is committed, not that its facts '+
+      'exist: a worker calls the extraction model later, and a recall finds the facts only after the job reaches '+
+      '`succeeded` (poll GET /v1/memory-jobs/{jobId}). Use POST /v1/remember when the caller needs to recall what it '+
+      'just wrote in the same turn. Mounted only when the server runs with memory jobs enabled '+
+      '(LOOPMEM_MEMORY_JOBS=true for `loopmem server`).',
     request:{headers:z.object({'Idempotency-Key':z.string().min(1).max(256)}),
       body:{required:true,content:{'application/json':{schema:MemoryJobInputSchema}}}},responses:result(202)});
   registry.registerPath({method:'get',path:'/v1/memory-jobs/{jobId}',operationId:'getMemoryJob',summary:'Read an authorized extraction job; requires memory:read.',

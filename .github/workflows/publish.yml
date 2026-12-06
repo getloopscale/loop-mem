@@ -164,7 +164,7 @@ jobs:
     # reusable in a private one: the develop publish of 31655b0 died that way while the engine was
     # private. The copy in getloopscale/.github served that period; it never gained FORGE_HOST, the
     # repository variable that moves delivery to the company forge, so this calls the original.
-    uses: getloopscale/loop-runtime/.github/workflows/build-publish.yml@5b79e14e1adff7fcd5a895aa00f9ceef3a9bb628 # develop
+    uses: getloopscale/loop-runtime/.github/workflows/build-publish.yml@6bff4d5c222bf979f1badf69f62236c35a33d047 # develop
     with:
       # Also the name of the ECR repository. The host reconciler pulls this name by default, so
       # changing it here without updating the reconciler leaves the host converging on the last
@@ -199,6 +199,12 @@ jobs:
       # GHCR publishes as before. The account id is never fixed in text.
       ecr_registry: ${{ vars.ECR_REGISTRY }}
       aws_role_arn: ${{ vars.AWS_IMAGE_PUBLISH_ROLE_ARN }}
+      # GET /v1/version reads these (Dockerfile, runtime stage). A branch build is named after its
+      # commit, as its image tag is; the build time is the commit's.
+      build_args: |
+        LOOPMEM_VERSION=${{ github.ref_type == 'tag' && github.ref_name || format('develop-{0}', github.sha) }}
+        LOOPMEM_GIT_SHA=${{ github.sha }}
+        LOOPMEM_BUILD_TIME=${{ github.event.head_commit.timestamp || 'unknown' }}
       # No `runner:` input: the reusable defaults to '["ubuntu-latest"]', the same runner as
       # every job in this repo, and repeating the default would only be a second copy to drift.
     # Only the company forge's registry credentials, enumerated. The reusable reads them when the

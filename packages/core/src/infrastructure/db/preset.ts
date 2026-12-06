@@ -158,8 +158,10 @@ export async function resolvePreset(config: CreateMemoryPresetConfig): Promise<D
   const clientOptions = config.openai ? { apiKey: config.openai } : {};
   const { OpenAIEmbedder } = await import('../embedders/openai.js');
   const { OpenAILLM } = await import('../llms/openai.js');
-  const pg = (await import('pg')).default;
-  const pool = new pg.Pool({ connectionString: config.postgres });
+  // The pool lives in the host's process: without the 'error' listener createPgPool adds,
+  // a Postgres restart would end the host application with an uncaught exception.
+  const { createPgPool } = await import('./pg-pool.js');
+  const pool = createPgPool({ connectionString: config.postgres, label: 'sdk' });
   return assemblePresetMemory({
     pool,
     embedder: new OpenAIEmbedder(clientOptions),

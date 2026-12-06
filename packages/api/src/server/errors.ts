@@ -46,6 +46,25 @@ export interface MappedErrorResponse {
   readonly body: ErrorEnvelope;
 }
 
+/**
+ * The model provider (embedder or LLM) rejected the server's credential with HTTP 401 or 403, so
+ * the server runs degraded: the routes that need the provider answer 503 with this cause until the
+ * provider accepts the credential again. The message names the HTTP status only, never the key or
+ * the provider's own message, which can echo the key.
+ */
+export class ProviderCredentialRejected extends Error {
+  override readonly name = 'ProviderCredentialRejected' as const;
+  readonly code = 'PROVIDER_CREDENTIAL_REJECTED' as const;
+
+  constructor(readonly providerStatus: 401 | 403) {
+    super(
+      `The model provider rejected the configured credential (HTTP ${String(providerStatus)}). ` +
+        'Operations that need the embedder or the LLM are unavailable until the credential is fixed.',
+    );
+    Object.setPrototypeOf(this, ProviderCredentialRejected.prototype);
+  }
+}
+
 const BEARER_TOKEN_PATTERN = /bearer\s+\S+/gi;
 
 export function redactSecrets(input: string): string {
@@ -65,6 +84,8 @@ function logSanitized(err: unknown): void {
 export function mapDomainErrorToResponse(err: unknown): MappedErrorResponse {
   if (err instanceof MemoryJobUnavailable) return { status: 409, body: { code: 'JOB_UNAVAILABLE', message: err.message } };
   if (err instanceof IdempotencyConflict) return { status: 409, body: { code: 'IDEMPOTENCY_CONFLICT', message: err.message } };
+  // Not logged per request: the server logs the rejection once, when the warm-up meets it.
+  if (err instanceof ProviderCredentialRejected) return { status: 503, body: { code: err.code, message: err.message } };
   // Log first so even mapped errors leave an audit trail; redaction is applied.
   logSanitized(err);
 

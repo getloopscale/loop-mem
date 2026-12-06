@@ -13,7 +13,7 @@
 import { rmSync } from 'node:fs';
 
 import { trace } from '@opentelemetry/api';
-import { PgMemoryEntityStore, PgMemoryGraphStore } from 'loopmem';
+import { createPgPool, PgMemoryEntityStore, PgMemoryGraphStore } from 'loopmem';
 import type { Embedder, LLM } from 'loopmem';
 import {
   assertEnvOrExit,
@@ -21,8 +21,8 @@ import {
   OPENAI_API_KEY_ENV_SPEC,
   PG_URI_ENV_SPEC,
   resolveEmbedderKind,
+  resolvePgPoolEnv,
 } from 'loopmem-agent-core';
-import { Pool } from 'pg';
 
 import { runReextract, type ReextractReport } from './engine.js';
 
@@ -92,7 +92,11 @@ export async function runReextractCli(opts: ReextractCliOptions): Promise<number
     process.exit(2);
   }
   if (opts.retireMechanism === true) {
-    const retirePool = new Pool({ connectionString: process.env['LOOPMEM_PG_URI'] });
+    const retirePool = createPgPool({
+      connectionString: process.env['LOOPMEM_PG_URI'] ?? '',
+      label: 'reextract-retire',
+      ...resolvePgPoolEnv(),
+    });
     try {
       const { retireMechanism } = await import('./retire.js');
       // /review F-arch-7/F-dom-obs-1/F-wire-1: wire the OTel tracer at the CLI
@@ -121,7 +125,11 @@ export async function runReextractCli(opts: ReextractCliOptions): Promise<number
     rmSync(CHECKPOINT_PATH, { force: true });
   }
 
-  const pool = new Pool({ connectionString: process.env['LOOPMEM_PG_URI'] });
+  const pool = createPgPool({
+    connectionString: process.env['LOOPMEM_PG_URI'] ?? '',
+    label: 'reextract',
+    ...resolvePgPoolEnv(),
+  });
   try {
     const { llm, embedder } = dryRun
       ? throwingProviders()

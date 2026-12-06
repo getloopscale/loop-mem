@@ -288,6 +288,20 @@
       "when": 1796012117837,
       "tag": "0040_api_key_prefix_width",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796012117838,
+      "tag": "0041_memories_search_tsv",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796012117839,
+      "tag": "0042_admin_role_grants",
+      "breakpoints": true
     }
   ]
 }

@@ -21,7 +21,7 @@
  */
 
 import type { VectorStoreResult } from '../dip/vector-store.js';
-import { InvalidScope, RerankerConflict } from '../errors.js';
+import { InvalidScope, PersonPartitionNotConfigured, RerankerConflict } from '../errors.js';
 import { lemmatizeForBm25 } from '../lemmatization.js';
 import { emitEvent } from '../memory-event.js';
 import type { MemoryItemWithScore } from '../memory-item.js';
@@ -38,6 +38,7 @@ import { withSpeakerAlias } from './speaker-alias.js';
 import { applyAdaptiveAssessStage } from './stages/adaptive-relax.js';
 import { assembleCandidates } from './stages/candidate-assembly.js';
 import { applyGraphExpansionStage } from './stages/graph-expansion.js';
+import { applyPersonPartitionStage, partitionPoolSize } from './stages/person-partition-stage.js';
 import { writeRecallTrace } from './stages/recall-trace.js';
 import { applyRerankStage } from './stages/rerank.js';
 import { makeRowToItem, scopeFromFilters } from './stages/row-mapping.js';
@@ -62,6 +63,9 @@ export async function runRetrievalPipeline(
   const tracer = deps.tracer;
   const topK = options?.topK ?? 20;
   const threshold = options?.threshold ?? 0.1;
+  const partition = options?.partitionByPerson === true;
+  // #338 — fail fast, before any I/O: a partition that cannot run must not degrade to plain top-K.
+  if (partition && deps.personPartitionStore === undefined) throw new PersonPartitionNotConfigured();
 
   emitEvent(tracer, 'extraction_started'); // reuse this event for "search started"; v0.2 may add dedicated names
   const queryTokens = lemmatizeForBm25(query);
@@ -71,7 +75,8 @@ export async function runRetrievalPipeline(
   const queryVector = await deps.embedder.embed(query);
 
   // Step 3: semantic over-fetch
-  const internalLimit = Math.max(topK * 4, 60);
+  // #338 — the partition ranks a pool of partitionPoolSize(topK), over-fetched as a recall of that size.
+  const internalLimit = Math.max((partition ? partitionPoolSize(topK) : topK) * 4, 60);
   const semanticResults = await deps.vectorStore.search(queryVector, internalLimit, filters);
 
   // Step 4 + 5: BM25 keyword search + sigmoid normalization
@@ -92,7 +97,9 @@ export async function runRetrievalPipeline(
   const candidateIds = new Set<string>();
   for (const r of semanticResults) candidateIds.add(r.id);
   if (bm25Results !== null) for (const r of bm25Results) candidateIds.add(r.id);
-  const entityBoostById = await computeEntityBoost(withSpeakerAlias(query), [...candidateIds], filters, deps);
+  const entityBoostById = await computeEntityBoost(withSpeakerAlias(query), [...candidateIds], filters, deps, {
+    creditUnlinked: options?.entityBoostUnlinked === true,
+  });
 
   // Step 7: combined score per candidate + normalization denominator (union of semantic + BM25).
   const { candidates, maxScore } = assembleCandidates(
@@ -185,7 +192,13 @@ export async function runRetrievalPipeline(
   // cross-encoder-reranker T2.2 / ADR D3 + M10 T3.1 — diversify, rerank, and the M10
   // scope-aware reweight are mutually exclusive post-threshold reranks of the same pool.
   // Fail-loud BEFORE any inference (Princípio 3 + Inquebrável Rule 8).
-  const postThresholdStages = [options?.rerank, options?.diversify, options?.scopes, options?.recencyCollapse].filter(
+  const postThresholdStages = [
+    options?.rerank,
+    options?.diversify,
+    options?.scopes,
+    options?.recencyCollapse,
+    partition ? true : undefined,
+  ].filter(
     (s) => s !== undefined,
   ).length;
   if (postThresholdStages > 1) {
@@ -292,6 +305,8 @@ export async function runRetrievalPipeline(
       }
     }
     top = selected.map((s) => ({ id: s.id, payload: s.payload, score: s.score }));
+  } else if (partition && deps.personPartitionStore !== undefined) {
+    top = await applyPersonPartitionStage(query, scored, candidates, filters, deps.personPartitionStore, topK, tracer);
   } else {
     // Step 9: sort + format top-K (v1.5 default path)
     top = scored.slice(0, topK);

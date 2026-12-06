@@ -46,7 +46,7 @@ hooks stay fast and dumb.
 | `hooks/loopscale-scrub.mjs` | Shared secret/PII deny-list + `scrub()` — the SAME scrub the migration tool uses (single source of truth). Applied client-side before every write. |
 | `hooks/merge-settings.mjs` | `mergeHooks(existing, additions)` — the load-bearing, tested settings.json merge (non-clobbering, idempotent). |
 | `hooks/loopscale-recall.mjs` | **SessionStart** — recalls the project's top-K memories, injects them via `hookSpecificOutput.additionalContext`. |
-| `hooks/loopscale-prompt-recall.mjs` | **UserPromptSubmit** (M14) — **per-prompt recall**: searches by the user's prompt (not the project name) on every message, scoped to the Principal `(workspace, user)` server-side. Closes the measured 79%-never-read gap. |
+| `hooks/loopscale-prompt-recall.mjs` | **UserPromptSubmit** (M14) — **per-prompt recall**: searches by the user's prompt (not the project name) on every message, scoped to the Principal `(workspace, user)` server-side. A distinct query per message reaches memories that the old once-per-session recall by project name never returned. The earlier "79% never read" figure counted internal search candidates as reads, so it is withdrawn. |
 | `hooks/loopscale-tool-context.mjs` | **PostToolUse** `Bash` (M14) — when a command fails (Traceback / panic / error), recalls the memory of that error (the last time you saw it). Skips `git commit/merge` and short output. |
 | `hooks/loopscale-block-memory-write.mjs` | **PreToolUse** `Write\|Edit` (M14) — blocks writes to `MEMORY.md` (invisible to recall) and redirects to `remember`. |
 | `hooks/loopscale-onboard.mjs` | **`/onboard` command** (M14) — idempotent import of this project's `CLAUDE.md` / `AGENTS.md` as profile memories (dedup by content hash). |

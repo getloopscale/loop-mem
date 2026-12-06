@@ -33,22 +33,41 @@
 import OpenAI from 'openai';
 
 import type { Embedder } from '../../domain/dip/embedder.js';
+import {
+  resolveProviderRequestLimits,
+  type ProviderRequestLimitOptions,
+} from '../provider-request-limits.js';
+
 
 // Lazy singleton — instantiated on first call so build-time page-data
 // collection (which runs without runtime env) does not throw.
 let _openai: OpenAI | null = null;
 function client(): OpenAI {
   if (_openai === null) {
-    _openai = new OpenAI({ apiKey: process.env['OPENAI_API_KEY'] });
+    _openai = new OpenAI({
+      apiKey: process.env['OPENAI_API_KEY'],
+      ...toClientLimits(resolveProviderRequestLimits('embedding')),
+    });
   }
   return _openai;
 }
 
-/** A client for an explicit key, or null to use the shared one that reads the environment. */
-function ownClient(apiKey: string | undefined, owner: string): OpenAI | null {
-  if (apiKey === undefined) return null;
-  if (apiKey.trim() === '') throw new RangeError(`${owner} apiKey must not be empty; omit it to read OPENAI_API_KEY`);
-  return new OpenAI({ apiKey });
+function toClientLimits(limits: { timeoutMs: number; maxRetries: number }): { timeout: number; maxRetries: number } {
+  return { timeout: limits.timeoutMs, maxRetries: limits.maxRetries };
+}
+
+/**
+ * A client for an explicit key or explicit limits, or null to use the shared one that reads
+ * the environment. The limits are resolved here, so a bad value fails the constructor.
+ */
+function ownClient(options: { readonly apiKey?: string } & ProviderRequestLimitOptions, owner: string): OpenAI | null {
+  const { apiKey } = options;
+  if (apiKey !== undefined && apiKey.trim() === '') {
+    throw new RangeError(`${owner} apiKey must not be empty; omit it to read OPENAI_API_KEY`);
+  }
+  const limits = resolveProviderRequestLimits('embedding', options);
+  if (apiKey === undefined && options.timeoutMs === undefined && options.maxRetries === undefined) return null;
+  return new OpenAI({ apiKey: apiKey ?? process.env['OPENAI_API_KEY'], ...toClientLimits(limits) });
 }
 
 const EMBED_MODEL = 'text-embedding-3-small';
@@ -68,7 +87,7 @@ export function clampEmbedInput(text: string): string {
 }
 
 /** Constructor options for {@link OpenAIEmbedder}. */
-export interface OpenAIEmbedderOptions {
+export interface OpenAIEmbedderOptions extends ProviderRequestLimitOptions {
   /**
    * API key for this instance. Without it the client reads `OPENAI_API_KEY` from the environment.
    * The key is handed to the client and is never written to the process environment (#218).
@@ -80,7 +99,7 @@ export class OpenAIEmbedder implements Embedder {
   readonly #own: OpenAI | null;
 
   constructor(options: OpenAIEmbedderOptions = {}) {
-    this.#own = ownClient(options.apiKey, 'OpenAIEmbedder');
+    this.#own = ownClient(options, 'OpenAIEmbedder');
   }
 
   async embed(text: string): Promise<readonly number[]> {

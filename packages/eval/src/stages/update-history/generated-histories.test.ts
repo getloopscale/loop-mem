@@ -18,9 +18,11 @@ interface History {
 
 const TOP_K = 5;
 
-describe('the committed cut-off histories', () => {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const histories = JSON.parse(readFileSync(resolve(here, 'histories-cutoff.json'), 'utf8')) as History[];
+const here = dirname(fileURLToPath(import.meta.url));
+
+// Sets generated gold-first for pre-registered recall tests: cut-off (#323), both-people, partition and clause (#338).
+describe.each(['histories-cutoff.json', 'histories-both.json', 'histories-partition.json', 'histories-clause.json'])('the committed generated histories in %s', (file) => {
+  const histories = JSON.parse(readFileSync(resolve(here, file), 'utf8')) as History[];
 
   it('has sixteen histories, half in English and half in Portuguese', () => {
     expect(histories).toHaveLength(16);

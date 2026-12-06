@@ -22,6 +22,7 @@ import type { RoutingPolicyStore, RoutingAuditStore } from 'loopmem/contract';
 
 import type { AuthPool } from './auth/api-key-verifier.js';
 import { mapDomainErrorToResponse } from './errors.js';
+import type { ProviderFailureProbe } from './handlers/health.js';
 import type { OidcDiscoveryConfig } from './handlers/well-known.js';
 import { registerMiddleware } from './routes/register-middleware.js';
 import { registerRoutes } from './routes/register-routes.js';
@@ -87,6 +88,13 @@ export interface CreateServerOptions {
    * for callers that pre-warm before invoking `createServer`).
    */
   readonly readinessProbe?: () => boolean;
+  /**
+   * Optional probe of the model provider. While it returns a `ProviderCredentialRejected`,
+   * `GET /v1/health` answers 200 `degraded` with the cause (liveness: a restart cannot fix a
+   * rejected key) and `GET /v1/health/ready` answers 503 `provider_credential_rejected`. When
+   * omitted, neither route looks at the provider.
+   */
+  readonly providerFailureProbe?: ProviderFailureProbe;
   /**
    * T4.2 + ADR-0015 #4 — when supplied, exposes RFC 9728 metadata at
    * `/.well-known/oauth-protected-resource` so MCP clients can auto-discover

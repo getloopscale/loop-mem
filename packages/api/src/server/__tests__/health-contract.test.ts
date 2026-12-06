@@ -31,6 +31,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createApp } from '../app.js';
+import { ProviderCredentialRejected } from '../errors.js';
 
 /**
  * `dbProbe` signals failure by THROWING, not by returning false — `healthDbHandler` races it
@@ -94,5 +95,41 @@ describe('the canonical operational surface', () => {
     expect(paths, 'version is served but undocumented — the contract checker cannot see it').toContain(
       '/v1/version',
     );
+  });
+});
+
+describe('a model provider that rejects the credential', () => {
+  function degradedApp() {
+    return createApp({
+      memory: {} as never,
+      authVerifier: {} as never,
+      readinessProbe: () => false,
+      dbProbe: async () => undefined,
+      providerFailureProbe: () => new ProviderCredentialRejected(401),
+    });
+  }
+
+  it('keeps liveness at 200 and names the cause, so the orchestrator does not restart the process', async () => {
+    for (const path of ['/v1/health', '/v1/healthz']) {
+      const res = await degradedApp().request(path);
+      expect(res.status, `${path} must stay live: a restart cannot fix a rejected key`).toBe(200);
+      expect(await res.json()).toMatchObject({
+        status: 'degraded',
+        provider: { status: 'failed', reason: 'provider_credential_rejected' },
+      });
+    }
+  });
+
+  it('answers readiness with 503 provider_credential_rejected', async () => {
+    for (const path of ['/v1/health/ready', '/v1/healthz/ready']) {
+      const res = await degradedApp().request(path);
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({ status: 'unavailable', reason: 'provider_credential_rejected' });
+    }
+  });
+
+  it('leaves the database check to the database', async () => {
+    const res = await degradedApp().request('/v1/health/db');
+    expect(res.status).toBe(200);
   });
 });

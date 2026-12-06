@@ -84,6 +84,11 @@ export {
   type CrossWorkspaceScope,
 } from './workspace-scope.js';
 export { tenantScopedPool, describeScope } from './tenant-scoped-pool.js';
+export {
+  createPgPool,
+  PG_POOL_IDLE_CLIENT_ERROR_COUNTER_NAME,
+  type PgPoolOptions,
+} from './pg-pool.js';
 // The other half of the same guarantee: work that must span workspaces asserts
 // that it CAN, over a named policy, before it starts.
 export {

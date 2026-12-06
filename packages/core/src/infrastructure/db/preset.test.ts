@@ -39,7 +39,7 @@ const { runMigrations, pgvectorCtor, createLocalMemory, OpenAIEmbedderMock, Open
       return { kind: 'openai-llm' };
     }),
     PoolCtor: vi.fn(function () {
-      return { end: vi.fn(async () => undefined) };
+      return { end: vi.fn(async () => undefined), on: vi.fn() };
     }),
   }));
 vi.mock('./migrations-runner.js', () => ({ runMigrations }));
@@ -47,7 +47,7 @@ vi.mock('./pgvector-store.js', () => ({ PgvectorStore: pgvectorCtor }));
 vi.mock('./factory.js', () => ({ createLocalMemory }));
 vi.mock('../embedders/openai.js', () => ({ OpenAIEmbedder: OpenAIEmbedderMock }));
 vi.mock('../llms/openai.js', () => ({ OpenAILLM: OpenAILLMMock }));
-vi.mock('pg', () => ({ default: { Pool: PoolCtor } }));
+vi.mock('pg', () => ({ default: { Pool: PoolCtor }, Pool: PoolCtor }));
 
 function fakePool() {
   return { end: vi.fn(async () => undefined) } as unknown as Pool;

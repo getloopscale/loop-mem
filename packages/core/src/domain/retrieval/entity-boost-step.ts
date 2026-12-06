@@ -54,6 +54,18 @@ export interface EntityBoostDeps {
   readonly tracer?: Parameters<typeof emitEvent>[0];
 }
 
+/** Per-recall switches of this stage, taken from `RecallOptions`. */
+export interface EntityBoostOptions {
+  /**
+   * #242 — give a candidate with no entity link at all the single-match boost, but only when the
+   * question names an entity that boosts some other candidate. A missing link is unknown, not a
+   * mismatch: without this, a precise fact the write path left unlinked loses the whole boost to
+   * generic facts linked to the person the question names. A candidate linked only to entities
+   * the question does not name gets nothing, as before.
+   */
+  readonly creditUnlinked?: boolean;
+}
+
 /**
  * Returns the per-candidate entity boost, keyed by memory id. Candidates with no matched
  * entity are ABSENT from the map, which keeps `entityBoostById.size > 0` an honest
@@ -76,6 +88,7 @@ export async function computeEntityBoost(
   candidateIds: readonly string[],
   filters: Filters,
   deps: EntityBoostDeps,
+  options?: EntityBoostOptions,
 ): Promise<Map<string, number>> {
   const boostById = new Map<string, number>();
   const store = deps.entityBoostStore;
@@ -100,6 +113,17 @@ export async function computeEntityBoost(
     boostById.set(memoryId, entityBoost(numLinked));
   }
 
+  // #242 — credited only while the entity signal is active for this query, so a question that
+  // names nothing in the graph keeps the plain ranking.
+  let unlinkedCredited = 0;
+  if (options?.creditUnlinked === true && boostById.size > 0) {
+    for (const id of candidateIds) {
+      if (linkedKeys.has(id)) continue;
+      boostById.set(id, entityBoost(1));
+      unlinkedCredited += 1;
+    }
+  }
+
   // Liveness, not just failure. A `boosted` of 0 is a legitimate outcome (the query mentions
   // nothing in the graph), but a scope where it stays 0 across every recall is the dead
   // signal of #122 coming back — and that state throws nothing, so the catch above would
@@ -107,6 +131,7 @@ export async function computeEntityBoost(
   emitEvent(deps.tracer, 'entity_boost_applied', {
     candidates: candidateIds.length,
     boosted: boostById.size,
+    ...(options?.creditUnlinked === true ? { unlinked_credited: unlinkedCredited } : {}),
   });
   return boostById;
 }

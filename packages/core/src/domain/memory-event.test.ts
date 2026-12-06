@@ -8,8 +8,9 @@ import { MEMORY_EVENTS, emitEvent } from './memory-event.js';
 import type { MemoryEvent } from './memory-event.js';
 
 describe('MEMORY_EVENTS', () => {
-  test('has 90 values including evidence drop, downgrade, retry, message log, supersession and importance decisions', () => {
-    expect(MEMORY_EVENTS).toHaveLength(90);
+  test('has 91 values including evidence drop, downgrade, retry, message log, supersession, importance and partition decisions', () => {
+    expect(MEMORY_EVENTS).toHaveLength(91);
+    expect(MEMORY_EVENTS).toContain('recall_partitioned');
     expect(MEMORY_EVENTS).toContain('update_judged');
     expect(MEMORY_EVENTS).toContain('update_judge_failed');
     expect(MEMORY_EVENTS).toContain('memory_ended_on_arrival');

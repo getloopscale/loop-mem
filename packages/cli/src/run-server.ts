@@ -13,7 +13,9 @@ import { PgMemoryEvidenceStore, PgMemoryJobStore } from 'loopmem';
  * @see Plan loopmem-standalone-p0 § T2.3 + ADR D8 + EC-31/32/33 + EC-47
  */
 import {
+  createPgPool,
   runMigrations,
+  measureRequestPosture,
   PgMemoryEntityStore,
   PgMemoryGraphStore,
   PgUsageCounterStore,
@@ -37,6 +39,7 @@ import {
   resolveEmbedderKind,
   resolveRecallTraceEnabled,
   resolveRecallTraceMaxAgeSeconds,
+  resolvePgPoolEnv,
   OPENAI_API_KEY_ENV_SPEC,
   PG_URI_ENV_SPEC,
   wireMemoryFromPool,
@@ -46,14 +49,26 @@ import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
-import { createServer, parseRequireCredentialEnv } from 'loopmem-api';
-import { Pool } from 'pg';
+import {
+  createPostgresMembersRepository,
+  createServer,
+  parseRequireCredentialEnv,
+  ProviderCredentialRejected,
+} from 'loopmem-api';
+import type { Pool } from 'pg';
 
+import { openAdminApiPool } from './admin-api-pool.js';
+import { resolveAdminPgUri } from './resolve-admin-pg-uri.js';
 import { resolveMigratePgUri } from './resolve-migrate-pg-uri.js';
 import { resolvePgUri } from './resolve-pg-uri.js';
 import { resolveWorkerPgUri } from './resolve-worker-pg-uri.js';
 import { installServerLifecycle, type ServerListenerLike } from './server-lifecycle.js';
 import { assertDistNotStale } from './stale-dist-guard.js';
+import { startWarm } from './warm-retry.js';
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 // fix-cycle-2 hotfix M2: LOCAL_EMBEDDER_DIM imported from agent-tools-memory.ts
 // (single source of truth — was triplicated across CLI factory + 2 runners).
@@ -150,14 +165,11 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   //
   // Absent configuration is worse than a wrong value: a wrong one is visible in a
   // diff and arguable, an absent one is invisible and inherited from whatever the
-  // library ships next.
-  const rawPool = new Pool({
-    connectionString: pgUri,
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 5_000,
-    maxLifetimeSeconds: 3_600,
-  });
+  // library ships next. `createPgPool` declares them, takes `max`, the idle timeout and
+  // `statement_timeout` from LOOPMEM_PG_* (resolvePgPoolEnv), and registers the 'error'
+  // listener without which a Postgres restart killed this process.
+  const poolEnv = resolvePgPoolEnv();
+  const rawPool = createPgPool({ connectionString: pgUri, label: 'request', ...poolEnv });
   const pool = tenantScopedPool(rawPool);
 
   // A PRÉ-CONDIÇÃO DE TUDO, medida antes de bindar a porta.
@@ -199,10 +211,12 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // BYPASSRLS, não o dono comum).
   const migrateUri = resolveMigratePgUri() ?? process.env['LOOPMEM_MIGRATE_PG_URI'] ?? pgUri;
   if (!shouldSkipMigrations()) {
+    // A statement timeout on the request pool would also cut an index build short, so the
+    // migrations get their own pool whenever one is configured.
     const migratePool =
-      migrateUri === pgUri
+      migrateUri === pgUri && poolEnv.statementTimeoutMs === undefined
         ? rawPool
-        : new Pool({ connectionString: migrateUri, max: 2, connectionTimeoutMillis: 5_000 });
+        : createPgPool({ connectionString: migrateUri, label: 'migrate', max: 2 });
     try {
       await runMigrations(migratePool, { embeddingDim: embedderDim });
     } catch (err) {
@@ -240,7 +254,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // the warm Promise — preserves the EC-33 readiness-Proxy lifecycle exactly
   // (memory assignment happens at the same `await` point; flag flip
   // unchanged).
-  const warmPromise = (async () => {
+  const warm = async (): Promise<void> => {
     memory = await wireMemoryFromPool(pool);
     // A confirmação, e não a esperança: se algo entregou aos stores um pool CRU
     // em vez do escopado, o modo de escrita teria caído para single-tenant e
@@ -249,7 +263,46 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     // boot, que é onde um erro de fiação custa segundos em vez de meses.
     requireStrictWorkspaceWrites();
     isReady = true;
-  })();
+  };
+  // A wiring error ends the process with exit 1. A provider error (429, 5xx, no connection) keeps
+  // the process up and not ready, and the warm is tried again with backoff: the provider is outside
+  // this service, and exiting on it took /v1/health and /v1/version down with it (#346).
+  //
+  // A provider that rejects the credential (401, 403) leaves the server DEGRADED instead of ending
+  // it (#328): a restart reads the same key and gets the same answer, so exiting only made a crash
+  // loop that hid the cause. Liveness stays 200 with the cause, readiness and the memory verbs
+  // answer 503 PROVIDER_CREDENTIAL_REJECTED, and the warm keeps re-checking on the same schedule,
+  // so a key the provider accepts again (re-enabled, or granted the model) recovers without a
+  // restart. A NEW key in the environment still needs a restart: the process reads it once.
+  // The provider's message is never logged here, because OpenAI echoes the key in it.
+  let providerFailure: ProviderCredentialRejected | undefined;
+  const firstWarmAttempt = startWarm(warm, {
+    onRetry: (err, delayMs) => {
+      providerFailure = undefined;
+      process.stderr.write(
+        `loopmem server: provider unavailable while warming the Memory factory (${errorMessage(err)}); retrying in ${String(Math.round(delayMs / 1000))}s\n`,
+      );
+    },
+    onCredentialRejected: (status, _err, delayMs) => {
+      const firstRejection = providerFailure === undefined;
+      providerFailure = new ProviderCredentialRejected(status);
+      if (!firstRejection) return;
+      process.stderr.write(
+        `loopmem server: error: the model provider rejected the credential (HTTP ${String(status)}). ` +
+          'Serving degraded: remember, recall, forget and reflect answer 503 PROVIDER_CREDENTIAL_REJECTED ' +
+          'until the provider accepts it. Check OPENAI_API_KEY (LOOPMEM_EMBEDDING_API_KEY for a compatible ' +
+          `embedder). Re-checking in ${String(Math.round(delayMs / 1000))}s.\n`,
+      );
+    },
+    onFatal: (err) => {
+      process.stderr.write(`loopmem server: Memory factory failed to warm (${errorMessage(err)})\n`);
+      process.exit(1);
+    },
+    onReady: () => {
+      providerFailure = undefined;
+      process.stderr.write('loopmem server: Memory factory ready.\n');
+    },
+  });
 
   // dbProbe closure — thin (no timeout); healthDbHandler owns the 2s race.
   // Raw pool: a liveness probe has no workspace, and the scoped pool would
@@ -306,8 +359,33 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   //     which workspace the key belongs to.
   //   * The admin sub-app mounts ahead of bearerAuth by design (it resolves
   //     loopscale_live_* keys through its own lookup), so no scope is bound yet.
+  //
+  // With LOOPMEM_ADMIN_PG_URI set, the admin key API gets its own pool on
+  // `loopmem_admin` (migration 0042): it can mint keys and create the workspace a
+  // platform key targets, and it holds no privilege on memory data. The member
+  // routes share the repository the mint consults, and they serve ordinary
+  // workspace requests, so they stay on the request role either way.
+  let adminPool: Pool | undefined;
+  if (bootstrapToken !== undefined) {
+    try {
+      const opened = await openAdminApiPool({
+        adminUri: resolveAdminPgUri() ?? process.env['LOOPMEM_ADMIN_PG_URI'],
+        requestPool: rawPool,
+        createPool: (connectionString) => createPgPool({ connectionString, label: 'admin', max: 4 }),
+        measure: measureRequestPosture,
+      });
+      if (opened.role !== undefined) {
+        adminPool = opened.pool;
+        process.stderr.write(`loopmem server: admin key API runs as "${opened.role}".\n`);
+      }
+    } catch (err) {
+      process.stderr.write(`loopmem server: ${errorMessage(err)}\n`);
+      process.exit(1);
+      return;
+    }
+  }
   const adminApi = bootstrapToken !== undefined
-    ? { pool: rawPool, bootstrapToken }
+    ? { pool: adminPool ?? rawPool, bootstrapToken }
     : undefined;
   // When admin path active without OIDC, swap to ApiKeyAuthVerifier so
   // loopscale_live_* keys auth via SHA-256 lookup against loopscale_api_keys.
@@ -322,6 +400,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   const memoryShim = new Proxy({} as Memory, {
     get(_target, prop) {
       if (memory === undefined) {
+        if (providerFailure !== undefined) throw providerFailure;
         throw new Error(
           'Memory not ready: server is still warming up. Poll GET /v1/health until 200 before sending verb traffic.',
         );
@@ -338,9 +417,12 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     requireCredential: parseRequireCredentialEnv(process.env['LOOPMEM_REQUIRE_CREDENTIAL']),
     ...(authVerifier !== undefined ? { authVerifier } : {}),
     ...(oidcDiscovery !== undefined ? { oidcDiscovery } : {}),
-    ...(adminApi !== undefined ? { adminApi } : {}),
+    ...(adminApi !== undefined
+      ? { adminApi, membersRepository: createPostgresMembersRepository(rawPool) }
+      : {}),
     dbProbe,
     readinessProbe: () => isReady,
+    providerFailureProbe: () => providerFailure,
     // F-M1 (/review): wire the entities read port so GET /v1/scopes/:type/:id/entities
     // serves REAL extracted entities (not the attributed_to fallback) in production.
     // Shares the same pool the Memory factory uses; closes the slice's goal loop.
@@ -393,15 +475,9 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
       process.exit(1);
       return;
     }
-    workerPool = new Pool({
-      connectionString: workerUri,
-      // Small on purpose: one cron tick at a time. Same declared lifetime as the
-      // request pool — an inherited default is invisible, a wrong value is not.
-      max: 2,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
-      maxLifetimeSeconds: 3_600,
-    });
+    // Small on purpose: one cron tick at a time. No statement timeout: the retention
+    // DELETE is housekeeping that nobody waits on, and a backlog can make it long.
+    workerPool = createPgPool({ connectionString: workerUri, label: 'recall-trace-retention', max: 2 });
     try {
       const reach = await assertBackgroundPoolCrossWorkspace(workerPool, 'recall_traces');
       process.stderr.write(
@@ -433,19 +509,10 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     pool: rawPool,
     ...(retentionCron !== undefined ? { retentionCron } : {}),
     ...(workerPool !== undefined ? { workerPool } : {}),
+    ...(adminPool !== undefined ? { adminPool } : {}),
     shutdownTimeoutMs: SHUTDOWN_TIMEOUT_MS,
   });
 
-  // Let the warm Promise surface its rejection (if any) to the loop so the
-  // process exits non-zero on Memory bootstrap failure.
-  warmPromise.catch((err: unknown) => {
-    process.stderr.write(
-      `loopmem server: Memory factory failed to warm (${err instanceof Error ? err.message : String(err)})\n`,
-    );
-    process.exit(1);
-  });
-  // In tests (mocked factory resolves synchronously inside microtasks), the
-  // warm promise completes before this function returns — let runServer
-  // await it so the EC-33 test can deterministically observe both states.
-  await warmPromise.catch(() => undefined);
+  // runServer awaits only the first attempt, so tests observe both readiness states.
+  await firstWarmAttempt;
 }

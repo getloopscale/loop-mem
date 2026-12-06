@@ -25,6 +25,7 @@ import { emitEvent } from '../../domain/memory-event.js';
 import type { Filters } from '../../domain/scope.js';
 
 import { queryLinkedKeysForMemories } from './pg-linked-keys.js';
+import { queryNamedPeople } from './pg-named-people.js';
 import { runInTx, scopeIds } from './pg-tx.js';
 
 /** F-L7: DO UPDATE the no-op `name = entities.name` so the conflicting row's id is
@@ -307,6 +308,11 @@ export class PgMemoryEntityStore implements MemoryEntityStore {
       [memoryId, ids],
     );
     return inserted.rowCount ?? 0;
+  }
+
+  /** #338 — the people a recall query names; see {@link queryNamedPeople}. */
+  async namedPeople(params: { text: string; filters: Filters }): Promise<readonly string[]> {
+    return queryNamedPeople(this.pool, params);
   }
 
   async linkedKeysForMemories(params: {

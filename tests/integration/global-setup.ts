@@ -27,10 +27,10 @@ const MIGRATIONS_DIR = join(
 export const TEMPLATE_DB = 'loopmem_template';
 
 /**
- * The three roles the suite runs as, and the whole point of provisioning them
+ * The roles the suite runs as, and the whole point of provisioning them
  * HERE rather than per test file.
  *
- * Migrations 0029/0030/0032 are conditional: they create the cross-workspace
+ * Migrations 0029/0030/0032/0042 are conditional: they create the cross-workspace
  * policies and issue the grants ONLY if the role already exists. So the roles
  * have to exist BEFORE the template is migrated — then every `CREATE DATABASE …
  * TEMPLATE` clone inherits the grants for free, and no test file pays for them.
@@ -41,6 +41,7 @@ export const TEMPLATE_DB = 'loopmem_template';
  */
 export const APP_ROLE = 'loopmem_app';
 export const WORKER_ROLE = 'loopmem_worker';
+export const ADMIN_ROLE = 'loopmem_admin';
 /**
  * As MESMAS senhas do `dev/roles.sql`, de propósito.
  *
@@ -53,6 +54,7 @@ export const WORKER_ROLE = 'loopmem_worker';
  */
 export const APP_PASSWORD = 'loopmem_app';
 export const WORKER_PASSWORD = 'loopmem_worker';
+export const ADMIN_PASSWORD = 'loopmem_admin';
 
 /** Derive the admin (`/postgres`) URI from a database URI. */
 function adminUriFrom(uri: string): string {
@@ -95,7 +97,7 @@ async function applyMigrations(pool: pg.Pool): Promise<void> {
 }
 
 /**
- * Create (or re-password) the two non-superuser roles, idempotently.
+ * Create (or re-password) the three non-superuser roles, idempotently.
  *
  * `NOSUPERUSER NOBYPASSRLS` is not decoration — it is the entire property under
  * test. A role with either attribute ignores row level security completely, and
@@ -107,6 +109,7 @@ async function provisionRoles(adminUri: string): Promise<void> {
     for (const [role, password] of [
       [APP_ROLE, APP_PASSWORD],
       [WORKER_ROLE, WORKER_PASSWORD],
+      [ADMIN_ROLE, ADMIN_PASSWORD],
     ] as const) {
       // ALTER on the existing branch so the suite can log in even when the role
       // was created elsewhere (an older `dev/roles.sql`, a hand-made role). The

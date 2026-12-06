@@ -11,7 +11,7 @@
  * agent-tools entry points can share it:
  *
  *   - `createAgentToolsMemory()` (CLI verb handlers) — full lifecycle
- *     including assertEnvOrExit + new Pool + runMigrations + dispose closure.
+ *     including assertEnvOrExit + createPgPool + runMigrations + dispose closure.
  *   - `run-mcp-server.ts` — calls `wireMemoryFromPool(pool)` directly with
  *     its existing pool + migration lifecycle.
  *   - `run-server.ts` — calls `wireMemoryFromPool(pool)` INSIDE the EC-33
@@ -23,7 +23,7 @@
  *
  */
 
-import { createLocalMemory, runMigrations, SandboxedSkillExecutor } from 'loopmem';
+import { createLocalMemory, createPgPool, SandboxedSkillExecutor } from 'loopmem';
 import { PgvectorStore, PgRoutingAuditStore } from 'loopmem';
 import type { Embedder, Memory } from 'loopmem/contract';
 // NOTE: `LocalTransformerEmbedder` (@xenova/transformers) and `OpenAILLM` (openai)
@@ -32,8 +32,9 @@ import type { Embedder, Memory } from 'loopmem/contract';
 // this module — e.g. when `loopmem --help` loads the CLI router — does NOT pull
 // the heavy optional-dep graph. The deps load only when a Memory is actually
 // built (mcp / server / verb handlers at runtime).
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 
+import { resolvePgPoolEnv, runMigrationsOutsideStatementTimeout } from './pg-pool-env.js';
 // M4 governance — recall-trace env resolvers (dedicated SRP module).
 import {
   resolveRecallTraceEnabled,
@@ -277,9 +278,15 @@ export async function createAgentToolsMemory(): Promise<readonly [Memory, () => 
   // safe (assertEnvOrExit would have called process.exit otherwise).
   const pgUri = process.env['LOOPMEM_PG_URI']!;
 
-  const pool = new Pool({ connectionString: pgUri });
+  const poolEnv = resolvePgPoolEnv();
+  const pool = createPgPool({ connectionString: pgUri, label: 'cli', ...poolEnv });
   // Migration dim MUST match the selected embedder (local 384 / openai 1536).
-  await runMigrations(pool, { embeddingDim: embeddingDimForKind(resolveEmbedderKind()) });
+  await runMigrationsOutsideStatementTimeout(pool, {
+    connectionString: pgUri,
+    label: 'cli-migrate',
+    embeddingDim: embeddingDimForKind(resolveEmbedderKind()),
+    poolEnv,
+  });
 
   const memory = await wireMemoryFromPool(pool);
 

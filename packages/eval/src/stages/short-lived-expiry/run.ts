@@ -20,12 +20,16 @@ import { createLocalMemory, InMemoryVectorStore, MemoryStoreError } from 'loopme
 import { OpenAILLM } from 'loopmem/llms/openai';
 import { z } from 'zod';
 
+
 const FAMILIES = [
   'state-with-day-marker', 'state-without-marker', 'habit', 'ongoing-for-weeks',
   // Second set (`cases-undecided.json`): what someone told the person to do, and undecided statements.
   'reported-advice', 'dated-obligation', 'undecided-plan', 'undecided-about-today', 'undecided-about-the-moment',
   // Third set (`cases-weighing.json`): messages that should store nothing, beside undecided plans.
   'small-talk-or-question', 'general-musing',
+  // Fourth set (`cases-world-remark.json`): remarks about the world that should store nothing, beside
+  // tastes, a remark next to a fact about the person, and four families from the sets above.
+  'world-remark', 'personal-taste', 'remark-with-personal-fact',
 ] as const;
 const CaseSchema = z.object({ id: z.string().min(1), language: z.enum(['en', 'pt']), family: z.enum(FAMILIES), text: z.string().min(1) }).strict();
 type Case = z.infer<typeof CaseSchema>;
@@ -45,9 +49,11 @@ interface Row {
   readonly failed: boolean;
   readonly facts: number;
   readonly expiring: number;
+  /** The stored texts, for reading the run afterwards. */
+  readonly texts: readonly string[];
 }
 
-async function write(fixture: Case): Promise<{ facts: number; expiring: number }> {
+async function write(fixture: Case): Promise<{ facts: number; expiring: number; texts: readonly string[] }> {
   const memory = await createLocalMemory({
     vectorStore: new InMemoryVectorStore(),
     embedder: { embed: async () => [1, 0, 0], embedBatch: async (texts) => texts.map(() => [1, 0, 0]) },
@@ -57,7 +63,7 @@ async function write(fixture: Case): Promise<{ facts: number; expiring: number }
   });
   try {
     const items = await memory.user('short-lived-expiry').rememberMessages([{ role: 'user', content: fixture.text }], { strictExtraction: true });
-    return { facts: items.length, expiring: items.filter((item) => item.expiresAt !== undefined && item.expiresAt !== null).length };
+    return { facts: items.length, expiring: items.filter((item) => item.expiresAt !== undefined && item.expiresAt !== null).length, texts: items.map((item) => item.text) };
   } finally {
     await memory.dispose();
   }
@@ -72,7 +78,7 @@ for (let repetition = 0; repetition < REPETITIONS; repetition += 1) {
       const stored = await write(fixture).catch((error: unknown) => {
         if (!(error instanceof MemoryStoreError)) throw error;
         failed = true;
-        return { facts: 0, expiring: 0 };
+        return { facts: 0, expiring: 0, texts: [] };
       });
       rows.push({ id: fixture.id, family: fixture.family, language: fixture.language, repetition, failed, ...stored });
     }

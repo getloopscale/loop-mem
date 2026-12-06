@@ -17,9 +17,8 @@
  *
  * @see Plan loopmem-standalone-p0 § T2.4 + EC-35 + EC-36
  */
-import { runMigrations } from 'loopmem';
+import { createPgPool, runMigrations } from 'loopmem';
 import { embeddingDimForKind, resolveEmbedderKind } from 'loopmem-agent-core';
-import { Pool } from 'pg';
 
 
 export async function runMigrate(): Promise<void> {
@@ -32,7 +31,8 @@ export async function runMigrate(): Promise<void> {
     return;
   }
 
-  const pool = new Pool({ connectionString: pgUri });
+  // No statement timeout here: an index build on a large table may take minutes.
+  const pool = createPgPool({ connectionString: pgUri, label: 'migrate', max: 2 });
   try {
     // Embedder-aware (F-wire-1): the migration embedding dimension MUST match the
     // selected embedder (LOOPMEM_EMBEDDER: local 384 / openai 1536 / compatible configurable), so a

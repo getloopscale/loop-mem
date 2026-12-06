@@ -18,3 +18,4 @@ export * from './agent-tools-memory.js';
 export * from './oidc-cli-resolver.js';
 export * from './error-classifier.js';
 export * from './types.js';
+export * from './pg-pool-env.js';

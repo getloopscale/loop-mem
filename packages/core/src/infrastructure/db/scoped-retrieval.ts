@@ -18,6 +18,7 @@ import type { MemoryItemWithScore } from '../../domain/memory-item.js';
 import type { RecallOptions } from '../../domain/options.js';
 import { DEFAULT_WORKSPACE_ID } from '../../domain/principal.js';
 import { runRetrievalPipeline } from '../../domain/retrieval/pipeline.js';
+import type { RetrievalDeps } from '../../domain/retrieval/retrieval-deps.js';
 import type { Filters, Scope } from '../../domain/scope.js';
 
 import { resolveCacheTtl } from './cache-helpers.js';
@@ -91,13 +92,20 @@ function recallTraceDeps(
  */
 function entityBoostDeps(ctx: RetrievalContext): {
   entityBoostStore?: LocalMemoryConfig['memoryEntityStore'];
+  personPartitionStore?: RetrievalDeps['personPartitionStore'];
 } {
   const store = ctx.config.memoryEntityStore;
   if (store === undefined || ctx.config.entityBoost === false) return {};
   // The tenant anchor is NOT copied here: the pipeline already receives `filters`, which
   // carries it. A second carrier could disagree with the first, and the JOIN would then match
   // zero rows without throwing — a silently-zero boost, which is the #122 failure class.
-  return { entityBoostStore: store };
+  // #338 — the same graph serves the person partition when the store can name people.
+  const namedPeople = store.namedPeople?.bind(store);
+  if (namedPeople === undefined) return { entityBoostStore: store };
+  return {
+    entityBoostStore: store,
+    personPartitionStore: { namedPeople, linkedKeysForMemories: store.linkedKeysForMemories.bind(store) },
+  };
 }
 
 /**
@@ -150,6 +158,9 @@ export async function retrieveResults(
   // skip the reweight and a MISS would store the reweighted order under a scopes-blind key,
   // poisoning a later plain recall (breaking "default byte-identical"). It MUST bypass too.
   const cache = ctx.recallCacheStore;
+  // #342: diversify (MMR) reorders top-K the same way and bypasses too.
+  // #338: partitionByPerson reshapes top-K and is not in the cache key either, so it bypasses too.
+  // #242: entityBoostUnlinked changes the scores and is not in the cache key, so it bypasses too.
   // M22 / #141 (ADR D3): recencyCollapse re-orders/prunes the pool like scopes/rerank/
   // graphExpand and is NOT in the cache key, so it MUST bypass too (else a cached plain
   // result poisons a collapse request, and vice-versa).
@@ -158,9 +169,12 @@ export async function retrieveResults(
     options?.asOf === undefined &&
     options?.attributedTo === undefined &&
     options?.rerank === undefined &&
+    options?.diversify === undefined &&
     options?.graphExpand === undefined &&
     options?.scopes === undefined &&
     options?.recencyCollapse === undefined &&
+    options?.partitionByPerson !== true &&
+    options?.entityBoostUnlinked !== true &&
     ctx.config.retrievalPolicy === undefined;
 
   if (!cacheApplicable || cache === undefined) {

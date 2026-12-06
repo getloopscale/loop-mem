@@ -133,6 +133,7 @@ export {
   MemoryNotFound,
   MemoryStoreError,
   MissingScopeError,
+  PersonPartitionNotConfigured,
   ReflectionNotConfigured,
   MessageLogNotConfigured,
   RerankerConflict,
@@ -249,6 +250,11 @@ export { DEFAULT_ENTITY_TAXONOMY } from './ontology.js';
 export { linkEntities } from './extraction/entity-linking.js';
 export type { EntityLinkingDeps, LinkableItem } from './extraction/entity-linking.js';
 export { applyOntologyToEntities } from './extraction/pipeline-helpers.js';
+/**
+ * #242 — the entity key and the rule that decides whether a text names it, shared by the write
+ * path (which facts an entity is linked to) and recall (which entities a question names).
+ */
+export { entityKeysNamedIn, normalizeEntityKey } from './entity-key.js';
 
 /**
  * `EntityExtractor` DIP — sync, deterministic node extractor from text.
