@@ -313,7 +313,7 @@ describe('runRetrievalPipeline M10 scope-aware reweight', () => {
 describe('runRetrievalPipeline entity boost', () => {
   const boostCandidates: VectorStoreResult[] = [
     { id: 'm-linked', score: 0.8, payload: { text: 'sobre são paulo' } },
-    { id: 'm-plain', score: 0.8, payload: { text: 'sem entidade' } },
+    { id: 'm-plain', score: 0.8, payload: { text: 'sobre o rio' } },
   ];
 
   function boostStore(linked: Record<string, string[]>) {
@@ -327,7 +327,9 @@ describe('runRetrievalPipeline entity boost', () => {
     const deps: RetrievalDeps = {
       vectorStore: vectorStoreReturning(boostCandidates),
       embedder,
-      entityBoostStore: boostStore({ 'm-linked': ['são_paulo'] }),
+      // m-plain is linked to an entity the query does not name, so no boost reaches it, not even
+      // the credit an unlinked candidate gets by default (#242).
+      entityBoostStore: boostStore({ 'm-linked': ['são_paulo'], 'm-plain': ['rio_de_janeiro'] }),
     };
 
     const results = await runRetrievalPipeline('moro em São Paulo', FILTERS, deps, {

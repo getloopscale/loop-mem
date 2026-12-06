@@ -207,3 +207,17 @@ The full run went once on the company forge (run 1615, workspace at `6774486b`),
 | all scored | 160 | 0.738 to 0.883 | 136 to 151 | 15 and 0 |
 
 No target moved down in any group. As written above, the option stays in the product, off by default. Turning it on by default needs the final measurement on LoCoMo and the owner's decision. This set now counts as seen.
+
+## LoCoMo measurement
+
+Run once on 2026-12-06, on the LoCoMo ingestion that was kept frozen for this purpose (`snap-research/locomo` at `3eb6f2c5`, 10 conversations, 1,540 scored questions, category 5 excluded). The replay stage reads the stored memories and asks every question in both arms with `topK: 30`, once per speaker scope; the replay code is outside the repository and ran on tag `v0.60.0`, after migrating a copy of the database to that version. No chat model ran. For each question, the rank is the best 1-based position of a memory whose source turn is an evidence turn of the question, over both speaker lists; MRR is the mean of 1/rank, 0 when no such memory is in the list.
+
+| Group | Questions | MRR, base to experimental | hit@10 wins and losses | hit@30 wins and losses |
+| --- | --- | --- | --- | --- |
+| all scored | 1,540 | 0.2667 to 0.2668 | 3 and 0 (two-sided sign test p = 0.25) | 1 and 0 |
+| multi-hop (1) | 282 | 0.425 to 0.425 | 0 and 0 | 0 and 0 |
+| temporal (2) | 321 | 0.277 to 0.278 | 1 and 0 | 0 and 0 |
+| open-domain (3) | 96 | 0.230 to 0.224 | 0 and 0 | 0 and 0 |
+| single-hop (4) | 841 | 0.214 to 0.214 | 2 and 0 | 1 and 0 |
+
+Eleven questions changed rank: four moved up (14 to 3, 22 to 3, absent to 6, 2 to 1) and seven moved down by one or two positions (16 to 18, 27 to 29 twice, 1 to 2 twice, 8 to 10, 8 to 9). The guards named above (overall MRR, overall and multi-hop hit@10, hit@30) did not drop, so the option is on by default from the release after 0.60.0, as the owner decided before the run. The gain on LoCoMo is small and not significant; the case for the change is the synthetic set, where unlinked answers were the defect under test. Multi-hop MRR fell by 0.00004 and open-domain MRR by 0.005; neither is a guard, and both are recorded here so a later measurement can watch them. The ingestion now counts as seen.

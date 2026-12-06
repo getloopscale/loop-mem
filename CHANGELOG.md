@@ -3,6 +3,10 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Changed
+
+- `RecallOptions.entityBoostUnlinked` is on by default. When the question names an entity that boosts some candidates, a candidate with no entity link at all gets the boost of one matched entity, so a precise fact the write path left unlinked no longer ranks below generic facts about the person the question names. On the pre-registered synthetic set, MRR of those answers rose from 0.356 to 0.820 with no loss elsewhere; on LoCoMo, overall MRR, overall and multi-hop hit@10 and hit@30 did not drop (`docs/research/entity-boost-unlinked-candidates.md`). Pass `entityBoostUnlinked: false` for the previous ranking; that call bypasses the recall cache. Recall results cached before the upgrade keep the previous ranking until their TTL ends (24 hours at most for a user scope). (#242)
+
 ### Fixed
 
 - The semantic recall cache no longer misses an entry it holds when other scopes have nearer entries. The lookup was served from the cache's table-wide HNSW index, which returns the nearest rows of the whole table before the scope filter runs; on a 100,000-row cache a 1000-row scope got the right entry for 96 to 98% of hits. It now reads the scope's rows (at most `maxSizePerScope`) and sorts them exactly: 100% of hits, with hit and miss p95 at 1 to 4 ms. (#192)
