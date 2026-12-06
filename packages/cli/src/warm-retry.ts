@@ -14,13 +14,25 @@ export const WARM_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000, 5_000, 15_
 const CONNECTION_ERROR_NAMES = new Set(['APIConnectionError', 'APIConnectionTimeoutError']);
 
 /**
+ * The error's `name` and the names of its classes. The SDK's error classes do not set `name`
+ * (it stays 'Error'), so the class chain is what identifies a connection failure or a timeout.
+ */
+function errorNames(err: Error): string[] {
+  const names = [err.name];
+  for (let proto: unknown = Object.getPrototypeOf(err); proto !== null && proto !== Error.prototype; proto = Object.getPrototypeOf(proto)) {
+    names.push((proto as { constructor: { name: string } }).constructor.name);
+  }
+  return names;
+}
+
+/**
  * True when the error came from the provider and may clear by itself: HTTP 408, 429 or 5xx, or a
- * failed connection. 400, 401, 403 and 404 mean the request or the key is wrong and are not
- * retried.
+ * failed or timed-out connection. 400, 401, 403 and 404 mean the request or the key is wrong and
+ * are not retried.
  */
 export function isTransientProviderError(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
-  if (CONNECTION_ERROR_NAMES.has(err.name)) return true;
+  if (errorNames(err).some((name) => CONNECTION_ERROR_NAMES.has(name))) return true;
   const status = (err as { status?: unknown }).status;
   if (typeof status !== 'number') return false;
   return status === 408 || status === 429 || (status >= 500 && status <= 599);

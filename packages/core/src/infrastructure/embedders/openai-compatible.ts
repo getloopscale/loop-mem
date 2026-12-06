@@ -9,6 +9,7 @@ import OpenAI from 'openai';
 
 import type { Embedder } from '../../domain/dip/embedder.js';
 import { EmbedderError } from '../../domain/errors.js';
+import { resolveProviderRequestLimits, type ProviderRequestLimitOptions } from '../provider-request-limits.js';
 
 const DEFAULT_MODEL = 'text-embedding-v4';
 const DEFAULT_BASE_URL = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1';
@@ -17,7 +18,7 @@ const MAX_INPUT_CHARS = 16_000;
 /** Model Studio text-embedding-v4 synchronous API accepts at most 10 inputs per call. */
 const MAX_BATCH_SIZE = 10;
 
-export interface OpenAICompatibleEmbedderOptions {
+export interface OpenAICompatibleEmbedderOptions extends ProviderRequestLimitOptions {
   readonly model?: string;
   readonly apiKey?: string;
   readonly baseUrl?: string;
@@ -58,7 +59,9 @@ export class OpenAICompatibleEmbedder implements Embedder {
     const configuredDimension = options.dimensions
       ?? (process.env['LOOPMEM_EMBEDDING_DIM'] === undefined ? DEFAULT_DIMENSIONS : Number(process.env['LOOPMEM_EMBEDDING_DIM']));
     this.dimensions = positiveDimension(configuredDimension);
-    this.client = options.client ?? new OpenAI({ apiKey, baseURL: baseUrl });
+    const limits = resolveProviderRequestLimits('embedding', options);
+    this.client =
+      options.client ?? new OpenAI({ apiKey, baseURL: baseUrl, timeout: limits.timeoutMs, maxRetries: limits.maxRetries });
   }
 
   async embed(text: string): Promise<readonly number[]> {
