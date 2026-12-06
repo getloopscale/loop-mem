@@ -141,6 +141,26 @@ export interface RecallOptions {
   readonly partitionByPerson?: boolean;
 
   /**
+   * #242 — count a missing entity link as unknown instead of as a mismatch. The entity boost
+   * rewards every candidate linked to an entity the question names. When that entity is the
+   * person most of the scope is about, a precise fact the write path left with no entity link
+   * at all ranks below generic facts linked to that person, whatever its semantic score.
+   *
+   * When `true`, and only when the question names an entity that boosts at least one candidate,
+   * a candidate with no entity link gets the boost of a single matched entity. A candidate linked
+   * only to entities the question does not name still gets nothing, so facts about another
+   * person stay below. A question that names nothing in the graph is ranked as without it.
+   *
+   * Not measured yet: a pre-registered comparison against the default ranking decides whether it
+   * stays (`docs/research/entity-boost-unlinked-candidates.md`). Without an entity store, or with
+   * `entityBoost: false`, there is no boost to extend and the option changes nothing.
+   *
+   * Default (undefined or `false`) is byte-identical to a recall without it. Setting it bypasses
+   * the recall cache, whose key does not encode it.
+   */
+  readonly entityBoostUnlinked?: boolean;
+
+  /**
    * M10 (scope-aware recall) — Princípio 1 (relevance is a continuous score over orthogonal
    * signals). When set, retrieval applies a DETERMINISTIC scope-aware reweight AFTER score
    * combine + threshold + BEFORE topK: a SESSION-origin row (`session_id` set) is boosted by
