@@ -282,6 +282,8 @@ curl -X POST $BASE/v1/admin/keys \
 
 > **Admin key management is deployment-level.** The `/v1/admin/keys/*` endpoints (gated by the `memory:admin` scope) manage keys at the deployment level; per-workspace member administration is the `/v1/members` surface above. Treat `memory:admin` as a deployment-operator privilege. The MCP transport currently binds the `default` workspace; per-workspace MCP is a tracked follow-up.
 
+> **A database role for the admin API.** Set `LOOPMEM_ADMIN_PG_URI` to a connection authenticated as `loopmem_admin` and `/v1/admin/keys/*` runs on it instead of `LOOPMEM_PG_URI`. That role can mint keys and create the workspace a platform key targets, and it has no privilege on memory data. Unset, the admin API stays on the request connection. The server refuses to start when `LOOPMEM_ADMIN_PG_URI` is a superuser or a `BYPASSRLS` role. How to create and grant the role: [`docs/security/database-roles.md`](docs/security/database-roles.md).
+
 ## Agent loops via MCP
 
 Works with [Claude Code](https://claude.ai/claude-code), Claude Desktop, Cursor, and any [MCP](https://modelcontextprotocol.io)-compatible agent. The MCP server wires the **real** providers (`LocalTransformerEmbedder` + `OpenAILLM`) — there are **no stubs in production path**, so `OPENAI_API_KEY` is required at boot.

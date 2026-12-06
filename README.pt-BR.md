@@ -279,6 +279,8 @@ curl -X POST $BASE/v1/admin/keys \
 
 > **A gestão de chaves de admin é de nível de deploy.** Os endpoints `/v1/admin/keys/*` (com gate no scope `memory:admin`) gerenciam chaves no nível do deploy; a administração de membros por workspace é a superfície `/v1/members` acima. Trate `memory:admin` como privilégio de operador do deploy. O transporte MCP hoje vincula o workspace `default`; MCP por workspace é um follow-up rastreado.
 
+> **Um papel de banco para a API de admin.** Com `LOOPMEM_ADMIN_PG_URI` apontando para uma conexão autenticada como `loopmem_admin`, os endpoints `/v1/admin/keys/*` passam a rodar nela em vez de `LOOPMEM_PG_URI`. Esse papel emite chaves e cria o workspace que uma chave de plataforma aponta, e não tem privilégio nenhum sobre dados de memória. Sem a variável, a API de admin continua na conexão de requisição. O servidor recusa subir quando `LOOPMEM_ADMIN_PG_URI` é superusuário ou papel com `BYPASSRLS`. Como criar o papel e conceder os privilégios: [`docs/security/database-roles.md`](docs/security/database-roles.md).
+
 ## Loops de agente via MCP
 
 Funciona com [Claude Code](https://claude.ai/claude-code), Claude Desktop, Cursor, e qualquer agente compatível com [MCP](https://modelcontextprotocol.io). O servidor MCP conecta os provedores **reais** (`LocalTransformerEmbedder` + `OpenAILLM`) — **não há stubs no caminho de produção**, então `OPENAI_API_KEY` é obrigatória no boot.
