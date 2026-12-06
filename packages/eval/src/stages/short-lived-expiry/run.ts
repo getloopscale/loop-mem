@@ -10,7 +10,8 @@
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (optional, e.g. a cost proxy),
  * OPENAI_CHAT_MODEL (default gpt-4o-mini), SHORT_LIVED_EXPIRY_OUTPUT (report path),
- * SHORT_LIVED_EXPIRY_CASES (file name in this directory, default cases.json).
+ * SHORT_LIVED_EXPIRY_CASES (file name in this directory, default cases.json),
+ * EVAL_WORLD_REMARK_CHECK (`on` turns on the world remark check experiment; default off).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -20,17 +21,23 @@ import { createLocalMemory, InMemoryVectorStore, MemoryStoreError } from 'loopme
 import { OpenAILLM } from 'loopmem/llms/openai';
 import { z } from 'zod';
 
+import { parseSwitch } from '../world-remark-check/verdict.js';
+
 const FAMILIES = [
   'state-with-day-marker', 'state-without-marker', 'habit', 'ongoing-for-weeks',
   // Second set (`cases-undecided.json`): what someone told the person to do, and undecided statements.
   'reported-advice', 'dated-obligation', 'undecided-plan', 'undecided-about-today', 'undecided-about-the-moment',
   // Third set (`cases-weighing.json`): messages that should store nothing, beside undecided plans.
   'small-talk-or-question', 'general-musing',
+  // Fourth set (`cases-world-remark.json`): remarks about the world that should store nothing, beside
+  // tastes, a remark next to a fact about the person, and four families from the sets above.
+  'world-remark', 'personal-taste', 'remark-with-personal-fact',
 ] as const;
 const CaseSchema = z.object({ id: z.string().min(1), language: z.enum(['en', 'pt']), family: z.enum(FAMILIES), text: z.string().min(1) }).strict();
 type Case = z.infer<typeof CaseSchema>;
 
 const REPETITIONS = 3;
+const worldRemarkCheck = parseSwitch(process.env['EVAL_WORLD_REMARK_CHECK']);
 const CONCURRENCY = 6;
 const here = dirname(fileURLToPath(import.meta.url));
 const cases = z.array(CaseSchema).parse(JSON.parse(readFileSync(resolve(here, process.env['SHORT_LIVED_EXPIRY_CASES'] ?? 'cases.json'), 'utf8')));
@@ -45,19 +52,22 @@ interface Row {
   readonly failed: boolean;
   readonly facts: number;
   readonly expiring: number;
+  /** The stored texts, for reading the run afterwards. */
+  readonly texts: readonly string[];
 }
 
-async function write(fixture: Case): Promise<{ facts: number; expiring: number }> {
+async function write(fixture: Case): Promise<{ facts: number; expiring: number; texts: readonly string[] }> {
   const memory = await createLocalMemory({
     vectorStore: new InMemoryVectorStore(),
     embedder: { embed: async () => [1, 0, 0], embedBatch: async (texts) => texts.map(() => [1, 0, 0]) },
     llm: new OpenAILLM(),
     embeddingDim: 3,
     entityBoost: false,
+    ...(worldRemarkCheck ? { worldRemarkCheck: true } : {}),
   });
   try {
     const items = await memory.user('short-lived-expiry').rememberMessages([{ role: 'user', content: fixture.text }], { strictExtraction: true });
-    return { facts: items.length, expiring: items.filter((item) => item.expiresAt !== undefined && item.expiresAt !== null).length };
+    return { facts: items.length, expiring: items.filter((item) => item.expiresAt !== undefined && item.expiresAt !== null).length, texts: items.map((item) => item.text) };
   } finally {
     await memory.dispose();
   }
@@ -72,7 +82,7 @@ for (let repetition = 0; repetition < REPETITIONS; repetition += 1) {
       const stored = await write(fixture).catch((error: unknown) => {
         if (!(error instanceof MemoryStoreError)) throw error;
         failed = true;
-        return { facts: 0, expiring: 0 };
+        return { facts: 0, expiring: 0, texts: [] };
       });
       rows.push({ id: fixture.id, family: fixture.family, language: fixture.language, repetition, failed, ...stored });
     }
@@ -91,5 +101,5 @@ for (const row of rows) {
 }
 const output = resolve(process.env['SHORT_LIVED_EXPIRY_OUTPUT'] ?? resolve(here, '../../../../../benchmarks/results/short-lived-expiry.json'));
 mkdirSync(dirname(output), { recursive: true });
-writeFileSync(output, `${JSON.stringify({ model: process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini', repetitions: REPETITIONS, byFamily, rows }, null, 2)}\n`);
+writeFileSync(output, `${JSON.stringify({ model: process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini', repetitions: REPETITIONS, worldRemarkCheck, byFamily, rows }, null, 2)}\n`);
 console.log(JSON.stringify(byFamily));
