@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The image published from the company forge goes through the Trivy gate before it is pushed. The forge delivered the shared build's `trivy` and `sign` switches as `false` whatever this repository passed, so the scan was skipped; the build now takes them as text (getloopscale/loop-runtime#289).
 - `recall({ diversify })` no longer reads or writes the recall cache. The cache key does not encode the option, so with `recallCache` configured a diversified recall could get the plain ranking cached for the same query, and a plain recall could get a diversified one. (#342)
 
+### Security
+
+- The `loopmem` image runs on a distroless Node 22 base that ships OpenSSL 3.5.10 (CVE-2026-107494), and `mongoose`, which `natural` pulls in, resolves to 9.12.2 (CVE-2026-142596). Both were HIGH findings that stopped the image publication. (#357)
+
 ## [0.59.2] - 2026-12-01
 
 ### Fixed
