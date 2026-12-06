@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-06
+
 ### Added
 
 - `RecallOptions.partitionByPerson`: a question about the user and a named relative at once ("my dentist, and the dentist of my aunt Philippa") gets a share of top-K for each person the question names, plus the user when the question has a clause of its own about them. Without it the relative's facts fill the list, because the name boosts every one of them. On a fresh set of English and Portuguese questions, top-5 lists holding both values went from 11 to 117 of 144, with no loss on questions about one person. Other phrasings were not measured, so it is off by default. It needs the entity store: without one, or with `entityBoost: false`, it throws `PersonPartitionNotConfigured`. It bypasses the recall cache, cannot be combined with `diversify`, `rerank`, `scopes` or `recencyCollapse`, and emits `recall_partitioned`. `MemoryEntityStore` gains the optional `namedPeople` method that serves it. (#338)
@@ -18,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `GET /v1/version` reports the version, commit and build time of the image instead of `dev`; a develop build reports `develop-<sha>`. (#339)
 - `loopmem server`, `loopmem worker` and `loopmem mcp` keep running when Postgres closes an idle connection of their pool, as a restart, a failover or `pg_terminate_backend` does. No pool had an `'error'` listener, so node-postgres raised an uncaught exception and the process exited. The pool now drops the connection, logs `idle Postgres connection in pool "<name>" failed` on stderr, counts it in `loopmem.pg.pool.idle_client_errors` and opens a new connection on the next query. The pool that `createMemory({ postgres })` builds gets the same listener, so a restart no longer ends the host application. Every pool goes through the new `createPgPool`, which declares its bounds. (#190, #216)
 - The pools of the server, worker, MCP and CLI verbs read `LOOPMEM_PG_POOL_MAX` (default 10), `LOOPMEM_PG_IDLE_TIMEOUT_MS` (default 30000) and `LOOPMEM_PG_STATEMENT_TIMEOUT_MS` (default unset, no limit); an invalid value stops the boot with the variable named. The MCP stdio pool and the CLI pool used node-postgres defaults, and no pool had a statement timeout. The timeout goes to Postgres as a startup parameter, which PgBouncer refuses by default, so it stays opt-in; migrations never run under it. (#216)
 - Calls to an OpenAI-compatible provider give up after an explicit per-attempt timeout: 60 seconds for chat and 30 for embeddings, with 2 retries. The clients used the SDK default of 10 minutes per attempt, so a provider that accepted the connection and never answered held a remember, recall or reflect for up to half an hour. `OpenAILLM`, `OpenAIEmbedder` and `OpenAICompatibleEmbedder` take `timeoutMs` and `maxRetries`, and the server reads `LOOPMEM_LLM_TIMEOUT_MS`, `LOOPMEM_EMBEDDING_TIMEOUT_MS` and `LOOPMEM_PROVIDER_MAX_RETRIES`; an invalid value fails the constructor. The `loopmem server` warm-up now treats the SDK's connection and timeout errors as transient and retries them: it matched them by `name`, which the SDK leaves as `Error`, so an unreachable provider ended the process. (#199)
@@ -36,7 +39,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- `GET /v1/version` reports the version, commit and build time of the image instead of `dev`; a develop build reports `develop-<sha>`. (#339)
 - The REST rate limit tells anonymous clients apart again. Without a token or an `x-real-ip` header the limiter looked for the peer address under a request key the Node adapter never sets, so every such client shared one bucket and one of them could use up the limit of all the others. It now reads the socket address.
 
 ### Security
