@@ -74,14 +74,33 @@ import { withSerializableTransactionAndRetry } from './serializable-tx.js';
  * re-introduces the EC-8 cache-poisoning bug.** Cross-references the
  * file-level JSDoc above + `pgvector-recall-cache-store.test.ts` T1.1-RED-9
  * + plan EC-8 absorption.
+ *
+ * The scope's rows are read first, through the `scope_key` btree, and sorted by exact
+ * distance. The MATERIALIZED CTE keeps the planner from serving the ORDER BY from the global
+ * HNSW index on `query_embedding`: an HNSW scan returns the `hnsw.ef_search` nearest rows of the
+ * whole table and filters by scope afterwards, so a scope whose entries sit behind nearer
+ * entries of other scopes missed a cached result it holds (#192; the planner picked that path
+ * for a 1000-row scope in a 100 000-row cache and returned the right entry in 94 to 98% of
+ * lookups, see docs/benchmarks/tenant-skew-ann.md). `set()` caps a scope at `maxSizePerScope`
+ * rows, so the exact sort reads at most that many. Only the id and the embedding are
+ * materialized; the result set (up to hundreds of KB, EC-12) is read for the winning row alone.
  */
-const GET_SQL = `SELECT result_set, threshold_used, (1 - (query_embedding <=> $2::vector)) AS similarity, created_at
-   FROM recall_cache
-  WHERE scope_key = $1
-    AND (1 - (query_embedding <=> $2::vector)) >= $3
-    AND (expires_at IS NULL OR expires_at > NOW())
-  ORDER BY query_embedding <=> $2::vector ASC
-  LIMIT 1`;
+const GET_SQL = `WITH scoped AS MATERIALIZED (
+    SELECT id, query_embedding
+      FROM recall_cache
+     WHERE scope_key = $1
+       AND (expires_at IS NULL OR expires_at > NOW())
+  ),
+  best AS (
+    SELECT id, (1 - (query_embedding <=> $2::vector)) AS similarity
+      FROM scoped
+     WHERE (1 - (query_embedding <=> $2::vector)) >= $3
+     ORDER BY query_embedding <=> $2::vector ASC
+     LIMIT 1
+  )
+  SELECT c.result_set, c.threshold_used, best.similarity, c.created_at
+    FROM best
+    JOIN recall_cache c ON c.id = best.id`;
 
 /** `set()` INSERT statement (capacity check runs separately inside the tx). */
 const INSERT_SQL = `INSERT INTO recall_cache
