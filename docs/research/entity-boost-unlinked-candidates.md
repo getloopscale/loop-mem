@@ -192,3 +192,18 @@ estimated spend past `COST_CAP_USD` (US$ 0.25 in the workflow).
 
 None. Any change made after this document is committed and before the measured run is listed
 here with its date and reason.
+
+## Result
+
+The full run went once on the company forge (run 1615, workspace at `6774486b`), three repetitions on `cases.json`, `text-embedding-3-small`, 2,523 texts embedded for about 0.0009 USD. All three repetitions passed every criterion, and the three reports are identical.
+
+| Group | Questions | MRR, base to experimental | hit@10, base to experimental | hit@10 wins and losses |
+| --- | --- | --- | --- | --- |
+| unlinked-owner | 50 | 0.356 to 0.820 | 26 to 41 | 15 and 0, one-sided sign test p = 0.00003 |
+| linked-owner | 50 | 0.960 to 0.960 | 50 to 50 | 0 and 0 |
+| linked-other | 30 | 1.000 to 1.000 | 30 to 30 | 0 and 0 |
+| two-fact | 30 | 0.744 to 0.744 | 30 to 30 | 0 and 0 |
+| control | 20 | identical lists in both arms | | |
+| all scored | 160 | 0.738 to 0.883 | 136 to 151 | 15 and 0 |
+
+No target moved down in any group. As written above, the option stays in the product, off by default. Turning it on by default needs the final measurement on LoCoMo and the owner's decision. This set now counts as seen.
