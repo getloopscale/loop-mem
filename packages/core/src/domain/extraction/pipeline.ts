@@ -53,7 +53,6 @@ import { restoreNamedSubject } from './subject-restore.js';
 import { judgeSupersessions } from './supersession.js';
 import { DEFAULT_CATEGORY_TAXONOMY, classifyCategorySource } from './taxonomy.js';
 import { recoverWeighedMatters } from './weighing-check.js';
-import { dropWorldRemarks } from './world-remark-check.js';
 
 function isExtractionParseError(error: unknown): boolean {
   return error instanceof SyntaxError
@@ -418,8 +417,6 @@ async function extractAndPersist(
   // M27 T2.1 — deterministic durable-fact backstop gate (infer:true only; audit per drop).
   const extractedCount = extracted.length;
   extracted = prepareExtractedEvidence(applyFactGate(extracted, tracer), messages, tracer);
-  // Experiment, off by default: a fact that only records a remark about the world is not stored (#311).
-  if (deps.worldRemarkCheck === true) extracted = [...await dropWorldRemarks(deps.llm, messages, extracted, tracer)];
   if (extracted.length < extractedCount && (llmEntities !== undefined || relations !== undefined)) {
     // Graph annotations come for the whole call. Keep only what a surviving fact names,
     // so a dropped draft cannot attach its entities or relations to a kept fact. With no

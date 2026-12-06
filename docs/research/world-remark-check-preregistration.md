@@ -141,3 +141,21 @@ void (V1), and the ledger in the artifact gives the real price for deciding the 
 - The stage writes each message alone, into an empty store, with no preceding turns. A remark inside
   a longer conversation is not measured.
 - Only `gpt-4o-mini` is measured.
+
+## Result
+
+Part A ran once on the company forge (run 1606, commit `3a7b29da`), `gpt-4o-mini`, three writes per case in each arm, no failed write in either arm.
+
+| Family | Base, writes that stored a fact | Arm, writes that stored a fact |
+| --- | --- | --- |
+| world-remark | 153 of 168 | 0 of 168 |
+| personal-taste | 84 of 84 | 78 of 84 |
+| remark-with-personal-fact | 84 of 84 | 73 of 84 |
+| state-without-marker | 84 of 84 | 84 of 84 |
+| habit | 84 of 84 | 84 of 84 |
+| ongoing-for-weeks | 84 of 84 | 84 of 84 |
+| undecided-plan | 72 of 84 | 72 of 84 |
+
+Verdict: fail. R, E1 and E2 hold, since the check removed every remark about the world. G1 fails twice, as personal-taste lost 6 writes and remark-with-personal-fact lost 11 against a limit of 2 each, and G2 fails with 17 lost against a limit of 4. The check cannot tell a remark about the world from a fact about the person's taste. Part B did not run, because Part A had to pass first.
+
+As written above, the check and its option left the code in the next commit. This set, the stage and the verdict code stay, and this set does not serve as confirmation for a later design.
