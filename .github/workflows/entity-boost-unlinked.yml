@@ -1,0 +1,118 @@
+# Pre-registered ranking comparison for the unlinked-candidate entity boost (#242).
+#
+# Runs packages/eval/src/stages/entity-boost-unlinked/run.ts against a real Postgres + pgvector and
+# the real OpenAI embeddings API. One run compares both arms (default recall and
+# `entityBoostUnlinked: true`) over the same stored memories and the same vectors, so the arms are
+# never split across runs. The hypothesis, the case set and the decision rule are fixed in
+# docs/research/entity-boost-unlinked-candidates.md; the report states the verdict.
+#
+# Cost: no chat model is called (the memory gets an LLM that rejects every call), so the chat cost
+# guard proxy of memory-quality.yml has nothing to cap here. Embeddings go straight to the API; the
+# stage estimates their spend before every call and stops before it would pass COST_CAP_USD. The
+# measured set needs about 44,000 characters per repetition, about US$ 0.001 for three repetitions
+# at the list price of text-embedding-3-small.
+#
+# Trigger: on demand only. Run `cases-smoke.json` first to check the plumbing; `cases.json` is the
+# pre-registered set and is meant to run once.
+name: entity-boost-unlinked
+
+on:
+  workflow_dispatch:
+    inputs:
+      case_file:
+        description: Case set (cases-smoke.json checks the plumbing; cases.json is the pre-registered measurement)
+        type: choice
+        options:
+          - cases-smoke.json
+          - cases.json
+        default: cases-smoke.json
+      repetitions:
+        description: Repetitions (the pre-registration fixes 3 for cases.json)
+        type: choice
+        options:
+          - '1'
+          - '3'
+        default: '3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entity-boost-unlinked-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: base vs entityBoostUnlinked ranking (pgvector + OpenAI embeddings)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18@sha256:c29f30688a9ad961691bdf0ec1650717cc132a5814619d80f80463d6e4c42e47
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: loopmem
+        ports:
+          - 5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      COST_CAP_USD: '0.25'
+      ENTITY_UNLINKED_CASES: ${{ github.event.inputs.case_file }}
+      ENTITY_UNLINKED_REPETITIONS: ${{ github.event.inputs.repetitions }}
+      REPORTS: ${{ github.workspace }}/entity-boost-unlinked
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Require the OpenAI key
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY secret is not set; the comparison cannot embed anything." >&2
+            exit 1
+          fi
+
+      - name: Resolve Postgres URI
+        run: echo "LOOPMEM_PG_URI=postgres://postgres:postgres@localhost:${{ job.services.postgres.ports['5432'] }}/loopmem" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.4.0
+        with:
+          version: 10.34.1
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build core
+        run: pnpm run build:core
+
+      - name: Check the case files and the decision rule
+        working-directory: packages/eval
+        run: npx vitest run --config vitest.config.ts src/stages/entity-boost-unlinked
+
+      - name: Compare the two arms
+        working-directory: packages/eval
+        env:
+          ENTITY_UNLINKED_OUT: ${{ env.REPORTS }}/report.json
+        run: npx tsx --tsconfig tsconfig.json src/stages/entity-boost-unlinked/run.ts
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: entity-boost-unlinked-report
+          path: entity-boost-unlinked/
+          if-no-files-found: warn
