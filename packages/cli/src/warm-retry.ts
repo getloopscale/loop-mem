@@ -2,7 +2,9 @@
  * Warming the Memory factory calls the embedding provider (the dimension probe in
  * `createLocalMemory`). A provider that is out of credit, rate limited or down is outside this
  * service and may recover by itself, so the server keeps running, stays not ready on
- * `/v1/health`, and tries again with backoff. Anything else that fails the warm is a wiring
+ * `/v1/health`, and tries again with backoff. A provider that rejects the credential (401, 403)
+ * is reported apart so the caller can serve degraded, and it is re-checked on the same schedule,
+ * because a restart would not change the answer. Anything else that fails the warm is a wiring
  * error (a raw pool handed to the stores, a missing extension, a bad config) and still ends the
  * process, because retrying cannot fix it.
  */
@@ -38,9 +40,21 @@ export function isTransientProviderError(err: unknown): boolean {
   return status === 408 || status === 429 || (status >= 500 && status <= 599);
 }
 
+/** The provider's HTTP status when it rejected the credential (401 or 403), otherwise undefined. */
+export function credentialRejectionStatus(err: unknown): 401 | 403 | undefined {
+  if (!(err instanceof Error)) return undefined;
+  const status = (err as { status?: unknown }).status;
+  return status === 401 || status === 403 ? status : undefined;
+}
+
 export interface StartWarmOptions {
   /** Called before each wait with the provider error and the wait in milliseconds. */
   readonly onRetry: (err: unknown, delayMs: number) => void;
+  /**
+   * Called before each wait when the provider rejected the credential (401 or 403). When it is
+   * absent, that rejection is fatal like any other configuration error.
+   */
+  readonly onCredentialRejected?: (status: 401 | 403, err: unknown, delayMs: number) => void;
   /** Called once with an error that retrying cannot fix. The caller decides how to end. */
   readonly onFatal: (err: unknown) => void;
   /** Called once when an attempt succeeds. */
@@ -64,6 +78,7 @@ export async function startWarm(warm: () => Promise<void>, options: StartWarmOpt
       await warm();
     } catch (err) {
       if (isTransientProviderError(err)) return err;
+      if (options.onCredentialRejected !== undefined && credentialRejectionStatus(err) !== undefined) return err;
       options.onFatal(err);
       return undefined;
     }
@@ -75,7 +90,12 @@ export async function startWarm(warm: () => Promise<void>, options: StartWarmOpt
     let pending: unknown = providerError;
     for (let i = 0; pending !== undefined; i++) {
       const delayMs = WARM_RETRY_DELAYS_MS[Math.min(i, WARM_RETRY_DELAYS_MS.length - 1)]!;
-      options.onRetry(pending, delayMs);
+      const rejected = credentialRejectionStatus(pending);
+      if (rejected !== undefined && options.onCredentialRejected !== undefined) {
+        options.onCredentialRejected(rejected, pending, delayMs);
+      } else {
+        options.onRetry(pending, delayMs);
+      }
       await sleep(delayMs);
       pending = await attempt();
     }

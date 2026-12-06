@@ -1,6 +1,6 @@
 import { APIConnectionError, APIConnectionTimeoutError } from 'openai';
 import { describe, expect, it, vi } from 'vitest';
-import { isTransientProviderError, startWarm, WARM_RETRY_DELAYS_MS } from '../warm-retry.js';
+import { credentialRejectionStatus, isTransientProviderError, startWarm, WARM_RETRY_DELAYS_MS } from '../warm-retry.js';
 
 /** The shape the openai SDK throws: an Error carrying the HTTP status. */
 function apiError(status: number, message = `${String(status)} provider error`): Error {
@@ -117,5 +117,46 @@ describe('startWarm', () => {
       WARM_RETRY_DELAYS_MS.at(-1),
       WARM_RETRY_DELAYS_MS.at(-1),
     ]);
+  });
+
+  it('reports a rejected credential as fatal when the caller does not handle it', async () => {
+    const rejected = apiError(401, '401 Incorrect API key provided');
+    const onFatal = vi.fn();
+    await startWarm(vi.fn().mockRejectedValue(rejected), { onRetry: vi.fn(), onFatal, sleep: noSleep });
+    expect(onFatal).toHaveBeenCalledWith(rejected);
+  });
+
+  it('reports a rejected credential apart and re-checks it until the provider accepts it', async () => {
+    const warm = vi
+      .fn()
+      .mockRejectedValueOnce(apiError(401))
+      .mockRejectedValueOnce(apiError(403))
+      .mockResolvedValueOnce(undefined);
+    const onRetry = vi.fn();
+    const onFatal = vi.fn();
+    const onCredentialRejected = vi.fn();
+    const onReady = vi.fn();
+
+    await startWarm(warm, { onRetry, onFatal, onCredentialRejected, onReady, sleep: noSleep });
+    await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+
+    expect(onCredentialRejected).toHaveBeenNthCalledWith(1, 401, expect.objectContaining({ status: 401 }), WARM_RETRY_DELAYS_MS[0]);
+    expect(onCredentialRejected).toHaveBeenNthCalledWith(2, 403, expect.objectContaining({ status: 403 }), WARM_RETRY_DELAYS_MS[1]);
+    expect(onRetry).not.toHaveBeenCalled();
+    expect(onFatal).not.toHaveBeenCalled();
+  });
+});
+
+describe('credentialRejectionStatus', () => {
+  it.each([401, 403] as const)('returns %i for a provider that rejected the credential', (status) => {
+    expect(credentialRejectionStatus(apiError(status))).toBe(status);
+  });
+
+  it.each([400, 404, 429, 500])('returns undefined for HTTP %i', (status) => {
+    expect(credentialRejectionStatus(apiError(status))).toBeUndefined();
+  });
+
+  it('returns undefined for an error without a status', () => {
+    expect(credentialRejectionStatus(new Error('boom'))).toBeUndefined();
   });
 });
