@@ -17,6 +17,7 @@ import type { Pool } from 'pg';
 
 import type { NearestNeighbor, NearestNeighborProvider } from '../../../domain/dip/eviction-policy.js';
 import type { Scope } from '../../../domain/scope.js';
+import { FILTERED_HNSW_SCAN_SETTINGS, withLocalSettingsForRead } from '../hnsw-iterative-scan.js';
 
 import { scopeColumn, scopeValue } from './scope-where.js';
 
@@ -50,9 +51,13 @@ export class PgNearestNeighborProvider implements NearestNeighborProvider {
       workspaceId !== undefined
         ? [memoryId, scopeValue(scope), workspaceId]
         : [memoryId, scopeValue(scope)];
-    const result = await this.pool.query<{ id: string; distance: number | string }>(
-      sql,
-      [...params],
+    // On a scope that holds a large share of the table the planner serves this ORDER BY from the
+    // global HNSW index, which filters by scope only after it returns its ef_search nearest rows.
+    // Rows of other scopes nearer than every row of this one then left nothing, and the memory
+    // read as fully isolated (#192). FILTERED_HNSW_SCAN_SETTINGS make the index keep walking, in
+    // distance order, until a row of the scope comes back.
+    const result = await withLocalSettingsForRead(this.pool, FILTERED_HNSW_SCAN_SETTINGS, (client) =>
+      client.query<{ id: string; distance: number | string }>(sql, [...params]),
     );
     const row = result.rows[0];
     if (row === undefined) {

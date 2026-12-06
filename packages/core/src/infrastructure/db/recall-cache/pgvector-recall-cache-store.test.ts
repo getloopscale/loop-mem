@@ -267,7 +267,7 @@ describe('PgvectorRecallCacheStore — SQL composition (mocked Pool)', () => {
   it('T1.1 (mock) — defaults applied when config absent (threshold=0.8, max=1000, TTL 4-tier)', async () => {
     let capturedThreshold: number | undefined;
     const pool = buildPool((sql, params) => {
-      if (sql.includes('SELECT result_set')) {
+      if (sql.includes('result_set') && sql.includes('<=>')) {
         capturedThreshold = params?.[2] as number;
       }
       return { rows: [] };

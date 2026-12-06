@@ -3,6 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Fixed
+
+- The semantic recall cache no longer misses an entry it holds when other scopes have nearer entries. The lookup was served from the cache's table-wide HNSW index, which returns the nearest rows of the whole table before the scope filter runs; on a 100,000-row cache a 1000-row scope got the right entry for 96 to 98% of hits. It now reads the scope's rows (at most `maxSizePerScope`) and sorts them exactly: 100% of hits, with hit and miss p95 at 1 to 4 ms. (#192)
+- The eviction pass no longer treats a memory as isolated, or picks the wrong neighbour, because rows of other scopes are nearer to it. The nearest-neighbour lookup now runs with pgvector's `hnsw.iterative_scan = strict_order` and `hnsw.ef_search = 100`, set for that transaction only; for a workspace holding 5% of the table the exact neighbour came back for 100% of memories, against 86% before. Requires pgvector 0.8 or later; the CI runs 0.8.7. (#192)
+
 ## [0.60.0] - 2026-12-06
 
 ### Added
