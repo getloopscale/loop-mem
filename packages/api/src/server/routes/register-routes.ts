@@ -29,7 +29,7 @@ import { entitiesHandler } from '../handlers/entities.js';
 import { episodesHandler } from '../handlers/episodes.js';
 import { forgetHandler } from '../handlers/forget.js';
 import { graphHandler } from '../handlers/graph.js';
-import { healthDbHandler, healthHandler } from '../handlers/health.js';
+import { healthDbHandler, healthHandler, healthReadyHandler } from '../handlers/health.js';
 import {
   addMemberHandler,
   listMembersHandler,
@@ -74,8 +74,8 @@ const ADMIN_SUBJECT = 'self';
 // EC-19). `/v1/healthz` + `/v1/healthz/ready` are M6 T1.1 aliases of the
 // existing health pair; `/v1/version` reports build provenance.
 function registerAuthExemptRoutes(app: OpenAPIHono, options: CreateServerOptions): void {
-  const { dbProbe, readinessProbe, oidcDiscovery } = options;
-  app.get('/v1/health', (c) => healthHandler(c, readinessProbe));
+  const { dbProbe, readinessProbe, providerFailureProbe, oidcDiscovery } = options;
+  app.get('/v1/health', (c) => healthHandler(c, readinessProbe, providerFailureProbe));
   app.get('/v1/health/db', (c) => healthDbHandler(c, dbProbe));
   // B-118 — `/v1/health/ready` is the ecosystem's canonical readiness name (contract D5), and it
   // was the one shape NOT served here. Before this it fell through to the authenticated surface
@@ -85,11 +85,14 @@ function registerAuthExemptRoutes(app: OpenAPIHono, options: CreateServerOptions
   // It answers from `dbProbe`, not `readinessProbe`: pointing the canonical readiness name at the
   // liveness handler would give the ecosystem a route that says "ready" whenever the process is
   // up, which is the failure D5 exists to remove wearing the right name.
-  app.get('/v1/health/ready', (c) => healthDbHandler(c, dbProbe));
+  //
+  // It also answers 503 while the model provider rejects the credential (#328): liveness stays
+  // 200 in that state, so readiness is where "cannot remember or recall" shows.
+  app.get('/v1/health/ready', (c) => healthReadyHandler(c, dbProbe, providerFailureProbe));
   // The M6 T1.1 aliases. Kept: they have callers, and the contract's migration is additive —
   // removal is its own item after a deprecation deadline.
-  app.get('/v1/healthz', (c) => healthHandler(c, readinessProbe));
-  app.get('/v1/healthz/ready', (c) => healthDbHandler(c, dbProbe));
+  app.get('/v1/healthz', (c) => healthHandler(c, readinessProbe, providerFailureProbe));
+  app.get('/v1/healthz/ready', (c) => healthReadyHandler(c, dbProbe, providerFailureProbe));
   app.get('/v1/version', versionHandler);
   app.get(
     '/.well-known/oauth-protected-resource',

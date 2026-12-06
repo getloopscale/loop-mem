@@ -48,7 +48,7 @@ import { ApiKeyAuthVerifier } from 'loopmem-api';
 import { BearerAuthVerifier, readApiKey } from 'loopmem-api';
 import { createOauth4webapiIntrospect } from 'loopmem-api';
 import { OidcAuthVerifier } from 'loopmem-api';
-import { createServer, parseRequireCredentialEnv } from 'loopmem-api';
+import { createServer, parseRequireCredentialEnv, ProviderCredentialRejected } from 'loopmem-api';
 import type { Pool } from 'pg';
 
 import { resolveMigratePgUri } from './resolve-migrate-pg-uri.js';
@@ -259,10 +259,31 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   // A wiring error ends the process with exit 1. A provider error (429, 5xx, no connection) keeps
   // the process up and not ready, and the warm is tried again with backoff: the provider is outside
   // this service, and exiting on it took /v1/health and /v1/version down with it (#346).
+  //
+  // A provider that rejects the credential (401, 403) leaves the server DEGRADED instead of ending
+  // it (#328): a restart reads the same key and gets the same answer, so exiting only made a crash
+  // loop that hid the cause. Liveness stays 200 with the cause, readiness and the memory verbs
+  // answer 503 PROVIDER_CREDENTIAL_REJECTED, and the warm keeps re-checking on the same schedule,
+  // so a key the provider accepts again (re-enabled, or granted the model) recovers without a
+  // restart. A NEW key in the environment still needs a restart: the process reads it once.
+  // The provider's message is never logged here, because OpenAI echoes the key in it.
+  let providerFailure: ProviderCredentialRejected | undefined;
   const firstWarmAttempt = startWarm(warm, {
     onRetry: (err, delayMs) => {
+      providerFailure = undefined;
       process.stderr.write(
         `loopmem server: provider unavailable while warming the Memory factory (${errorMessage(err)}); retrying in ${String(Math.round(delayMs / 1000))}s\n`,
+      );
+    },
+    onCredentialRejected: (status, _err, delayMs) => {
+      const firstRejection = providerFailure === undefined;
+      providerFailure = new ProviderCredentialRejected(status);
+      if (!firstRejection) return;
+      process.stderr.write(
+        `loopmem server: error: the model provider rejected the credential (HTTP ${String(status)}). ` +
+          'Serving degraded: remember, recall, forget and reflect answer 503 PROVIDER_CREDENTIAL_REJECTED ' +
+          'until the provider accepts it. Check OPENAI_API_KEY (LOOPMEM_EMBEDDING_API_KEY for a compatible ' +
+          `embedder). Re-checking in ${String(Math.round(delayMs / 1000))}s.\n`,
       );
     },
     onFatal: (err) => {
@@ -270,6 +291,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
       process.exit(1);
     },
     onReady: () => {
+      providerFailure = undefined;
       process.stderr.write('loopmem server: Memory factory ready.\n');
     },
   });
@@ -345,6 +367,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
   const memoryShim = new Proxy({} as Memory, {
     get(_target, prop) {
       if (memory === undefined) {
+        if (providerFailure !== undefined) throw providerFailure;
         throw new Error(
           'Memory not ready: server is still warming up. Poll GET /v1/health until 200 before sending verb traffic.',
         );
@@ -364,6 +387,7 @@ export async function runServer(options?: RunServerOptions): Promise<void> {
     ...(adminApi !== undefined ? { adminApi } : {}),
     dbProbe,
     readinessProbe: () => isReady,
+    providerFailureProbe: () => providerFailure,
     // F-M1 (/review): wire the entities read port so GET /v1/scopes/:type/:id/entities
     // serves REAL extracted entities (not the attributed_to fallback) in production.
     // Shares the same pool the Memory factory uses; closes the slice's goal loop.

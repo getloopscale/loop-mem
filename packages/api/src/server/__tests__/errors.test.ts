@@ -22,7 +22,7 @@ import {
 } from 'loopmem/contract';
 import { describe, expect, test, vi } from 'vitest';
 
-import { mapDomainErrorToResponse } from '../errors.js';
+import { mapDomainErrorToResponse, ProviderCredentialRejected } from '../errors.js';
 
 describe('T1.6 — mapDomainErrorToResponse', () => {
   test('19. InvalidScope error returns 422 with code: INVALID_SCOPE', () => {
@@ -91,5 +91,15 @@ describe('T1.6 — mapDomainErrorToResponse', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('ProviderCredentialRejected', () => {
+  test('maps to 503 PROVIDER_CREDENTIAL_REJECTED with a message that names the status and no key', () => {
+    const { status, body } = mapDomainErrorToResponse(new ProviderCredentialRejected(403));
+    expect(status).toBe(503);
+    expect(body.code).toBe('PROVIDER_CREDENTIAL_REJECTED');
+    expect(body.message).toContain('HTTP 403');
+    expect(body.message).not.toMatch(/sk-/);
   });
 });

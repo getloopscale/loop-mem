@@ -13,6 +13,9 @@
  *
  * @see Plan loopmem-standalone-p0 § T2.3 + ADR D8 + EC-31/32/33
  */
+import { createServer as createHttpServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockServeClose = vi.fn();
@@ -61,6 +64,9 @@ vi.mock('loopmem', () => ({
   // composition wiring, not RLS behaviour, which is covered against a real
   // database in the integration suite.
   tenantScopedPool: (p: unknown) => p,
+  // The REST workspace middleware binds the scope around each request; pass-through here, for the
+  // same reason as `tenantScopedPool`.
+  withWorkspaceScope: <T>(_workspaceId: string, fn: () => Promise<T>): Promise<T> => fn(),
   // O guard de modo de escrita: o servidor multi-inquilino o chama DEPOIS da
   // fiação e se recusa a subir se os stores tiverem sido construídos sobre um
   // pool cru. O que este arquivo prova é que a chamada existe e acontece na
@@ -265,6 +271,99 @@ describe('T2.3 — runServer composition contract', () => {
       exitSpy.mockRestore();
     } finally {
       vi.useRealTimers();
+    }
+  }, 30_000);
+
+  it('serves degraded when the provider rejects the credential, then recovers when it accepts it', async () => {
+    // Staging, 2026-11-30: with the placeholder key `sk-NOT_SET` OpenAI answered 401 to the warm
+    // probe, the server exited 1 and the pod crash-looped. Restarting cannot fix a rejected key, so
+    // the process stays up: liveness answers 200, readiness and the memory verbs answer 503 with the
+    // cause, and the warm keeps re-checking so a key the provider accepts again brings it back.
+    const placeholderKey = 'sk-NOT_SET';
+    let acceptKey = false;
+    const provider = createHttpServer((_req, res) => {
+      res.setHeader('content-type', 'application/json');
+      if (!acceptKey) {
+        res.statusCode = 401;
+        res.end(
+          JSON.stringify({
+            error: {
+              message: `Incorrect API key provided: ${placeholderKey}.`,
+              type: 'invalid_request_error',
+              code: 'invalid_api_key',
+            },
+          }),
+        );
+        return;
+      }
+      res.end(JSON.stringify({ object: 'list', data: [{ object: 'embedding', index: 0, embedding: [0.1, 0.2] }] }));
+    });
+    await new Promise<void>((resolve) => provider.listen(0, '127.0.0.1', resolve));
+    const { port: providerPort } = provider.address() as AddressInfo;
+    vi.stubEnv('OPENAI_API_KEY', placeholderKey);
+    vi.stubEnv('OPENAI_BASE_URL', `http://127.0.0.1:${String(providerPort)}/v1`);
+    vi.stubEnv('LOOPMEM_EMBEDDER', 'openai');
+    vi.stubEnv('LOOPMEM_PROVIDER_MAX_RETRIES', '0');
+    // The real factory embeds a probe text through the embedder it receives (`probeEmbedder`);
+    // this stand-in does the same through the real OpenAIEmbedder, against the stub above.
+    mockCreateLocalMemory.mockImplementation(async (config: { embedder: { embed: (t: string) => Promise<unknown> } }) => {
+      await config.embedder.embed('probe');
+      return {};
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(((_code?: number) => {
+      throw new Error('process.exit-called');
+    }) as never);
+    try {
+      const { runServer } = await import('../run-server.js');
+      await runServer({ port: 9988 });
+      const serveConfig = mockServeListener.mock.calls[0]?.[0] as { fetch: (req: Request) => Promise<Response> };
+      const get = (path: string): Promise<Response> => serveConfig.fetch(new Request(`http://localhost${path}`));
+
+      expect(exitSpy).not.toHaveBeenCalled();
+
+      const liveness = await get('/v1/health');
+      expect(liveness.status).toBe(200);
+      const livenessBody: unknown = await liveness.json();
+      expect(livenessBody).toMatchObject({
+        status: 'degraded',
+        provider: { status: 'failed', reason: 'provider_credential_rejected' },
+      });
+
+      const readiness = await get('/v1/health/ready');
+      expect(readiness.status).toBe(503);
+      const readinessBody: unknown = await readiness.json();
+      expect(readinessBody).toMatchObject({ status: 'unavailable', reason: 'provider_credential_rejected' });
+
+      // A route that does not need the provider keeps answering.
+      expect((await get('/v1/version')).status).toBe(200);
+
+      const remember = await serveConfig.fetch(
+        new Request('http://localhost/v1/remember', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ userId: 'alice', text: 'I like coffee' }),
+        }),
+      );
+      expect(remember.status).toBe(503);
+      const rememberBody = (await remember.json()) as { code: string; message: string };
+      expect(rememberBody.code).toBe('PROVIDER_CREDENTIAL_REJECTED');
+      expect(rememberBody.message).toMatch(/rejected the configured credential/);
+
+      const stderr = stderrSpy.mock.calls.map((c) => String(c[0])).join('');
+      expect(stderr).toMatch(/error: the model provider rejected the credential \(HTTP 401/);
+      const responses = JSON.stringify([livenessBody, readinessBody, rememberBody]);
+      expect(stderr).not.toContain(placeholderKey);
+      expect(responses).not.toContain(placeholderKey);
+
+      acceptKey = true;
+      await vi.advanceTimersByTimeAsync(60_000);
+      await vi.waitFor(async () => expect((await get('/v1/health/ready')).status).toBe(200));
+      expect(await (await get('/v1/health')).json()).toEqual({ status: 'ok' });
+    } finally {
+      vi.useRealTimers();
+      exitSpy.mockRestore();
+      await new Promise<void>((resolve) => provider.close(() => resolve()));
     }
   }, 30_000);
 
