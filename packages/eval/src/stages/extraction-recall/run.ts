@@ -8,7 +8,8 @@
  *
  * Environment: OPENAI_API_KEY, OPENAI_BASE_URL (optional, e.g. a cost proxy),
  * OPENAI_CHAT_MODEL (default gpt-4o-mini), EXTRACTION_RECALL_OUTPUT (report path),
- * EXTRACTION_RECALL_CASES (`cases.json`, the development set, or `cases-held-out.json`).
+ * EXTRACTION_RECALL_CASES (`cases.json`, the development set, or `cases-held-out.json`),
+ * EVAL_WORLD_REMARK_CHECK (`on` turns on the world remark check experiment; default off).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -18,9 +19,11 @@ import { createLocalMemory, InMemoryVectorStore, MemoryStoreError } from 'loopme
 import { OpenAILLM } from 'loopmem/llms/openai';
 import { z } from 'zod';
 
+import { parseSwitch } from '../world-remark-check/verdict.js';
 import { ExtractionRecallCaseSchema, scoreExtractionRecallCase, type ExtractionRecallCase, type ValueScore } from './scoring.js';
 
 const REPETITIONS = 3;
+const worldRemarkCheck = parseSwitch(process.env['EVAL_WORLD_REMARK_CHECK']);
 const CONCURRENCY = 6;
 const here = dirname(fileURLToPath(import.meta.url));
 const cases = z.array(ExtractionRecallCaseSchema).parse(JSON.parse(readFileSync(resolve(here, process.env['EXTRACTION_RECALL_CASES'] ?? 'cases.json'), 'utf8')));
@@ -46,6 +49,7 @@ async function write(fixture: ExtractionRecallCase): Promise<{ facts: readonly s
     llm: new OpenAILLM(),
     embeddingDim: 3,
     entityBoost: false,
+    ...(worldRemarkCheck ? { worldRemarkCheck: true } : {}),
   });
   try {
     const items = await memory.user('extraction-recall').rememberMessages([{ role: 'user', content: fixture.text }], { strictExtraction: true });
@@ -84,5 +88,5 @@ for (const row of rows) {
 }
 const output = resolve(process.env['EXTRACTION_RECALL_OUTPUT'] ?? resolve(here, '../../../../../benchmarks/results/extraction-recall.json'));
 mkdirSync(dirname(output), { recursive: true });
-writeFileSync(output, `${JSON.stringify({ model: process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini', repetitions: REPETITIONS, byShape, rows }, null, 2)}\n`);
+writeFileSync(output, `${JSON.stringify({ model: process.env['OPENAI_CHAT_MODEL'] ?? 'gpt-4o-mini', repetitions: REPETITIONS, worldRemarkCheck, byShape, rows }, null, 2)}\n`);
 console.log(JSON.stringify(byShape));
