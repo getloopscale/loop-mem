@@ -3,6 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Added
+
+- Every MCP tool in `tools/list` carries the `readOnlyHint` and `destructiveHint` annotations, so a client can ask before `forget`, `forget_skill`, `delete_entities`, `update_memory` or `delete_memories` runs. (#213)
+
+### Security
+
+- **BREAKING (MCP over OAuth):** over streamable-HTTP with OAuth, a token sees and may call only the MCP tools its scopes grant: `memory:read` for the reading tools, `memory:write` for the writing ones and `memory:delete` for those that remove memories, the same scopes the REST API asks per verb. A call to any other tool is refused with a JSON-RPC error that names the scope. A token that holds none of the three now sees no tool; before, every token saw and could call all of them. stdio is unchanged. (#213)
+
 ### Changed
 
 - `RecallOptions.entityBoostUnlinked` is on by default. When the question names an entity that boosts some candidates, a candidate with no entity link at all gets the boost of one matched entity, so a precise fact the write path left unlinked no longer ranks below generic facts about the person the question names. On the pre-registered synthetic set, MRR of those answers rose from 0.356 to 0.820 with no loss elsewhere; on LoCoMo, overall MRR, overall and multi-hop hit@10 and hit@30 did not drop (`docs/research/entity-boost-unlinked-candidates.md`). Pass `entityBoostUnlinked: false` for the previous ranking; that call bypasses the recall cache. Recall results cached before the upgrade keep the previous ranking until their TTL ends (24 hours at most for a user scope). (#242)

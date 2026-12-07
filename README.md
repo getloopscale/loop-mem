@@ -333,7 +333,14 @@ are **not** accepted on the MCP transport.
 | `LOOPMCP_TLS_TERMINATED_UPSTREAM` | no | `true` lets a non-localhost bind speak plain HTTP because a gateway or mesh in front terminates TLS. |
 
 The token's top-level `tenant_id` claim scopes every operation (it is the workspace) and `sub`
-is the user; a token without `tenant_id` is refused. The metadata document is served
+is the user; a token without `tenant_id` is refused. The token's scopes decide the tools it sees
+and may call, with the per-verb scopes of the REST API: `memory:read` for `recall`, `episodes`,
+`search_messages`, `explain_recall`, `get_memory` and `list_entities`; `memory:write` for
+`remember`, `reflect`, `add_skill` and `execute_skill`; `memory:delete` for `forget`,
+`forget_skill`, `delete_entities` and `update_memory`, which forgets the memory it replaces. A
+token without any of them sees no tool, and a call to a tool its scopes do not grant is refused
+with a JSON-RPC error that names the scope. Every listed tool carries the `readOnlyHint` and
+`destructiveHint` annotations. Over stdio, where no token exists, every tool is listed. The metadata document is served
 unauthenticated at `/.well-known/oauth-protected-resource` and at the path-suffixed form
 (`/.well-known/oauth-protected-resource/mcp/memory`), and every `401` points at it.
 

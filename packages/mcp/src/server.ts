@@ -15,15 +15,19 @@ import { Server as SdkServer } from '@modelcontextprotocol/sdk/server/index.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import {
   CallToolRequestSchema,
+  ErrorCode,
   ListToolsRequestSchema,
+  McpError,
   type ServerCapabilities,
 } from '@modelcontextprotocol/sdk/types.js';
 import { withScope, tryGetScope } from 'loopmem-agent-core';
 import type { McpServerOptions } from 'loopmem-agent-core';
 
+import { grantedScopes } from './auth/granted-scopes.js';
 import { buildOpenMemoryToolsList, openMemoryDispatch } from './openmemory/tools.js';
 import { dispatch } from './tools/dispatch.js';
 import { buildToolsListResponse } from './tools/list-handler.js';
+import { requiredScopeOf, toolsGrantedTo, withAnnotations } from './tools/tool-access.js';
 
 /**
  * MCP `_meta` key for per-call user-scope override. Reverse-DNS namespaced
@@ -103,9 +107,12 @@ export class McpServer {
     // OpenMemory alias set. Both register the same JSON-RPC handlers; only the
     // list payload + the dispatch function differ.
     const openMemory = options.toolset === 'openmemory';
-    this.sdkServer.setRequestHandler(ListToolsRequestSchema, () =>
-      Promise.resolve(openMemory ? buildOpenMemoryToolsList() : buildToolsListResponse()),
-    );
+    // #213: every tool carries its read-only and destructive annotations, and a request with an
+    // access token sees only the tools its scopes grant.
+    this.sdkServer.setRequestHandler(ListToolsRequestSchema, () => {
+      const listed = withAnnotations(openMemory ? buildOpenMemoryToolsList() : buildToolsListResponse());
+      return Promise.resolve({ ...listed, tools: toolsGrantedTo(listed.tools, grantedScopes()) });
+    });
     const dispatchFn = openMemory ? openMemoryDispatch : dispatch;
     // Register the tools/call dispatch handler. Protocol Errors throw McpError;
     // Tool Execution Errors return CallToolResult.
@@ -113,6 +120,19 @@ export class McpServer {
     const recallTraceStore = options.recallTraceStore; // M4 — backs explain_recall
     const memoryEntityStore = options.memoryEntityStore; // M14 T2.2 — backs list_entities
     this.sdkServer.setRequestHandler(CallToolRequestSchema, (req) => {
+      // A tool the token's scopes do not grant is refused before any handler runs (#213).
+      const granted = grantedScopes();
+      if (granted !== undefined && toolsGrantedTo([{ name: req.params.name }], granted).length === 0) {
+        const required = requiredScopeOf(req.params.name);
+        return Promise.reject(
+          new McpError(
+            ErrorCode.InvalidParams,
+            required !== undefined
+              ? `Tool "${req.params.name}" requires the ${required} scope, which this access token does not hold.`
+              : `Unknown tool: ${req.params.name}`,
+          ),
+        );
+      }
       if (memoryFactory === undefined) {
         return Promise.resolve({
           content: [
