@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-07
+
 ### Added
 
 - Every MCP tool in `tools/list` carries the `readOnlyHint` and `destructiveHint` annotations, so a client can ask before `forget`, `forget_skill`, `delete_entities`, `update_memory` or `delete_memories` runs. (#213)
