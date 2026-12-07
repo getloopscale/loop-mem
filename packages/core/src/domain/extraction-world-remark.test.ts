@@ -29,7 +29,7 @@ function llmWith(): { llm: LLM; checks: () => number } {
     generateResponse: vi.fn(async (messages: readonly Message[]) => {
       if (isCheck(messages)) {
         checks += 1;
-        return { facts: [{ n: 1, kind: 'life' }, { n: 2, kind: 'remark' }] };
+        return { facts: [{ n: 1, kind: 'life', person: 'works as a nurse' }, { n: 2, kind: 'remark', person: '' }] };
       }
       return {
         memory: [
