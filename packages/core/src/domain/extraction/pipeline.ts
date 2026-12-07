@@ -419,8 +419,9 @@ async function extractAndPersist(
   // M27 T2.1 — deterministic durable-fact backstop gate (infer:true only; audit per drop).
   const extractedCount = extracted.length;
   extracted = prepareExtractedEvidence(applyFactGate(extracted, tracer), messages, tracer);
-  // Experiment, off by default: a fact that only records a remark about the world is not stored (#311).
-  if (deps.worldRemarkCheck === true) extracted = [...await dropWorldRemarks(deps.llm, messages, extracted, tracer)];
+  // On by default: a fact that only records a remark about the world is not stored (#311). Its
+  // measurement covered what people said, so a write attributed to the assistant is not checked.
+  if (deps.worldRemarkCheck !== false && options?.attributedTo !== 'assistant') extracted = [...await dropWorldRemarks(deps.llm, messages, extracted, tracer)];
   if (extracted.length < extractedCount && (llmEntities !== undefined || relations !== undefined)) {
     // Graph annotations come for the whole call. Keep only what a surviving fact names,
     // so a dropped draft cannot attach its entities or relations to a kept fact. With no

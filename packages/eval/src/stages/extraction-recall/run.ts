@@ -49,7 +49,8 @@ async function write(fixture: ExtractionRecallCase): Promise<{ facts: readonly s
     llm: new OpenAILLM(),
     embeddingDim: 3,
     entityBoost: false,
-    ...(worldRemarkCheck ? { worldRemarkCheck: true } : {}),
+    // Explicit both ways: the check is on by default, and the base arm must run without it.
+    worldRemarkCheck,
   });
   try {
     const items = await memory.user('extraction-recall').rememberMessages([{ role: 'user', content: fixture.text }], { strictExtraction: true });

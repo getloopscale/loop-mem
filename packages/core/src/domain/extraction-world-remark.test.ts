@@ -1,7 +1,8 @@
 /**
- * The world remark check on the write path (#311), an experiment kept off by default: with
- * `worldRemarkCheck`, the facts a write is about to store go through one more call, and those it
- * names as remarks about the world are not stored. Without it the write makes no such call.
+ * The world remark check on the write path (#311), on by default since it passed its
+ * pre-registered measurement: the facts a write is about to store go through one more call, and
+ * those it names as remarks about the world are not stored. `worldRemarkCheck: false` turns it
+ * off, and a write attributed to the assistant never runs it.
  */
 import { describe, expect, test, vi } from 'vitest';
 
@@ -44,27 +45,35 @@ function llmWith(): { llm: LLM; checks: () => number } {
 }
 
 describe('runExtractionPipeline world remark check', () => {
-  test('is off by default: no check call, and both facts are stored', async () => {
+  test('is on by default: a fact the check names as a remark about the world is not stored', async () => {
     const { llm, checks } = llmWith();
     const items = await runExtractionPipeline([{ role: 'user', content: said }], { user_id: 'nora' },
       { vectorStore: new InMemoryVectorStore(), embedder, llm });
-    expect(checks()).toBe(0);
-    expect(items.map((item) => item.text)).toEqual(['user has worked as a nurse for ten years', 'user observes that medicine has changed a lot']);
-  });
-
-  test('when on, a fact the check names as a remark about the world is not stored', async () => {
-    const { llm, checks } = llmWith();
-    const items = await runExtractionPipeline([{ role: 'user', content: said }], { user_id: 'nora' },
-      { vectorStore: new InMemoryVectorStore(), embedder, llm, worldRemarkCheck: true });
     expect(checks()).toBe(1);
     expect(items.map((item) => item.text)).toEqual(['user has worked as a nurse for ten years']);
   });
 
-  test('createLocalMemory passes the option to the write path, and leaves it off when not given', async () => {
+  test('with worldRemarkCheck false: no check call, and both facts are stored', async () => {
+    const { llm, checks } = llmWith();
+    const items = await runExtractionPipeline([{ role: 'user', content: said }], { user_id: 'nora' },
+      { vectorStore: new InMemoryVectorStore(), embedder, llm, worldRemarkCheck: false });
+    expect(checks()).toBe(0);
+    expect(items.map((item) => item.text)).toEqual(['user has worked as a nurse for ten years', 'user observes that medicine has changed a lot']);
+  });
+
+  test('a write attributed to the assistant is not checked: the measurement covered only what people said', async () => {
+    const { llm, checks } = llmWith();
+    const items = await runExtractionPipeline([{ role: 'user', content: said }], { user_id: 'nora' },
+      { vectorStore: new InMemoryVectorStore(), embedder, llm }, { attributedTo: 'assistant' });
+    expect(checks()).toBe(0);
+    expect(items).toHaveLength(2);
+  });
+
+  test('createLocalMemory runs the check by default and passes false through', async () => {
     const on = llmWith();
-    const withCheck = await createLocalMemory({ vectorStore: new InMemoryVectorStore(), embedder, llm: on.llm, entityBoost: false, worldRemarkCheck: true });
+    const withCheck = await createLocalMemory({ vectorStore: new InMemoryVectorStore(), embedder, llm: on.llm, entityBoost: false });
     const off = llmWith();
-    const withoutCheck = await createLocalMemory({ vectorStore: new InMemoryVectorStore(), embedder, llm: off.llm, entityBoost: false });
+    const withoutCheck = await createLocalMemory({ vectorStore: new InMemoryVectorStore(), embedder, llm: off.llm, entityBoost: false, worldRemarkCheck: false });
     try {
       expect((await withCheck.user('nora').remember(said)).map((item) => item.text)).toEqual(['user has worked as a nurse for ten years']);
       expect(await withoutCheck.user('nora').remember(said)).toHaveLength(2);

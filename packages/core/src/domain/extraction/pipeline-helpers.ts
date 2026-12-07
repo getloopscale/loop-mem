@@ -103,7 +103,7 @@ export interface ExtractionDeps {
   readonly supersedeOnWrite?: boolean;
   /** #238: rate each newly stored fact's importance with one LLM call (default false). */
   readonly importanceScoring?: boolean;
-  /** #311 experiment: drop the facts a separate call names as remarks about the world (default false). */
+  /** #311: drop the facts a separate call names as remarks about the world (default true). */
   readonly worldRemarkCheck?: boolean;
   /** How many preceding turns the extractor sees. Defaults to DEFAULT_CONTEXT_MESSAGE_COUNT. */
   readonly contextMessageCount?: number;

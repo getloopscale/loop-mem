@@ -86,10 +86,10 @@ export interface LocalMemoryConfig extends MemoryConfig {
   /**
    * @internal An experiment, not part of the public contract, and off unless `true`. Each write
    * makes one more LLM call over the facts it is about to store, and those the call names as
-   * remarks about the world (#311) are not stored; a failed call keeps every fact. It stays
-   * internal until the pre-registered measurement in
-   * docs/research/world-remark-check-preregistration.md decides whether it ships or is removed.
-   * Durable jobs (`loopmem worker`) do not run it.
+   * remarks about the world (#311) are not stored; a failed call keeps every fact. On by default,
+   * after it passed the pre-registered measurement in
+   * docs/research/world-remark-check-v3-preregistration.md (docs/adrs/ADR-0042-drop-remarks-about-the-world.md).
+   * `false` stores every fact the extraction keeps, without the extra call.
    */
   readonly worldRemarkCheck?: boolean;
   /**

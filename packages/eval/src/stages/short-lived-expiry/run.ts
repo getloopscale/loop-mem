@@ -63,7 +63,8 @@ async function write(fixture: Case): Promise<{ facts: number; expiring: number; 
     llm: new OpenAILLM(),
     embeddingDim: 3,
     entityBoost: false,
-    ...(worldRemarkCheck ? { worldRemarkCheck: true } : {}),
+    // Explicit both ways: the check is on by default, and the base arm must run without it.
+    worldRemarkCheck,
   });
   try {
     const items = await memory.user('short-lived-expiry').rememberMessages([{ role: 'user', content: fixture.text }], { strictExtraction: true });

@@ -1,6 +1,7 @@
 # Pre-registration: the world remark check, third design
 
-Status: registered on 2026-12-07, before any run on the confirmation set. Issue #311.
+Status: registered on 2026-12-07, before any run on the confirmation set. Issue #311. Both parts
+passed on 2026-12-07 (forge runs 1800 and 1812); see Results and ADR-0042.
 
 The second design failed its pre-registered measurement (`world-remark-check-v2-preregistration.md`,
 forge run 1727): it removed every remark about the world and also 7 writes that held the person's
@@ -108,3 +109,18 @@ message is written alone into an empty store, and only `gpt-4o-mini` is measured
 shaped after reading two failures and four development runs, and its prompt names the confusions
 they showed. Run 1762 shows that a fact extraction already stripped of the person's detail is
 removed by the check, which the criteria count as a loss.
+
+## Results
+
+Part A, forge run 1800 on commit `5ec4b489`, passed every criterion. Writes that stored a fact,
+base and check on: `world-remark` 151 and 57 of 168; `personal-taste`,
+`remark-with-personal-fact`, `state-without-marker`, `habit` and `ongoing-for-weeks` 84 and 84 of
+84 each; `undecided-plan` 61 and 60 of 84, with three cases worse and two better. No write failed.
+
+Part B, forge run 1812 on commit `eb754e7a`, whose core and eval packages are those of
+`5ec4b489`, passed every criterion. Correct values, base and check on: `plain`, `inside-request`
+and `as-a-reason` 72 and 72 each; `three-facts` 216 and 216; `aside-in-long-message` 67 and 66;
+`inside-a-question` 61 and 59; the 72 writes of `question-without-fact` stored nothing in either
+arm.
+
+The owner chose to turn the check on by default (ADR-0042). The set now counts as seen.

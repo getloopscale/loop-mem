@@ -6,7 +6,7 @@ import { emitEvent } from '../memory-event.js';
 import type { Message } from '../message.js';
 
 /**
- * An experiment, off unless `ExtractionDeps.worldRemarkCheck` is true: a narrow look at the facts
+ * On unless `ExtractionDeps.worldRemarkCheck` is false: a narrow look at the facts
  * a write is about to store, giving each one a kind: a fact of the person's life, a taste of
  * theirs, or a remark about the world.
  *
@@ -20,8 +20,9 @@ import type { Message } from '../message.js';
  * (docs/research/world-remark-check-preregistration.md, world-remark-check-v2-preregistration.md).
  * Giving taste a kind of its own kept the tastes but dropped facts that join a life fact to a
  * remark, which the second design's question about the person had kept. So the answer gives both,
- * and a fact is dropped only when it is a remark and tells nothing about the person. Whether it
- * stays depends on docs/research/world-remark-check-v3-preregistration.md.
+ * and a fact is dropped only when it is a remark and tells nothing about the person. It passed the
+ * measurement registered in docs/research/world-remark-check-v3-preregistration.md (forge runs
+ * 1800 and 1812) and is on by default since (docs/adrs/ADR-0042-drop-remarks-about-the-world.md).
  */
 export const WORLD_REMARK_CHECK_PROMPT = [
   'You read what a person wrote to an assistant that keeps long-term memories about them, and a',
