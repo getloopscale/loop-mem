@@ -151,12 +151,14 @@ export interface RecallOptions {
    * only to entities the question does not name still gets nothing, so facts about another
    * person stay below. A question that names nothing in the graph is ranked as without it.
    *
-   * Not measured yet: a pre-registered comparison against the default ranking decides whether it
-   * stays (`docs/research/entity-boost-unlinked-candidates.md`). Without an entity store, or with
+   * On by default since the pre-registered comparison and the LoCoMo measurement
+   * (`docs/research/entity-boost-unlinked-candidates.md`): on the synthetic set, MRR of unlinked
+   * answers rose from 0.356 to 0.820 with no loss in any other group; on LoCoMo, overall MRR,
+   * overall and multi-hop hit@10 and hit@30 did not drop. Without an entity store, or with
    * `entityBoost: false`, there is no boost to extend and the option changes nothing.
    *
-   * Default (undefined or `false`) is byte-identical to a recall without it. Setting it bypasses
-   * the recall cache, whose key does not encode it.
+   * Default (undefined or `true`) uses the recall cache. `false` restores the previous ranking and
+   * bypasses the cache, whose key does not encode the option.
    */
   readonly entityBoostUnlinked?: boolean;
 

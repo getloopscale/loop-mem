@@ -98,7 +98,7 @@ export async function runRetrievalPipeline(
   for (const r of semanticResults) candidateIds.add(r.id);
   if (bm25Results !== null) for (const r of bm25Results) candidateIds.add(r.id);
   const entityBoostById = await computeEntityBoost(withSpeakerAlias(query), [...candidateIds], filters, deps, {
-    creditUnlinked: options?.entityBoostUnlinked === true,
+    creditUnlinked: options?.entityBoostUnlinked !== false,
   });
 
   // Step 7: combined score per candidate + normalization denominator (union of semantic + BM25).

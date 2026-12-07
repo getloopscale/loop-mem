@@ -11,6 +11,7 @@ import { metrics } from '@opentelemetry/api';
 import { Cron } from 'croner';
 
 import type { RecallTraceRetentionPolicy } from '../../../domain/dip/recall-trace-store.js';
+import { getLogger } from '../../logging/logger.js';
 
 export interface RecallTraceRetentionCronOptions {
   /** Rows older than this are swept. */
@@ -57,8 +58,7 @@ export function startRecallTraceRetentionCron(
         options.onTick?.(deleted);
       })
       .catch((err: unknown) => {
-        // eslint-disable-next-line no-console
-        console.warn('[recall-trace-retention] sweep tick failed:', err);
+        getLogger().warn({ err }, '[loopmem] recall-trace retention sweep tick failed');
       });
   });
   return {

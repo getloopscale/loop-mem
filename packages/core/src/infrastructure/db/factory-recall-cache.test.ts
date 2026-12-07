@@ -17,6 +17,7 @@ import type { Reranker } from '../../domain/dip/reranker.js';
 import { InvalidCacheConfig, InvalidOntology } from '../../domain/errors.js';
 import type { MemoryItemWithScore } from '../../domain/memory-item.js';
 import type { Scope } from '../../domain/scope.js';
+import { createJsonLogger, getLogger, setLogger } from '../logging/logger.js';
 
 import { InMemoryVectorStore } from './in-memory-store.js';
 
@@ -276,17 +277,19 @@ describe('T2.2 — write-trigger cache invalidation hooks', () => {
     cache.invalidateScope = vi.fn(async () => {
       throw new Error('cache backend down');
     });
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const original = getLogger();
+    const lines: string[] = [];
+    setLogger(createJsonLogger({ write: (line) => lines.push(line) }));
     try {
       const memory = await createLocalMemory(baseConfig(cache));
       // Existing T2.2-RED-5 contract: remember() resolves despite the throw.
       await expect(memory.user('alice').remember('I like dark mode')).resolves.toBeDefined();
-      // Loud-but-degrade: console.error was invoked with the captured backend-down throw.
-      expect(errorSpy).toHaveBeenCalled();
-      const errorArgs = errorSpy.mock.calls.flat();
-      expect(errorArgs.some((a) => String(a).includes('cache backend down') || (a instanceof Error && a.message.includes('cache backend down')))).toBe(true);
+      // Loud-but-degrade: the logger got an error line carrying the backend-down throw (#212).
+      const errors = lines.map((line) => JSON.parse(line) as { level: string }).filter((l) => l.level === 'error');
+      expect(errors.length).toBeGreaterThan(0);
+      expect(JSON.stringify(errors)).toContain('cache backend down');
     } finally {
-      errorSpy.mockRestore();
+      setLogger(original);
     }
   });
 });

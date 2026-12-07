@@ -22,6 +22,7 @@ import type { ReflectOptions } from '../../domain/options.js';
 import { executeReflection } from '../../domain/reflection/execute.js';
 import type { ReflectionResult } from '../../domain/reflection-result.js';
 import type { Filters, Scope } from '../../domain/scope.js';
+import { getLogger } from '../logging/logger.js';
 
 import type { LocalMemoryConfig } from './config.js';
 import {
@@ -232,8 +233,7 @@ export async function runReflection(
       try {
         await recallCacheStore.invalidateScope(scope);
       } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('[loopmem] recall-cache invalidateScope (reflect) failed:', err);
+        getLogger().error({ source: 'reflect', err }, '[loopmem] recall-cache invalidateScope failed');
       }
     }
     return result;

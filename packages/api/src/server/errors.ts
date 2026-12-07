@@ -19,6 +19,7 @@
  *
  * @see Plan loopmem-standalone-p0 § T1.6 + ADR D11 + EC-23 + EC-24
  */
+import { getLogger } from 'loopmem';
 import {
   BiTemporalNotSupportedLocally,
   ContentTooLargeError,
@@ -77,8 +78,7 @@ function logSanitized(err: unknown): void {
   // place the original (sanitized) message survives. console.error is the
   // canonical structured-log sink for server boundary errors in the absence
   // of a wired OTel log signal (planned but out-of-scope for P0 / T1.6).
-  // eslint-disable-next-line no-console -- intentional log sink at error boundary
-  console.error(redactSecrets(raw));
+  getLogger().error({ error: redactSecrets(raw) }, '[loopmem] request failed');
 }
 
 export function mapDomainErrorToResponse(err: unknown): MappedErrorResponse {

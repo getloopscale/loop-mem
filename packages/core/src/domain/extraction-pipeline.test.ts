@@ -26,6 +26,7 @@ import type { LLM } from './dip/llm.js';
 import type { InsertOutcome, VectorStore, VectorStoreResult } from './dip/vector-store.js';
 import { runExtractionPipeline } from './extraction/pipeline.js';
 import { FIRST_WORD_NAME_PROMPT, LANGUAGE_IDENTIFICATION_PROMPT } from './extraction/language-identification.js';
+import { WORLD_REMARK_CHECK_PROMPT } from './extraction/world-remark-check.js';
 import { InMemoryMessageLog } from '../infrastructure/db/in-memory-message-log.js';
 import { InMemoryVectorStore } from '../infrastructure/db/in-memory-store.js';
 import { BUILTIN_ONTOLOGIES } from './ontology.js';
@@ -108,9 +109,10 @@ const makeLlm = (response: unknown): LLM => ({
 const isIdentification = (messages: readonly { content: string }[]): boolean =>
   messages[0]?.content === LANGUAGE_IDENTIFICATION_PROMPT || messages[0]?.content === FIRST_WORD_NAME_PROMPT;
 
-/** The LLM calls other than the input-language identification that precedes extraction. */
+/** The extraction calls: not the input-language identification before it, nor the world remark check after it. */
+const isWorldRemarkCheck = (messages: readonly { content: string }[]): boolean => messages[0]?.content === WORLD_REMARK_CHECK_PROMPT;
 const extractionCalls = (llm: LLM) =>
-  vi.mocked(llm.generateResponse).mock.calls.filter(([messages]) => !isIdentification(messages));
+  vi.mocked(llm.generateResponse).mock.calls.filter(([messages]) => !isIdentification(messages) && !isWorldRemarkCheck(messages));
 
 /** Answers the identification call with `language`, and every other call through `answer`. */
 const languageAwareLlm = (language: unknown, answer: (call: number) => unknown): LLM => {
@@ -143,6 +145,7 @@ describe('runExtractionPipeline (8-phase write)', () => {
     const llm: LLM = {
       generateResponse: async (messages) => {
         if (isIdentification(messages)) return { language: 'en' };
+        if (isWorldRemarkCheck(messages)) return { facts: [] };
         calls += 1;
         return calls === 1
           ? 'not json at all'
@@ -451,6 +454,7 @@ describe('runExtractionPipeline (8-phase write)', () => {
       const llm: LLM = {
         generateResponse: vi.fn(async (messages: readonly { role: string; content: string }[]) => {
           if (isIdentification(messages)) return { language: 'en' };
+          if (isWorldRemarkCheck(messages)) return { facts: [] };
           captured.system = messages.find((m) => m.role === 'system')?.content ?? '';
           return response;
         }),

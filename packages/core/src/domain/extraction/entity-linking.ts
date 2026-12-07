@@ -11,6 +11,7 @@
  */
 import type { Tracer } from '@opentelemetry/api';
 
+import { getLogger } from '../../infrastructure/logging/logger.js';
 import type { Embedder } from '../dip/embedder.js';
 import type { EntityExtractor } from '../dip/entity-extractor.js';
 import type { EntityToLink, MemoryEntityStore } from '../dip/memory-entity-store.js';
@@ -201,8 +202,7 @@ export async function linkEntities(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     emitEvent(tracer, 'entity_linking_failed', { error: msg });
-    // eslint-disable-next-line no-console
-    console.warn(`[loopmem] entity linking failed: ${msg}`);
+    getLogger().warn({ error: msg }, '[loopmem] entity linking failed');
   }
 
   // Edge linking is INDEPENDENT (own try/catch) so a node-link success above is
@@ -330,8 +330,7 @@ async function linkEdges(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     emitEvent(tracer, 'entity_edge_linking_failed', { error: msg });
-    // eslint-disable-next-line no-console
-    console.warn(`[loopmem] entity edge linking failed: ${msg}`);
+    getLogger().warn({ error: msg }, '[loopmem] entity edge linking failed');
   }
 }
 

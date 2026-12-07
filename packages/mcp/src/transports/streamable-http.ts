@@ -28,8 +28,9 @@ import { withWorkspaceScope } from 'loopmem';
 import type { ScopedContext } from 'loopmem/contract';
 import { withScope } from 'loopmem-agent-core';
 
+import { withGrantedScopes } from '../auth/granted-scopes.js';
 import { withOAuthResourceServer, type OAuthResourceServerOptions } from '../auth/oauth-resource-server.js';
-import { userFromRequest, workspaceFromRequest } from '../auth/request-workspace.js';
+import { scopesFromRequest, userFromRequest, workspaceFromRequest } from '../auth/request-workspace.js';
 
 import { McpSessionRegistry } from './mcp-session-registry.js';
 import type { McpServerFactory } from './mcp-session-registry.js';
@@ -177,8 +178,12 @@ export async function connectStreamableHttp(
     // policies confine each statement to the token's tenant. Absent → no scope (local dev).
     const ctx = scopeFromRequest(req);
     const workspaceId = workspaceFromRequest(req);
+    // The token's scopes decide which tools this request may see and call (#213).
+    const tokenScopes = scopesFromRequest(req);
+    const granted = (): Promise<void> =>
+      tokenScopes !== undefined ? withGrantedScopes(tokenScopes, dispatch) : dispatch();
     const scoped = (): Promise<void> =>
-      workspaceId !== undefined ? withWorkspaceScope(workspaceId, dispatch) : dispatch();
+      workspaceId !== undefined ? withWorkspaceScope(workspaceId, granted) : granted();
     void (ctx ? withScope(ctx, scoped) : scoped());
   };
 

@@ -1,7 +1,9 @@
 /**
- * #242 — `recall({ entityBoostUnlinked })` through `createLocalMemory` bypasses the recall cache:
- * the cache key does not encode the option, so a hit would serve the plain ranking and a miss
- * would store the changed ranking under a key a plain recall also reads.
+ * #242 — the unlinked-candidate boost is on by default, so a plain recall and one with
+ * `entityBoostUnlinked: true` rank the same way and share the recall cache. Turning it off with
+ * `entityBoostUnlinked: false` bypasses the cache: the key does not encode the option, so a hit
+ * would serve the default ranking and a miss would store the other ranking under a key a plain
+ * recall also reads.
  */
 import { describe, expect, test, vi } from 'vitest';
 
@@ -48,7 +50,7 @@ function makeSpyCache(): RecallCacheStore & { getCalls: number; setCalls: number
 }
 
 describe('recall({ entityBoostUnlinked }) wiring (#242)', () => {
-  test('the option bypasses the recall cache', async () => {
+  test('turning the option off bypasses the recall cache', async () => {
     const cache = makeSpyCache();
     const memory = await createLocalMemory({
       vectorStore: new InMemoryVectorStore(),
@@ -58,7 +60,7 @@ describe('recall({ entityBoostUnlinked }) wiring (#242)', () => {
     });
     await memory.user('priya').remember('Priya adopted a guinea pig');
 
-    await memory.user('priya').recall('What pet did Priya adopt?', { entityBoostUnlinked: true });
+    await memory.user('priya').recall('What pet did Priya adopt?', { entityBoostUnlinked: false });
 
     expect(cache.getCalls).toBe(0);
     expect(cache.setCalls).toBe(0);
@@ -75,6 +77,21 @@ describe('recall({ entityBoostUnlinked }) wiring (#242)', () => {
     await memory.user('priya').remember('Priya adopted a guinea pig');
 
     await memory.user('priya').recall('What pet did Priya adopt?');
+
+    expect(cache.getCalls).toBe(1);
+  });
+
+  test('turning the option on explicitly reads the cache like a plain recall', async () => {
+    const cache = makeSpyCache();
+    const memory = await createLocalMemory({
+      vectorStore: new InMemoryVectorStore(),
+      embedder: makeEmbedder(),
+      llm: makeLlm(),
+      recallCache: cache,
+    });
+    await memory.user('priya').remember('Priya adopted a guinea pig');
+
+    await memory.user('priya').recall('What pet did Priya adopt?', { entityBoostUnlinked: true });
 
     expect(cache.getCalls).toBe(1);
   });

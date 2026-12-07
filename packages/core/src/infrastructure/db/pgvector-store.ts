@@ -28,6 +28,7 @@ import { persistErrorAttributes } from '../../domain/extraction/persist-error.js
 import { emitEvent } from '../../domain/memory-event.js';
 import { BM25_B, BM25_K1 } from '../../domain/retrieval/bm25.js';
 import type { Filters } from '../../domain/scope.js';
+import { getLogger } from '../logging/logger.js';
 
 import { writeWithEvidence } from './evidence-write.js';
 import { runInTx } from './pg-tx.js';
@@ -677,11 +678,7 @@ export class PgvectorStore implements VectorStore {
         [ids],
       );
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[v0.4b] LRU bookkeeping UPDATE failed (recall results returned unchanged):',
-        err,
-      );
+      getLogger().warn({ err }, '[loopmem] LRU bookkeeping UPDATE failed (recall results returned unchanged)');
     }
   }
 

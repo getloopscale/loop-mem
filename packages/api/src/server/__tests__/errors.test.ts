@@ -20,7 +20,8 @@ import {
   InvalidScope,
   MemoryNotFound,
 } from 'loopmem/contract';
-import { describe, expect, test, vi } from 'vitest';
+import { createJsonLogger, getLogger, setLogger } from 'loopmem';
+import { describe, expect, test } from 'vitest';
 
 import { mapDomainErrorToResponse, ProviderCredentialRejected } from '../errors.js';
 
@@ -78,18 +79,17 @@ describe('T1.6 — mapDomainErrorToResponse', () => {
   });
 
   test('24. Bearer token in error.message is redacted before logging (EC-24)', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {
-      /* swallow during assertion */
-    });
+    const original = getLogger();
+    const lines: string[] = [];
+    setLogger(createJsonLogger({ write: (line) => lines.push(line) }));
     try {
       mapDomainErrorToResponse(new Error('upstream failed for Bearer sk-secret-abc123'));
-      expect(spy).toHaveBeenCalled();
-      const captured = spy.mock.calls.flat().map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg)));
-      const joined = captured.join(' ');
+      expect(lines).toHaveLength(1);
+      const joined = lines.join(' ');
       expect(joined).not.toContain('sk-secret-abc123');
       expect(joined).toMatch(/bearer\s+\[REDACTED\]/i);
     } finally {
-      spy.mockRestore();
+      setLogger(original);
     }
   });
 });

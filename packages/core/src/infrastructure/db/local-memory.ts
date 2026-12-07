@@ -22,6 +22,7 @@ import type {
   SkillsBySubjectOptions,
   SkillsBySubjectPage,
 } from '../../domain/skill.js';
+import { getLogger } from '../logging/logger.js';
 
 import type { LocalMemoryConfig } from './config.js';
 import { PgEvictor } from './eviction/index.js';
@@ -175,8 +176,7 @@ export class LocalMemory implements Memory {
       } catch (err) {
         // Observable-not-silent (Princípio 3): an edge outliving its forgotten memory
         // is diagnosable — mirrors the recall-cache invalidation swallow below.
-        // eslint-disable-next-line no-console
-        console.error('[loopmem] edge invalidateEdgesByMemory (forget) failed:', err);
+        getLogger().error({ source: 'forget', err }, '[loopmem] edge invalidateEdgesByMemory failed');
       }
     }
     // A hard forget erases the memory's history by cascade, so it records none (#236).
@@ -202,8 +202,7 @@ export class LocalMemory implements Memory {
         const rowWorkspace = (existing.payload['workspace_id'] as string | undefined) ?? undefined;
         await this.recallCacheStore.invalidateScope(scopeFromMemory, rowWorkspace);
       } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('[loopmem] recall-cache invalidateScope (forget) failed:', err);
+        getLogger().error({ source: 'forget', err }, '[loopmem] recall-cache invalidateScope failed');
       }
     }
   }

@@ -38,12 +38,20 @@ const entityBoostStore: NonNullable<RetrievalDeps['entityBoostStore']> = {
 };
 
 describe('runRetrievalPipeline with entityBoostUnlinked (#242)', () => {
-  test('without the option the unlinked precise fact ranks below every linked generic fact', async () => {
+  test('with the option turned off the unlinked precise fact ranks below every linked generic fact', async () => {
+    const deps: RetrievalDeps = { vectorStore, embedder, entityBoostStore };
+
+    const out = await runRetrievalPipeline(QUESTION, FILTERS, deps, { topK: 5, entityBoostUnlinked: false });
+
+    expect(out.map((m) => m.id)).toEqual(['g1', 'g2', 'g3', 'g4', 'g5']);
+  });
+
+  test('by default the unlinked precise fact ranks first', async () => {
     const deps: RetrievalDeps = { vectorStore, embedder, entityBoostStore };
 
     const out = await runRetrievalPipeline(QUESTION, FILTERS, deps, { topK: 5 });
 
-    expect(out.map((m) => m.id)).toEqual(['g1', 'g2', 'g3', 'g4', 'g5']);
+    expect(out[0]?.id).toBe('precise');
   });
 
   test('with the option the unlinked precise fact ranks first', async () => {
@@ -65,7 +73,7 @@ describe('runRetrievalPipeline with entityBoostUnlinked (#242)', () => {
   test('with no entity store the option changes nothing', async () => {
     const deps: RetrievalDeps = { vectorStore, embedder };
 
-    const plain = await runRetrievalPipeline(QUESTION, FILTERS, deps, { topK: 8 });
+    const plain = await runRetrievalPipeline(QUESTION, FILTERS, deps, { topK: 8, entityBoostUnlinked: false });
     const withOption = await runRetrievalPipeline(QUESTION, FILTERS, deps, { topK: 8, entityBoostUnlinked: true });
 
     expect(withOption.map((m) => m.id)).toEqual(plain.map((m) => m.id));

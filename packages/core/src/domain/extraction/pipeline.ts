@@ -18,6 +18,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
+import { getLogger } from '../../infrastructure/logging/logger.js';
 import { hashFact } from '../dedup.js';
 import type { HistoryBatchRecord } from '../dip/history-manager.js';
 import { InvalidScope, MemoryStoreError } from '../errors.js';
@@ -53,6 +54,7 @@ import { restoreNamedSubject } from './subject-restore.js';
 import { judgeSupersessions } from './supersession.js';
 import { DEFAULT_CATEGORY_TAXONOMY, classifyCategorySource } from './taxonomy.js';
 import { recoverWeighedMatters } from './weighing-check.js';
+import { dropWorldRemarks } from './world-remark-check.js';
 
 function isExtractionParseError(error: unknown): boolean {
   return error instanceof SyntaxError
@@ -417,6 +419,9 @@ async function extractAndPersist(
   // M27 T2.1 — deterministic durable-fact backstop gate (infer:true only; audit per drop).
   const extractedCount = extracted.length;
   extracted = prepareExtractedEvidence(applyFactGate(extracted, tracer), messages, tracer);
+  // On by default: a fact that only records a remark about the world is not stored (#311). Its
+  // measurement covered what people said, so a write attributed to the assistant is not checked.
+  if (deps.worldRemarkCheck !== false && options?.attributedTo !== 'assistant') extracted = [...await dropWorldRemarks(deps.llm, messages, extracted, tracer)];
   if (extracted.length < extractedCount && (llmEntities !== undefined || relations !== undefined)) {
     // Graph annotations come for the whole call. Keep only what a surviving fact names,
     // so a dropped draft cannot attach its entities or relations to a kept fact. With no
@@ -655,8 +660,7 @@ async function extractAndPersist(
       // but now observable via OTel + stderr.
       const msg = err instanceof Error ? err.message : String(err);
       emitEvent(tracer, 'history_persist_failed', { error: msg });
-      // eslint-disable-next-line no-console
-      console.warn(`[loopmem] history persist failed: ${msg}`);
+      getLogger().warn({ error: msg }, '[loopmem] history persist failed');
     }
   }
 
