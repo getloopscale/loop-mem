@@ -43,3 +43,18 @@ export function attachUser(req: IncomingMessage, userId: string): void {
 export function userFromRequest(req: IncomingMessage): string | undefined {
   return (req as IncomingMessage & { [USER_KEY]?: string })[USER_KEY];
 }
+
+const SCOPES_KEY = Symbol('loopmem.request.scopes');
+
+/**
+ * Attach the validated token's scopes to the request (called by the auth gate). They decide which
+ * tools the request may see and call (#213). Same Symbol discipline as the workspace and user.
+ */
+export function attachScopes(req: IncomingMessage, scopes: readonly string[]): void {
+  (req as IncomingMessage & { [SCOPES_KEY]?: readonly string[] })[SCOPES_KEY] = scopes;
+}
+
+/** Read the auth-attached scopes, or `undefined` when the request carried no token. */
+export function scopesFromRequest(req: IncomingMessage): readonly string[] | undefined {
+  return (req as IncomingMessage & { [SCOPES_KEY]?: readonly string[] })[SCOPES_KEY];
+}

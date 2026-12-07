@@ -3,8 +3,19 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Added
+
+- Every MCP tool in `tools/list` carries the `readOnlyHint` and `destructiveHint` annotations, so a client can ask before `forget`, `forget_skill`, `delete_entities`, `update_memory` or `delete_memories` runs. (#213)
+- `setLogger` and `getLogger` let an application send loopmem's diagnostics to its own logger. A logger takes `(fields, message)` at `debug`, `info`, `warn` and `error`, the shape of pino, and `createJsonLogger` builds the default one. (#212)
+
+### Security
+
+- **BREAKING (MCP over OAuth):** over streamable-HTTP with OAuth, a token sees and may call only the MCP tools its scopes grant: `memory:read` for the reading tools, `memory:write` for the writing ones and `memory:delete` for those that remove memories, the same scopes the REST API asks per verb. A call to any other tool is refused with a JSON-RPC error that names the scope. A token that holds none of the three now sees no tool; before, every token saw and could call all of them. stdio is unchanged. (#213)
+
 ### Changed
 
+- A write no longer stores a fact that only records a remark about the world, such as "user observes that fashion keeps repeating itself every few decades". One more call after extraction gives each fact a kind and what it tells about the person, and drops a remark that tells nothing about them; tastes, verdicts on things and life facts said with a remark are kept, and a failed call keeps every fact. On a pre-registered set of 224 new messages the facts stored from remarks fell from 151 to 57 of 168 writes with no taste or life fact lost. It costs one more `gpt-4o-mini` call per write that stores a fact. Writes attributed to the assistant are not checked; `createLocalMemory({ worldRemarkCheck: false })` turns it off (ADR-0042). (#311)
+- loopmem writes its diagnostics through the logger instead of `console`: by default one JSON line on stderr per event, with `level`, `time`, `msg`, the event's fields and, inside an active OpenTelemetry span, its `trace_id` and `span_id`. Before, they were free text written by `console.warn` and `console.error`. (#212)
 - `RecallOptions.entityBoostUnlinked` is on by default. When the question names an entity that boosts some candidates, a candidate with no entity link at all gets the boost of one matched entity, so a precise fact the write path left unlinked no longer ranks below generic facts about the person the question names. On the pre-registered synthetic set, MRR of those answers rose from 0.356 to 0.820 with no loss elsewhere; on LoCoMo, overall MRR, overall and multi-hop hit@10 and hit@30 did not drop (`docs/research/entity-boost-unlinked-candidates.md`). Pass `entityBoostUnlinked: false` for the previous ranking; that call bypasses the recall cache. Recall results cached before the upgrade keep the previous ranking until their TTL ends (24 hours at most for a user scope). (#242)
 
 ### Fixed

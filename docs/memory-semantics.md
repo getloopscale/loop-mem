@@ -128,6 +128,15 @@ await memory.user('anna').remember('Last Friday I took my sister to a pottery cl
 });
 ```
 
+## Remarks about the world
+
+A write does not store a fact that only records what the person thinks of the world ("it is
+amazing how much medicine has changed"), while it keeps their tastes and any fact about their own
+life said with the remark. A separate call after extraction decides, and it only removes facts; a
+failed call keeps them all. The message itself stays in the raw log. Writes attributed to the
+assistant are not checked. `createLocalMemory({ worldRemarkCheck: false })` turns this off. See
+ADR-0042.
+
 ## Replaced facts
 
 When a new fact gives the same attribute of the same subject a different value ("I moved to

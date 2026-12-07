@@ -1,3 +1,4 @@
+import { createJsonLogger, getLogger, setLogger } from 'loopmem';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Memory, MemoryItem, RememberOptions } from 'loopmem/contract';
@@ -146,7 +147,9 @@ describe('Agent Memory Leaderboard Add/Search adapter', () => {
 
   it('logs why an Add failed on the server, without the message text (#231)', async () => {
     const { app, remember } = setup();
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const original = getLogger();
+    const lines: string[] = [];
+    setLogger(createJsonLogger({ write: (line) => lines.push(line) }));
     const dbError = Object.assign(new Error('Key (workspace_id)=(secret-ws) is not present'), {
       code: '23503', constraint: 'memory_write_receipts_workspace_id_fkey',
     });
@@ -160,8 +163,8 @@ describe('Agent Memory Leaderboard Add/Search adapter', () => {
       }),
     });
     expect(response.status).toBe(503);
-    const logged = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    log.mockRestore();
+    setLogger(original);
+    const logged = lines.join('\n');
     expect(logged).toContain('23503');
     expect(logged).toContain('memory_write_receipts_workspace_id_fkey');
     expect(logged).not.toContain('secret-ws');

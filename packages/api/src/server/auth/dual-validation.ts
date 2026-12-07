@@ -16,6 +16,7 @@
  *
  */
 import type { MiddlewareHandler } from 'hono';
+import { getLogger } from 'loopmem';
 import type { AuthVerifier } from 'loopmem/contract';
 
 
@@ -40,8 +41,7 @@ function extractBearer(header: string | undefined): string | null {
 
 export function dualValidationAuth(opts: DualValidationOptions): MiddlewareHandler {
   const logWarn = opts.logWarn ?? ((msg, details) => {
-    // eslint-disable-next-line no-console
-    console.warn(msg, details);
+    getLogger().warn({ details }, msg);
   });
 
   return async (c, next) => {

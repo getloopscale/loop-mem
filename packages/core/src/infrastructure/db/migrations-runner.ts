@@ -10,6 +10,8 @@ import { drizzle as drizzleNodePostgres } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { Pool } from 'pg';
 
+import { getLogger } from '../logging/logger.js';
+
 /**
  * Apply pgvector + Drizzle migrations to a Postgres database.
  *
@@ -63,8 +65,7 @@ export async function runMigrations(
       // /review F-M13: warning text must honestly state that we still apply the
       // explicit dim change when caller passed options.embeddingDim — only the
       // migrate() call is skipped, not the entire runMigrations() invocation.
-      // eslint-disable-next-line no-console
-      console.warn(
+      getLogger().warn({},
         '[loopmem] schema present but `drizzle.__drizzle_migrations` journal missing. ' +
           'Likely `drizzle-kit push` was used — skipping migrate(); ' +
           'applying explicit dim change only when options.embeddingDim is set. ' +
@@ -173,8 +174,7 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
   );
   const installedVersion = ext.rows[0]?.extversion ?? null;
   if (installedVersion !== null && !installedVersion.startsWith('0.5.')) {
-    // eslint-disable-next-line no-console
-    console.warn(
+    getLogger().warn({ pgvector_version: installedVersion },
       `[loopmem] runMigrations: pgvector extversion=${installedVersion} ` +
         '(adapters-openrouter-local-embedder T0.3 verified the atttypmod identity ' +
         'decoder against v0.5.x). If a future release changes the encoding, ' +
@@ -201,9 +201,9 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
   const currentDim = probe.rows[0]?.atttypmod ?? -1;
   if (currentDim === targetDim) {
     // Idempotency: schema already at requested dim, skip DROP+ALTER+RECREATE.
-    // eslint-disable-next-line no-console
-    console.error(
-      `[loopmem] runMigrations: embeddingDim=${String(targetDim)} matches existing schema; no-op.`,
+    getLogger().info(
+      { embedding_dim: targetDim },
+      '[loopmem] runMigrations: embeddingDim matches the existing schema; no-op.',
     );
     return;
   }
@@ -233,8 +233,7 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
     );
   }
 
-  // eslint-disable-next-line no-console
-  console.error(
+  getLogger().warn({ from_dim: currentDim, to_dim: targetDim },
     `[loopmem] runMigrations: dim change ${String(currentDim)} → ${String(targetDim)} — DESTRUCTIVE cascade: ` +
       'DELETE FROM memories (FK→history.memory_id ON DELETE CASCADE wipes audit trail; ' +
       'consolidation_history.kept_memory_id ON DELETE SET NULL nullifies v0.7 distillation provenance; ' +
@@ -352,15 +351,15 @@ async function applyDimChange(pool: Pool, targetDim: number): Promise<void> {
       }
     }
     await client.query('COMMIT');
-    // eslint-disable-next-line no-console
-    console.error(
-      `[loopmem] runMigrations: dim change complete; column types vector(${String(targetDim)}); HNSW indexes recreated.`,
+    getLogger().info(
+      { embedding_dim: targetDim },
+      '[loopmem] runMigrations: dim change complete; column types and HNSW indexes recreated.',
     );
   } catch (err) {
     await client.query('ROLLBACK');
-    // eslint-disable-next-line no-console
-    console.error(
-      `[loopmem] runMigrations: dim change rolled back; schema preserved at vector(${String(currentDim)})`,
+    getLogger().error(
+      { embedding_dim: currentDim, err },
+      '[loopmem] runMigrations: dim change rolled back; schema preserved.',
     );
     throw err;
   } finally {

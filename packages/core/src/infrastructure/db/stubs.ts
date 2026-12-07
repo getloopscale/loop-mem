@@ -10,16 +10,13 @@
  * safe-empty responses. NOT for production — the warn-once diagnostic surfaces this
  * loudly on first real method invocation.
  *
- * NOTE on `console.warn`: architecture.md § 7 forbids `console.log` in production paths
- * and mandates a structured logger from src/core/. These stubs are an EXPLICIT exception
- * (ADR D8) — demo/fallback diagnostics, NOT a regular production logger replacement.
- * The eslint-disable comments are scoped per call site. Future v0.3+ may introduce a
- * Logger DIP that subsumes both; until then, stubs use console.warn directly.
+ * The warn-once diagnostic goes through the package logger (#212), like every other one.
  */
 import { MAX_EMBEDDING_DIM } from '../../domain/constants.js';
 import type { Embedder } from '../../domain/dip/embedder.js';
 import type { LLM } from '../../domain/dip/llm.js';
 import type { LLMResponse, Message } from '../../domain/message.js';
+import { getLogger } from '../logging/logger.js';
 
 const PROBE_TEXT_LITERAL = '__loopmem_probe__';
 
@@ -40,8 +37,7 @@ export class StubEmbedder implements Embedder {
   private warnOnce(): void {
     if (this.warned) return;
     this.warned = true;
-    // eslint-disable-next-line no-console -- stub adapter diagnostic per ADR D8
-    console.warn(
+    getLogger().warn({},
       '[StubEmbedder] Replace with your real Embedder (OpenAI/Cohere/etc.) before production use. ' +
         'Returning zero vectors will collapse all memories into a single retrieval bucket.',
     );
@@ -72,8 +68,7 @@ export class StubLLM implements LLM {
   private warnOnce(): void {
     if (this.warned) return;
     this.warned = true;
-    // eslint-disable-next-line no-console -- stub adapter diagnostic per ADR D8
-    console.warn(
+    getLogger().warn({},
       '[StubLLM] Replace with your real LLM (OpenAI/Anthropic/etc.) before production use. ' +
         'Returning empty responses disables fact extraction and chat completion.',
     );

@@ -316,6 +316,10 @@ export const MEMORY_EVENTS = [
   'extraction_weighing_check_recovered',
   // That second look failed or returned a malformed response; nothing was recovered.
   'extraction_weighing_check_failed',
+  // Experiment, off by default: the check named facts of the write as remarks about the world and they were not stored (#311).
+  'extraction_world_remark_dropped',
+  // That check failed or returned a malformed response; every fact was kept.
+  'extraction_world_remark_check_failed',
   // A physical delete took the summaries derived from the memory with it (migration 0039).
   'forget_reached_derived',
   // A fact written about `user` got the name of the author the caller gave for its message (#244).

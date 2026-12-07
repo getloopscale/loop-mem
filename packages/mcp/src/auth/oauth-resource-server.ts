@@ -19,7 +19,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createRemoteJWKSet, decodeProtectedHeader, errors as joseErrors, jwtVerify } from 'jose';
 import type { JWTPayload, JWTVerifyGetKey } from 'jose';
 
-import { attachUser, attachWorkspace } from './request-workspace.js';
+import { attachScopes, attachUser, attachWorkspace } from './request-workspace.js';
 
 /** RFC 9728 well-known prefix for protected resource metadata. */
 const METADATA_PREFIX = '/.well-known/oauth-protected-resource';
@@ -382,6 +382,7 @@ export function withOAuthResourceServer(
 
     attachWorkspace(req, result.principal.tenantId);
     attachUser(req, result.principal.subject);
+    attachScopes(req, result.principal.scopes);
     await delegate(req, res);
   };
 }

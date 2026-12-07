@@ -21,6 +21,7 @@
  */
 import { createHash } from 'node:crypto';
 
+import { getLogger } from 'loopmem';
 import type { AuthVerifier, Principal, WorkspaceRole } from 'loopmem/contract';
 
 import { withWorkspaceContext } from './workspace-context.js';
@@ -112,9 +113,7 @@ export class ApiKeyAuthVerifier implements AuthVerifier {
     // Caller's observability layer logs the catch.
     // T1.6 — surface last_used_at failures instead of silently swallowing.
     void this.#pool.query(UPDATE_LAST_USED_SQL, [hash]).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      // eslint-disable-next-line no-console
-      console.warn(`[loopmem] last_used_at update failed: ${msg}`);
+      getLogger().warn({ err }, '[loopmem] last_used_at update failed');
     });
 
     return true;
@@ -153,9 +152,7 @@ export class ApiKeyAuthVerifier implements AuthVerifier {
       memberRole === 'owner' || memberRole === 'admin' || memberRole === 'member' ? memberRole : 'member';
 
     void this.#pool.query(UPDATE_LAST_USED_SQL, [hash]).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      // eslint-disable-next-line no-console
-      console.warn(`[loopmem] last_used_at update failed: ${msg}`);
+      getLogger().warn({ err }, '[loopmem] last_used_at update failed');
     });
 
     return { workspaceId: row.workspace_id, userId: row.user_id, role, scopes };
