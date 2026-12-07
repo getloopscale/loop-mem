@@ -27,6 +27,7 @@ import type { Pool, PoolClient } from 'pg';
 
 import type { EvictionPolicy, EvictionResult, ScoreContext } from '../../../domain/dip/eviction-policy.js';
 import type { Scope } from '../../../domain/scope.js';
+import { getLogger } from '../../logging/logger.js';
 
 import { loadCandidates } from './scope-candidate.js';
 import { advisoryLockKey } from './scope-where.js';
@@ -118,8 +119,7 @@ export class TimeBasedTrigger {
         // @todo v0.5 — replace with structured logger DIP once
         // src/core/dip/logger.ts ships (F-arch-6 MINOR; no logger interface
         // exists at v0.4b so console.warn stays as the diagnostic channel).
-        // eslint-disable-next-line no-console
-        console.warn('[v0.4b TimeBasedTrigger] tick failed:', err);
+        getLogger().warn({ err }, '[loopmem] eviction time-based trigger tick failed');
       });
     });
   }

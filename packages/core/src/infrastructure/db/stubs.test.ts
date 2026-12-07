@@ -5,9 +5,11 @@
  * boots without crashing on the embedder dimension probe. Consumer sees demo route
  * work BEFORE wiring real OpenAI/Anthropic providers.
  */
-import { afterEach, beforeEach, describe, expect, test, vi, type MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { MAX_EMBEDDING_DIM } from '../../domain/constants.js';
+import type { Logger } from '../../domain/dip/logger.js';
+import { getLogger, setLogger } from '../logging/logger.js';
 
 import { InMemoryVectorStore } from './in-memory-store.js';
 
@@ -17,14 +19,17 @@ import { createLocalMemory, PROBE_TEXT, StubEmbedder, StubLLM } from './index.js
 // against a test's timeout (a dynamic import inside the test timed out under parallel load).
 import * as publicBarrel from 'loopmem';
 
-let warnSpy: MockInstance<(typeof console)['warn']>;
+let warned: string[];
+let original: Logger;
 
 beforeEach(() => {
-  warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  warned = [];
+  original = getLogger();
+  setLogger({ debug: () => undefined, info: () => undefined, warn: (_fields, message) => warned.push(message), error: () => undefined });
 });
 
 afterEach(() => {
-  warnSpy.mockRestore();
+  setLogger(original);
 });
 
 describe('StubEmbedder (ADR D8)', () => {
@@ -50,9 +55,9 @@ describe('StubEmbedder (ADR D8)', () => {
     await stub.embed(PROBE_TEXT); // probe — no warn
     await stub.embed('real text 1'); // first real call — warns
     await stub.embed('real text 2'); // second real call — silent
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(String(warnSpy.mock.calls[0]?.[0])).toContain('StubEmbedder');
-    expect(String(warnSpy.mock.calls[0]?.[0])).toMatch(/replace|stub|production/i);
+    expect(warned).toHaveLength(1);
+    expect(String(warned[0])).toContain('StubEmbedder');
+    expect(String(warned[0])).toMatch(/replace|stub|production/i);
   });
 });
 
@@ -75,8 +80,8 @@ describe('StubLLM (ADR D8)', () => {
     await stub.generateChat([{ role: 'user', content: 'first' }]);
     await stub.generateResponse([{ role: 'user', content: 'second' }]);
     await stub.generateChat([{ role: 'user', content: 'third' }]);
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(String(warnSpy.mock.calls[0]?.[0])).toContain('StubLLM');
+    expect(warned).toHaveLength(1);
+    expect(String(warned[0])).toContain('StubLLM');
   });
 });
 

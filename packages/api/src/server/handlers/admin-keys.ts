@@ -26,6 +26,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import type { Context } from 'hono';
+import { getLogger } from 'loopmem';
 import { roleSatisfies, type WorkspaceRole } from 'loopmem/contract';
 
 import type { AuthPool } from '../auth/api-key-verifier.js';
@@ -175,8 +176,7 @@ function logAdminKeyFailure(operation: string, err: unknown): void {
   const code = (err as { code?: unknown } | null)?.code;
   const raw = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
   const sqlstate = typeof code === 'string' ? ` (SQLSTATE ${code})` : '';
-  // eslint-disable-next-line no-console -- intentional log sink at the error boundary
-  console.error(redactSecrets(`[loopmem] admin keys: ${operation} failed: ${raw}${sqlstate}`));
+  getLogger().error({ operation, error: redactSecrets(`${raw}${sqlstate}`) }, '[loopmem] admin keys operation failed');
 }
 
 // ============================================================================

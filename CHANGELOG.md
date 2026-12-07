@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Every MCP tool in `tools/list` carries the `readOnlyHint` and `destructiveHint` annotations, so a client can ask before `forget`, `forget_skill`, `delete_entities`, `update_memory` or `delete_memories` runs. (#213)
+- `setLogger` and `getLogger` let an application send loopmem's diagnostics to its own logger. A logger takes `(fields, message)` at `debug`, `info`, `warn` and `error`, the shape of pino, and `createJsonLogger` builds the default one. (#212)
 
 ### Security
 
@@ -13,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- loopmem writes its diagnostics through the logger instead of `console`: by default one JSON line on stderr per event, with `level`, `time`, `msg`, the event's fields and, inside an active OpenTelemetry span, its `trace_id` and `span_id`. Before, they were free text written by `console.warn` and `console.error`. (#212)
 - `RecallOptions.entityBoostUnlinked` is on by default. When the question names an entity that boosts some candidates, a candidate with no entity link at all gets the boost of one matched entity, so a precise fact the write path left unlinked no longer ranks below generic facts about the person the question names. On the pre-registered synthetic set, MRR of those answers rose from 0.356 to 0.820 with no loss elsewhere; on LoCoMo, overall MRR, overall and multi-hop hit@10 and hit@30 did not drop (`docs/research/entity-boost-unlinked-candidates.md`). Pass `entityBoostUnlinked: false` for the previous ranking; that call bypasses the recall cache. Recall results cached before the upgrade keep the previous ranking until their TTL ends (24 hours at most for a user scope). (#242)
 
 ### Fixed

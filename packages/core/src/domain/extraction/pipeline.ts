@@ -18,6 +18,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
+import { getLogger } from '../../infrastructure/logging/logger.js';
 import { hashFact } from '../dedup.js';
 import type { HistoryBatchRecord } from '../dip/history-manager.js';
 import { InvalidScope, MemoryStoreError } from '../errors.js';
@@ -658,8 +659,7 @@ async function extractAndPersist(
       // but now observable via OTel + stderr.
       const msg = err instanceof Error ? err.message : String(err);
       emitEvent(tracer, 'history_persist_failed', { error: msg });
-      // eslint-disable-next-line no-console
-      console.warn(`[loopmem] history persist failed: ${msg}`);
+      getLogger().warn({ error: msg }, '[loopmem] history persist failed');
     }
   }
 

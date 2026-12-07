@@ -32,6 +32,7 @@ import type {
 } from '../../domain/options.js';
 import type { ReflectionResult } from '../../domain/reflection-result.js';
 import type { Filters, Scope } from '../../domain/scope.js';
+import { getLogger } from '../logging/logger.js';
 
 import type { LocalMemoryConfig } from './config.js';
 import { runReflection } from './reflect-orchestrator.js';
@@ -89,8 +90,7 @@ export class LocalScopedMemory implements ScopedMemory {
     try {
       await this.recallCacheStore.invalidateScope(this.scope, this.filters.workspace_id ?? undefined);
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error(`[loopmem] recall-cache invalidateScope (${source}) failed:`, err);
+      getLogger().error({ source, err }, '[loopmem] recall-cache invalidateScope failed');
     }
   }
 

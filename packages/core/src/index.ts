@@ -61,6 +61,10 @@ export { InMemoryVectorStore, PgvectorStore, DrizzleHistoryManager, PgRoutingPol
  */
 export { PgMemoryEntityStore } from './infrastructure/db/index.js';
 export { InMemoryMessageLog, PgMessageLog } from './infrastructure/db/index.js';
+/** #212 — where the package writes its diagnostics; `setLogger` takes a pino logger as it is. */
+export { createJsonLogger, getLogger, setLogger } from './infrastructure/logging/logger.js';
+export type { JsonLoggerOptions } from './infrastructure/logging/logger.js';
+export type { LogFields, Logger } from './domain/dip/logger.js';
 export type { LoggedMessage, MessageLog, MessageSearchOptions, ScoredLoggedMessage, SurroundingTurns } from './domain/dip/message-log.js';
 /**
  * entity-relation-extraction-slice2 — default relation-EDGE-linking adapter,

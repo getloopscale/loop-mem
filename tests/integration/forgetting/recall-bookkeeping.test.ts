@@ -7,10 +7,10 @@
  * mark rows as used that nobody saw. recordAccess locks rows in id order, so
  * concurrent recalls over overlapping rows cannot deadlock and lose increments.
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import pg from 'pg';
 
-import { createLocalMemory, MAX_EMBEDDING_DIM, PgvectorStore } from 'loopmem';
+import { createJsonLogger, createLocalMemory, getLogger, MAX_EMBEDDING_DIM, PgvectorStore, setLogger } from 'loopmem';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 
@@ -141,7 +141,9 @@ if (PG_URI === undefined || PG_URI === '') {
     test('concurrent access records over overlapping rows neither deadlock nor lose increments', async () => {
       // 120 rows per call: the recall over-fetch size at topK 30, where the deadlock was observed.
       const ids = await Promise.all(Array.from({ length: 120 }, (_, i) => seedMemory(`c${String(i)}`)));
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const original = getLogger();
+      const warnings: string[] = [];
+      setLogger(createJsonLogger({ write: (line) => { if ((JSON.parse(line) as { level: string }).level === 'warn') warnings.push(line); } }));
       const rounds = 32;
       // Each call names the same rows in a different order, the shape that deadlocked.
       await Promise.all(Array.from({ length: rounds }, (_, i) => {
@@ -152,8 +154,8 @@ if (PG_URI === undefined || PG_URI === '') {
         }
         return store.recordAccess(order);
       }));
-      expect(warn).not.toHaveBeenCalled();
-      warn.mockRestore();
+      setLogger(original);
+      expect(warnings).toEqual([]);
       for (const id of ids) expect((await getRow(id))?.access_count).toBe(rounds);
     });
 

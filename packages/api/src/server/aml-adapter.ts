@@ -7,6 +7,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { Hono, type Context } from 'hono';
+import { getLogger } from 'loopmem';
 import type { Memory } from 'loopmem/contract';
 import { z } from 'zod';
 
@@ -124,8 +125,7 @@ export function createAmlAdapter(options: AmlAdapterOptions): Hono {
       // Do not leak provider, storage, prompts, or message content. The same
       // request_id is safe to retry after a partial write. The server log gets the
       // error's name, SQLSTATE and constraint along its cause chain, never a message (#231).
-      // eslint-disable-next-line no-console -- server-side record of a failure the response hides
-      console.error(`[loopmem] aml add_failed request_id=${request.request_id} ${describeFailure(error)}`);
+      getLogger().error({ request_id: request.request_id, failure: describeFailure(error) }, '[loopmem] aml add_failed');
       return c.json({ detail: { reason: 'add_failed' } }, 503);
     }
 
