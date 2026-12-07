@@ -27,13 +27,14 @@ on:
           - case-set
           - extraction-recall
       case_file:
-        description: Case set for part A (cases-world-remark.json is seen and serves development only; cases-world-remark-fresh.json is the confirmation set of the second design)
+        description: Case set for part A (cases-world-remark.json and cases-world-remark-fresh.json are seen and serve development only; cases-world-remark-verdict-tastes.json is the confirmation set of the third design)
         required: true
         default: cases-world-remark.json
         type: choice
         options:
           - cases-world-remark.json
           - cases-world-remark-fresh.json
+          - cases-world-remark-verdict-tastes.json
 
 permissions:
   contents: read

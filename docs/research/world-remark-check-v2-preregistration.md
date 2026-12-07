@@ -55,7 +55,7 @@ as topics to avoid. A second agent, also without the repository, read the 224 me
 without labels and answered whether an assistant with long-term memory should store something about
 the person from each one. It agreed with the family of all 224, so no case was removed. Nobody ran
 the set through the product before this file was committed.
-`cases-world-remark-fresh.test.ts` fixes the counts and checks that no message of the seen sets is
+`cases-world-remark-confirmation-sets.test.ts` (named `cases-world-remark-fresh.test.ts` when this was registered) fixes the counts and checks that no message of the seen sets is
 in it.
 
 ## Arms, metric and criteria
