@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The server image no longer ships libc6 with CVE-2026-136270 (HIGH): the runtime base moves to the current `gcr.io/distroless/nodejs22-debian13:nonroot` digest, which carries libc6 2.41-12+deb13u6 and Node 22.24.0. (#370)
 - `reflect` works with Gemini and other OpenAI-compatible providers that require a user message. The reflection call now sends its instructions as the system message and the source memories as a user message; before, it sent one system message and Gemini answered 400, which the server returned as 500. (#368)
 - A request that meets an LLM or embedder credential the provider rejects (HTTP 401 or 403) now answers 503 `PROVIDER_CREDENTIAL_REJECTED`, the same answer the warm-up gives, instead of 500 `INTERNAL_ERROR`. This covers `reflect` with the local embedder, where the warm-up never calls the LLM. The server log names the HTTP status only, without the provider's message, which can echo part of the key. (#367)
 
