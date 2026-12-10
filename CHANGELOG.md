@@ -3,6 +3,10 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+### Fixed
+
+- `reflect` works with Gemini and other OpenAI-compatible providers that require a user message. The reflection call now sends its instructions as the system message and the source memories as a user message; before, it sent one system message and Gemini answered 400, which the server returned as 500. (#368)
+
 ## [0.61.0] - 2026-12-07
 
 ### Added

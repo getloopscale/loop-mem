@@ -62,12 +62,12 @@ if (PG_URI === undefined || PG_URI === '') {
           return Promise.resolve('unused');
         },
         async generateChat(messages: readonly Message[]): Promise<LLMResponse> {
-          const last = messages[messages.length - 1];
-          const content = (last?.content ?? '').toLowerCase();
-          if (content.includes('reflection helper') || messages[0]?.content?.toLowerCase().includes('reflection helper')) {
+          // Reflection sends its instructions as the system message and the sources as the user message (#368).
+          const prompt = messages.map((m) => m.content).join('\n');
+          if (prompt.toLowerCase().includes('reflection helper')) {
             reflectCalls++;
             // Return one derived draft referencing the first 3 source IDs from the prompt
-            const ids = [...messages[0]?.content?.matchAll(/id="([^"]+)"/g) ?? []]
+            const ids = [...prompt.matchAll(/id="([^"]+)"/g)]
               .slice(0, 3)
               .map((m) => m[1] ?? '');
             return Promise.resolve({
