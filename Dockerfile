@@ -161,7 +161,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 # shipping libssl3 3.0.18 after Debian had published the fixes, so the Trivy gate could only pass
 # through an ever-growing allowlist. The builder stages stay on bookworm; their glibc is older than
 # trixie's, and binaries built against an older glibc run on a newer one.
-FROM gcr.io/distroless/nodejs22-debian13@sha256:1a4f58226876001beb4167cae60dd69cc8b0517d75f5459ca2072269f54fd3b2 AS runtime
+FROM gcr.io/distroless/nodejs22-debian13@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533 AS runtime
 
 WORKDIR /app
 
