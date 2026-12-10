@@ -66,6 +66,26 @@ export class ProviderCredentialRejected extends Error {
   }
 }
 
+/** How many `cause` links are followed when looking for a provider's HTTP status. */
+const MAX_CAUSE_DEPTH = 5;
+
+/**
+ * The provider's HTTP status when the error, or one of its causes, is a provider client error
+ * that rejected the credential (401 or 403), otherwise undefined. The openai SDK, which also talks
+ * to every OpenAI-compatible provider, puts the HTTP status on the error as `status`. The same
+ * rule decides the warm-up's rejection in the CLI (`credentialRejectionStatus`), so a key the
+ * provider refuses gets one answer whether the warm-up or a request meets it first (#367).
+ */
+function providerCredentialRejectionStatus(err: unknown): 401 | 403 | undefined {
+  let current: unknown = err;
+  for (let depth = 0; depth <= MAX_CAUSE_DEPTH && current instanceof Error; depth++) {
+    const status = (current as { status?: unknown }).status;
+    if (status === 401 || status === 403) return status;
+    current = current.cause;
+  }
+  return undefined;
+}
+
 const BEARER_TOKEN_PATTERN = /bearer\s+\S+/gi;
 
 export function redactSecrets(input: string): string {
@@ -86,6 +106,14 @@ export function mapDomainErrorToResponse(err: unknown): MappedErrorResponse {
   if (err instanceof IdempotencyConflict) return { status: 409, body: { code: 'IDEMPOTENCY_CONFLICT', message: err.message } };
   // Not logged per request: the server logs the rejection once, when the warm-up meets it.
   if (err instanceof ProviderCredentialRejected) return { status: 503, body: { code: err.code, message: err.message } };
+  const rejectedStatus = providerCredentialRejectionStatus(err);
+  if (rejectedStatus !== undefined) {
+    // A request met the rejection (an LLM call with a local embedder never runs at warm-up). The
+    // provider's own message is not logged, because OpenAI echoes part of the key in it.
+    getLogger().error({ providerStatus: rejectedStatus }, '[loopmem] model provider rejected the credential');
+    const rejected = new ProviderCredentialRejected(rejectedStatus);
+    return { status: 503, body: { code: rejected.code, message: rejected.message } };
+  }
   // Log first so even mapped errors leave an audit trail; redaction is applied.
   logSanitized(err);
 

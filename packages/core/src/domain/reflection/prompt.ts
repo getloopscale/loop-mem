@@ -11,6 +11,7 @@
  *
  */
 import type { MemoryItem } from '../memory-item.js';
+import type { Message } from '../message.js';
 import type { Scope } from '../scope.js';
 
 function scopeIdentifier(scope: Scope): string {
@@ -28,16 +29,7 @@ function scopeIdentifier(scope: Scope): string {
   }
 }
 
-/**
- * Build the reflection prompt — returns a single string ready to be wrapped
- * in a System/User message pair by the caller (executeReflection).
- *
- * @returns prompt text ending with a JSON-array-expected directive.
- */
-export function buildReflectionPrompt(
-  scope: Scope,
-  sourceMemories: readonly MemoryItem[],
-): string {
+function reflectionInstructions(scope: Scope): string {
   const subject = scopeIdentifier(scope);
   const lines: string[] = [];
   lines.push('You are a reflection helper for a personal memory system.');
@@ -56,7 +48,11 @@ export function buildReflectionPrompt(
   lines.push('  - Every derived insight MUST reference at least one source ID via "derived_from".');
   lines.push('  - Return STRICT JSON: an array of objects { "text": string, "derived_from": string[] }.');
   lines.push('  - If no consolidation is possible (memories are unrelated), return an empty array [].');
-  lines.push('');
+  return lines.join('\n');
+}
+
+function reflectionSources(sourceMemories: readonly MemoryItem[]): string {
+  const lines: string[] = [];
   lines.push(`SOURCE MEMORIES (${String(sourceMemories.length)} total):`);
   for (const m of sourceMemories) {
     const evidence = m.evidence === undefined ? 'unknown' : JSON.stringify(m.evidence);
@@ -67,4 +63,34 @@ export function buildReflectionPrompt(
   lines.push('');
   lines.push('Respond with the JSON array. No prose, no preamble.');
   return lines.join('\n');
+}
+
+/**
+ * Build the chat messages for one reflection call: the instructions as the system message and
+ * the source memories as the user message. Providers such as Gemini's OpenAI-compatible endpoint
+ * refuse a request that has no user message (#368), and the memories are data, not instructions.
+ */
+export function buildReflectionMessages(
+  scope: Scope,
+  sourceMemories: readonly MemoryItem[],
+): readonly Message[] {
+  return [
+    { role: 'system', content: reflectionInstructions(scope) },
+    { role: 'user', content: reflectionSources(sourceMemories) },
+  ];
+}
+
+/**
+ * Build the reflection prompt as one string: the system and user content of
+ * {@link buildReflectionMessages} joined by a blank line. Kept for the prompt-shape tests.
+ *
+ * @returns prompt text ending with a JSON-array-expected directive.
+ */
+export function buildReflectionPrompt(
+  scope: Scope,
+  sourceMemories: readonly MemoryItem[],
+): string {
+  return buildReflectionMessages(scope, sourceMemories)
+    .map((m) => m.content)
+    .join('\n\n');
 }
