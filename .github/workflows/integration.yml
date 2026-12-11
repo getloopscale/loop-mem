@@ -62,12 +62,11 @@ permissions:
   contents: read
 
 concurrency:
-  # #129: key on the BRANCH, not github.ref. A push to develop and its PR carry different
-  # github.ref values (refs/heads/develop vs refs/pull/N/merge), so the old key put them in
-  # different groups and both ran — the same work twice. head.ref (PR) and ref_name (push)
-  # both resolve to `develop`, so the PR run now cancels the push run: one run, and it's the
-  # PR's (which tests the merge commit).
-  group: integration-${{ github.event.pull_request.head.ref || github.ref_name }}
+  # Keyed on the event and on the pull request number (#378). A push to develop (through
+  # publish.yml) and a pull request develop -> main are different work: keyed on the branch
+  # alone they shared `integration-develop` and the pull request cancelled the image gate of
+  # the push. Two pushes to develop still share a group, so the newer one replaces the older.
+  group: integration-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

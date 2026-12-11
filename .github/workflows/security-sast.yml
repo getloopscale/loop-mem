@@ -40,8 +40,9 @@ permissions:
 # One run per ref — a new push cancels the in-flight run (single self-hosted runner;
 # matches integration.yml / publish.yml).
 concurrency:
-  # #129: key on the branch so a push and its PR share one group (see integration.yml).
-  group: sast-${{ github.event.pull_request.head.ref || github.ref_name }}
+  # Keyed on the event and on the pull request number (#378): a push to develop and a pull
+  # request develop -> main must not cancel each other.
+  group: sast-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
