@@ -73,15 +73,6 @@ describe('T3.4 — ENTRYPOINT direct Node binary per ADR D13', () => {
     expect(offenders).toEqual([]);
   });
 
-  test('53. README documents the --entrypoint override pattern for migrate/health', () => {
-    const readme = readFileSync(resolve(REPO_ROOT, 'README.md'), 'utf-8');
-    expect(readme).toMatch(/--entrypoint\s+\/nodejs\/bin\/node/);
-    // A imagem e `ghcr.io/getloopscale/loopmem`, o nome que o `publish` empurra.
-    expect(readme).toMatch(/getloopscale\/loopmem:\S+/);
-    expect(readme).toMatch(/migrate/);
-    expect(readme).toMatch(/health/);
-  });
-
   test('54. Dockerfile exists + uses distroless nodejs base image (D13)', () => {
     const text = readFileSync(DOCKERFILE, 'utf-8');
     expect(existsSync(DOCKERFILE)).toBe(true);

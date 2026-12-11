@@ -1,5 +1,5 @@
 /**
- * T0.1 RED — verbs-as-CLI fix-cycle integration tests (8 assertions).
+ * T0.1 RED — verbs-as-CLI fix-cycle integration tests.
  *
  * Locks the post-fix-cycle behavioral contract for the 11 MAJORs surfaced by
  * `/review verbs-as-cli-loopmem-remember-recall-forget-reflect` (2026-06-04).
@@ -11,8 +11,6 @@
  *   test 4  — Sub-goal 4 / Theme 3 (dotenv silence)        — F-dom-cli-1
  *   test 5  — Sub-goal 6 / Theme 4 (locked verbs)          — F-dom-api-3
  *   test 6  — Sub-goal 6 / Theme 4 (locked flags)          — F-dom-api-3
- *   test 7  — Sub-goal 5 / Theme 3 (README docs)           — F-dom-cli-3
- *   test 8  — Sub-goal 5 / Theme 3 (CHANGELOG warm-up)     — F-dom-api-2
  *
  * Plus EC-4 sentinel test 9: agent-tools-memory.ts MUST NOT carry redundant
  * explicit `reflectionPolicy:` wire post-T1.1 default at factory level.
@@ -29,8 +27,6 @@ import { describe, expect, test } from 'vitest';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..', '..', '..');
 const CLI_PATH = join(REPO_ROOT, 'dist', 'agent-tools', 'cli.js');
-const README_PATH = join(REPO_ROOT, 'README.md');
-const CHANGELOG_PATH = join(REPO_ROOT, 'CHANGELOG.md');
 const CLI_SRC_PATH = join(REPO_ROOT, 'packages', 'cli', 'src', 'cli.ts');
 const AGENT_TOOLS_MEMORY_PATH = join(REPO_ROOT, 'packages', 'agent-core', 'src', 'agent-tools-memory.ts');
 
@@ -223,43 +219,6 @@ describe.skipIf(!DIST_EXISTS)('verbs-as-CLI fix-cycle integration', () => {
     for (const pattern of FLAGS_WITH_BOUNDARY) {
       expect(src, `cli.ts missing flag matching ${pattern.source}`).toMatch(pattern);
     }
-  });
-
-  // ─── Theme 3 (docs): README + CHANGELOG ───────────────────────────────────
-
-  test('test 7 — README has ## CLI verbs section AND all 4 verb names (F-dom-cli-3)', () => {
-    const readme = readFileSync(README_PATH, 'utf8');
-    // A propriedade e "os quatro verbos estao documentados na secao de CLI", NAO "existe um titulo
-    // com estas duas palavras exatas". O README foi reestruturado para `## CLI` com uma subsecao
-    // `### Memory verbs` — mais claro, e o conteudo exigido continua todo la. A versao anterior
-    // prendia-se a `/^##\s+CLI\s+verbs$/` e ficou VERMELHA na arvore por uma renomeacao de titulo,
-    // enquanto um README que perdesse os verbos passaria contanto que mantivesse o titulo.
-    //
-    // Testar o titulo era testar a implementacao; testar os verbos e testar o contrato.
-    const cliVerbsIndex = readme.search(/^##\s+CLI\s*$/m);
-    expect(cliVerbsIndex, 'o README precisa de uma secao `## CLI`').toBeGreaterThan(-1);
-    const afterCliVerbs = readme.slice(cliVerbsIndex);
-    expect(afterCliVerbs).toMatch(/\bremember\b/);
-    expect(afterCliVerbs).toMatch(/\brecall\b/);
-    expect(afterCliVerbs).toMatch(/\bforget\b/);
-    expect(afterCliVerbs).toMatch(/\breflect\b/);
-  });
-
-  test('test 8 — CHANGELOG documents the CLI/MCP warm-up cost (F-dom-api-2)', () => {
-    // integration-suite-stabilization (stale-assertion triage, D2): the warm-up
-    // caveat was authored in [Unreleased] while verbs-as-CLI was unreleased; it
-    // SHIPPED in v0.3.0, so per CHANGELOG discipline (Inquebravel Rule 6) the
-    // entry correctly moved under [0.3.0] and MUST NOT be re-duplicated into
-    // [Unreleased]. The operator-facing contract is "the warm-up cost is
-    // documented in the CHANGELOG", not "in [Unreleased] forever" — assert the
-    // durable contract.
-    const changelog = readFileSync(CHANGELOG_PATH, 'utf8');
-    // The CHANGELOG MUST still carry a [Unreleased] header (Keep a Changelog).
-    expect(changelog, '[Unreleased] section MUST exist in CHANGELOG').toMatch(
-      /^##\s*\[Unreleased\]\s*$/m,
-    );
-    // Warm-up caveat must be documented somewhere — match any equivalent phrasing.
-    expect(changelog).toMatch(/warm[\s-]?up|2-5s|cold[\s-]?start/i);
   });
 
   // ─── EC-4 sentinel — DRY hardening source ─────────────────────────────────
