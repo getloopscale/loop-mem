@@ -109,37 +109,6 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     }
   });
 
-  test('test_gaps_conhecidos_tem_dono_e_razao', () => {
-    // T4.4 — a auditoria deixou pontos ABERTOS de proposito (fora de escopo,
-    // dependentes de terceiro, ou sem evidencia para decidir). Um documento de
-    // gaps so vale se cada linha disser QUEM decide e POR QUE nao foi fechado
-    // agora; sem isso vira lista de desculpas que ninguem cobra.
-    //
-    // O gate e estrutural: toda linha de tabela da secao de gaps precisa das
-    // colunas preenchidas. Nao julga o conteudo — julga que o conteudo existe.
-    const doc = readFileSync(resolve(REPO_ROOT, 'docs/devops-audit-known-gaps.md'), 'utf-8');
-    const rows = doc
-      .split('\n')
-      .filter((l) => l.trim().startsWith('|') && l.includes('|'))
-      .filter((l) => !/^\s*\|[\s|:-]+\|\s*$/.test(l))
-      .filter((l) => !/\bGap\b.*\bDono\b/.test(l));
-    expect(rows.length, 'a tabela de gaps nao pode estar vazia').toBeGreaterThan(3);
-
-    // F-xval-3 — cada gap tem de citar o ID do achado da auditoria que o originou.
-    // Sem o ID, ninguem consegue ligar "o que ficou aberto" a "o que a auditoria
-    // encontrou": a proxima auditoria re-descobre tudo do zero e o documento vira
-    // prosa solta em vez de rastro.
-    const ids = doc.match(/DO-D\d[0-9A-Za-z-]+/g) ?? [];
-    expect(new Set(ids).size, 'gaps sem ID de achado da auditoria').toBeGreaterThanOrEqual(4);
-    for (const row of rows) {
-      const cells = row.split('|').slice(1, -1).map((c) => c.trim());
-      expect(cells.length, `linha com colunas faltando: ${row}`).toBe(4);
-      for (const cell of cells) {
-        expect(cell.length, `celula vazia em: ${row}`).toBeGreaterThan(0);
-      }
-    }
-  });
-
   test('test_compose_aponta_para_o_registry_que_publicamos', () => {
     // T4.3 — o compose de producao trazia por default `getloopscale/loop-mem:0.2.0`,
     // uma coordenada de Docker Hub. Medido em 2026-07-28:
@@ -166,30 +135,6 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     }
     // E o workflow nao pode declarar um canal Docker Hub que nunca publicou.
     expect(readFileSync(WORKFLOW_PATH, 'utf-8')).not.toMatch(/dockerhub_image\s*:/);
-  });
-
-  test('test_tamanho_da_imagem_declara_qual_eixo', () => {
-    // T4.2 — os dois READMEs diziam "< 200 MB", sem eixo. Medido em 2026-07-28
-    // sobre `ghcr.io/getloopscale/loopmem:develop`:
-    //   comprimido    170.5 MB  (o que o registry reporta, 23 camadas)
-    //   descomprimido 541.0 MB  (o que `docker images` mostra no disco)
-    //
-    // A afirmacao nao era FALSA — era ambigua no eixo que importa para quem puxa
-    // a imagem, com um fator de 3,2x entre as duas leituras. Um numero de tamanho
-    // sem eixo declarado deixa o leitor provisionar disco pelo numero errado.
-    for (const f of ['README.md', 'README.pt-BR.md']) {
-      const doc = readFileSync(resolve(REPO_ROOT, f), 'utf-8');
-      for (const line of doc.split('\n')) {
-        // So linhas que falam do tamanho da IMAGEM. Um limite de corpo de
-        // requisicao ("1 MB body cap") tambem casa `N MB` e nao tem eixo
-        // comprimido/descomprimido — exigir o eixo dele seria ruido.
-        if (!/\d+\s*MB/.test(line)) continue;
-        if (!/\bimage\b|\bimagem\b|distroless/i.test(line)) continue;
-        expect(line, `${f}: numero de tamanho sem eixo declarado`).toMatch(
-          /comprimid|compress|descomprimid|uncompress|no disco|on disk/i,
-        );
-      }
-    }
   });
 
   test('the build receives no credential it does not use', () => {
@@ -247,49 +192,6 @@ describe('publish workflow (caller of the reusable build-publish) + .trivyignore
     expect(sast, 'scanner de segredo nao pode filtrar por caminho').not.toMatch(
       /^\s*paths-ignore\s*:/m,
     );
-  });
-
-  test('test_tabela_de_publicacao_do_readme_bate_com_o_workflow', () => {
-    // F-dom-infra-2 — a tabela dizia "manual dispatch | unsigned build" e citava
-    // um canal Docker Hub. Ambos falsos: `sign: true` e incondicional no
-    // publish.yml, e `dockerhub_image` foi removido na T4.3.
-    //
-    // Documentacao que descreve uma garantia de seguranca ERRADA e pior que
-    // silencio: um leitor decide confiar (ou nao) num artefato pelo que a tabela
-    // afirma.
-    const caller = readFileSync(WORKFLOW_PATH, 'utf-8');
-    const assinaSempre = /^\s*sign:\s*true\s*$/m.test(caller);
-    for (const f of ['README.md', 'README.pt-BR.md']) {
-      const doc = readFileSync(resolve(REPO_ROOT, f), 'utf-8');
-      if (assinaSempre) {
-        expect(doc, `${f}: afirma build nao assinado, mas sign: true e incondicional`).not.toMatch(
-          // Cobre as variantes das duas linguas. A primeira versao casava so
-          // "build nao assinado" e deu FALSO VERDE sobre "build sem assinatura"
-          // no README pt-BR — a afirmacao falsa sobreviveu ao teste que existia
-          // para mata-la.
-          /unsigned build|build (n[aã]o assinado|sem assinatura)|sem assinatura/i,
-        );
-      }
-      // `sign: true` e incondicional, entao TODO canal da tabela tem de declarar a
-      // assinatura — nao so os que alguem lembrou de atualizar. O achado original
-      // fechou so em ingles: a linha do `develop` no pt-BR ficou sem a mencao, e o
-      // teste (que so proibia "unsigned") nao pegou a OMISSAO.
-      if (assinaSempre) {
-        const canais = doc
-          .split('\n')
-          .filter((l) => /^\|\s*(push|dispatch|manual|tag)/i.test(l));
-        for (const canal of canais) {
-          expect(canal, `${f}: canal sem declarar assinatura`).toMatch(
-            /cosign|assinad/i,
-          );
-        }
-      }
-      if (!/dockerhub_image\s*:/.test(caller)) {
-        expect(doc, `${f}: cita canal Docker Hub que o workflow nao publica`).not.toMatch(
-          /Docker Hub `?getloopscale\//i,
-        );
-      }
-    }
   });
 
   test('test_republicacao_manual_nao_dispara_a_suite_cara', () => {

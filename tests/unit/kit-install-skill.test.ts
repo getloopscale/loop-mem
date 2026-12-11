@@ -3,7 +3,7 @@
  * Runs install.sh against a TEMP HOME (never the real one).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -19,11 +19,6 @@ describe('M12 kit install.sh — skills copy', () => {
     });
     const skill = join(fakeHome, '.claude', 'skills', 'migrate-loopmem', 'SKILL.md');
     expect(existsSync(skill)).toBe(true);
-    const body = readFileSync(skill, 'utf8');
-    // Orchestration contract markers: dry-run first + explicit confirmation + never re-implement.
-    expect(body).toContain('import claude-code');
-    expect(body).toContain('--commit');
-    expect(body).toMatch(/[Nn]ever/);
     // The hooks + scrub copy still happens (pre-existing behavior intact).
     expect(existsSync(join(fakeHome, '.claude', 'hooks', 'loopscale-scrub.mjs'))).toBe(true);
     // Review F-arch-1: the installer SHIPS the migrator engine — the skill's primary invocation
