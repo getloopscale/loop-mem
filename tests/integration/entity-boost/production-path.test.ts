@@ -93,7 +93,9 @@ afterAll(async () => {
 
 describe('entity boost through the public recall API', () => {
   test('test_boost_reaches_consumer_through_scoped_recall', async () => {
-    const results = await memory.user(USER).recall(QUERY, { topK: 10 });
+    // The unlinked control must not get the default credit for unlinked candidates (e219831c,
+    // #242); with it, both memories carry the same boost and nothing here measures the link.
+    const results = await memory.user(USER).recall(QUERY, { topK: 10, entityBoostUnlinked: false });
     const ids = results.map((r) => r.id);
 
     expect(ids).toContain(linkedId);

@@ -81,7 +81,9 @@ async function rankedIds(): Promise<string[]> {
     'moro em São Paulo',
     { user_id: USER, workspace_id: WORKSPACE } as never,
     { vectorStore: vectorStore as never, embedder: queryEmbedder, entityBoostStore: entityStore },
-    { topK: 100, threshold: 0.1 },
+    // Without this the unlinked candidate gets the boost of one entity too (default since
+    // e219831c, #242), and the margin this file measures disappears.
+    { topK: 100, threshold: 0.1, entityBoostUnlinked: false },
   );
   return results.map((r) => r.id);
 }
