@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
+## [0.61.1] - 2026-12-11
+
 ### Fixed
 
 - The server image no longer ships libc6 with CVE-2026-136270 (HIGH): the runtime base moves to the current `gcr.io/distroless/nodejs22-debian13:nonroot` digest, which carries libc6 2.41-12+deb13u6 and Node 22.24.0. (#370)
