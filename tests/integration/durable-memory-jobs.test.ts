@@ -18,6 +18,7 @@ import { PreparedMemoryBatchSchema } from '../../packages/core/src/infrastructur
 import { withWorkspaceScope } from '../../packages/core/src/infrastructure/db/workspace-scope.js';
 import { createIsolatedDb, type IsolatedDb } from './_helpers/isolated-db.js';
 import { ENGLISH, isLanguageIdentification } from './_helpers/language-identification.js';
+import { NO_REMARKS, isWorldRemarkCheck } from './_helpers/world-remark-check.js';
 
 const vector=[1,0,0];
 const embedder:Embedder={embed:async()=>vector,embedBatch:async texts=>texts.map(()=>vector)};
@@ -29,9 +30,10 @@ describe.skipIf(!process.env['LOOPMEM_PG_URI'])('durable extraction jobs on enfo
   let jobs:PgMemoryJobStore;
   let processor:PgMemoryJobProcessor;
   let worker:MemoryJobWorker;
-  // `extract` answers the extraction calls; `llm` also answers the language identification call that precedes them.
+  // `extract` answers the extraction calls; `llm` also answers the language identification call that precedes them
+  // and the world remark check that follows them.
   const extract=vi.fn(async(..._args:Parameters<LLM['generateResponse']>):Promise<unknown>=>({memory:[{id:'1',text:'user prefers dark colors',evidence:{kind:'stated',durability:'durable',sourceQuote:'I prefer dark colors'}}]}));
-  const llm:LLM={generateResponse:vi.fn(async(...args:Parameters<LLM['generateResponse']>)=>isLanguageIdentification(args[0])?ENGLISH:extract(...args)),generateChat:vi.fn()};
+  const llm:LLM={generateResponse:vi.fn(async(...args:Parameters<LLM['generateResponse']>)=>isLanguageIdentification(args[0])?ENGLISH:isWorldRemarkCheck(args[0])?NO_REMARKS:extract(...args)),generateChat:vi.fn()};
   beforeAll(async()=>{
     db=await createIsolatedDb({embeddingDim:3});
     await db.setupPool.query(readFileSync(resolve('examples/wishlist/schema.sql'),'utf8'));
