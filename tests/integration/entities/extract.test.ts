@@ -98,6 +98,11 @@ if (PG_URI === undefined || PG_URI === '') {
         vectorStore: new PgvectorStore(pool),
         embedder: fixedEmbedder(),
         llm: seqLlm,
+        // The world remark check (on by default since db66d7e6) makes one more LLM call per
+        // write. This stub answers every call that is not language identification with the next
+        // fact, so the check took "Friday" and the second write stored "Monday" again, which
+        // deduplicated to one memory. The check is not what this test is about.
+        worldRemarkCheck: false,
       });
       await memory.user('carol').remember('I saw John Smith on Monday');
       await memory.user('carol').remember('I saw John Smith on Friday');

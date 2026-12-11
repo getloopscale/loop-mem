@@ -11,6 +11,7 @@ import { describe, expect, test } from 'vitest';
 
 import type { LLM } from '../dip/llm.js';
 import type { MemoryItem } from '../memory-item.js';
+import type { Message } from '../message.js';
 import type { UserScope } from '../scope.js';
 
 import { REFLECTION_BATCH_MAX_ITEMS, executeReflection } from './execute.js';
@@ -43,7 +44,7 @@ function recordingLlm(responses: readonly string[] | ((call: number) => string))
       const content = typeof responses === 'function'
         ? responses(prompts.length)
         : (responses[prompts.length] ?? '[]');
-      prompts.push(String(msgs[0]?.content ?? ''));
+      prompts.push(msgs.map((m) => m.content).join('\n\n'));
       return Promise.resolve({ role: 'assistant' as const, content });
     },
   };
@@ -92,5 +93,50 @@ describe('executeReflection — batching at real-scope scale (#112)', () => {
       text: 'User is planning a trip to Hawaii.',
       derivedFrom: ['00000000-0000-4000-8000-000000000001'],
     }]);
+  });
+});
+
+describe('executeReflection: chat request shape (#368)', () => {
+  // Gemini's OpenAI-compatible endpoint answers 400 "contents is not specified" to a request whose
+  // only message is a system message. This fake refuses the same way.
+  function userTurnRequiredLlm(): { llm: LLM; calls: (readonly Message[])[] } {
+    const calls: (readonly Message[])[] = [];
+    const llm: LLM = {
+      generateResponse: () => Promise.resolve([]),
+      generateChat: (msgs) => {
+        calls.push(msgs);
+        if (!msgs.some((m) => m.role === 'user' && m.content.trim() !== '')) {
+          return Promise.reject(Object.assign(new Error('400 status code (no body)'), { status: 400 }));
+        }
+        return Promise.resolve({ role: 'assistant' as const, content: '[]' });
+      },
+    };
+    return { llm, calls };
+  }
+
+  test('a provider that requires a user turn accepts every reflection call', async () => {
+    const source = [item(1, 'User drinks coffee every morning.'), item(2, 'User likes espresso.')];
+    const { llm, calls } = userTurnRequiredLlm();
+    await expect(executeReflection({ scope: SCOPE, sourceMemories: source, llm })).resolves.toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  test('the instructions go in the system message and the source memories in the user message', async () => {
+    const source = [item(1, 'User drinks coffee every morning.'), item(2, 'User likes espresso.')];
+    const calls: (readonly Message[])[] = [];
+    const llm: LLM = {
+      generateResponse: () => Promise.resolve([]),
+      generateChat: (msgs) => {
+        calls.push(msgs);
+        return Promise.resolve({ role: 'assistant' as const, content: '[]' });
+      },
+    };
+    await executeReflection({ scope: SCOPE, sourceMemories: source, llm });
+    const msgs = calls[0] ?? [];
+    expect(msgs.map((m) => m.role)).toEqual(['system', 'user']);
+    expect(msgs[0]?.content).toContain('RULES (NON-NEGOTIABLE)');
+    expect(msgs[0]?.content).not.toContain('User likes espresso.');
+    expect(msgs[1]?.content).toContain(`id="${source[0]!.id}"`);
+    expect(msgs[1]?.content).toContain('User likes espresso.');
   });
 });

@@ -17,9 +17,8 @@
  * per-batch consolidation is still valid, and repeated reflect runs converge.
  */
 import { ReflectionLLMResponseError } from '../errors.js';
-import type { Role } from '../message.js';
 
-import { buildReflectionPrompt } from './prompt.js';
+import { buildReflectionMessages } from './prompt.js';
 import type {
   DerivedMemoryDraft,
   ReflectionExecuteContext,
@@ -134,14 +133,11 @@ export async function executeReflection(
     return [];
   }
 
-  const SYSTEM_ROLE: Role = 'system';
   const drafts: DerivedMemoryDraft[] = [];
   // #112: one LLM call per bounded batch — never one prompt for the whole scope.
   for (const batch of batchSourceMemories(ctx.sourceMemories)) {
-    const promptText = buildReflectionPrompt(ctx.scope, batch);
-    const response = await ctx.llm.generateChat([
-      { role: SYSTEM_ROLE, content: promptText },
-    ]);
+    // #368: a system message alone is refused by providers that require a user turn.
+    const response = await ctx.llm.generateChat(buildReflectionMessages(ctx.scope, batch));
     // EC-13: LLM returning '[]' is success (no consolidation possible)
     drafts.push(...parseDraftsResponse(response.content));
   }

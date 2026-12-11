@@ -26,8 +26,11 @@ on:
   #
   # Os gates de TESTE (ci, integration, eval) podem ignorar prosa, porque markdown
   # nao muda comportamento de runtime. Este nao pode.
+  #
+  # develop tier since 2026-12-11: the push to develop and a pull request into main. A pull request
+  # into develop runs the same gitleaks scan, from the repository root, in pr.yml.
   pull_request:
-    branches: [develop, main]
+    branches: [main]
   push:
     branches: [develop]
 

@@ -23,7 +23,8 @@ const deriveFromActivePromptLlm: LLM = {
     return Promise.resolve([]);
   },
   async generateChat(messages: readonly Message[]): Promise<LLMResponse> {
-    const prompt = String(messages[0]?.content ?? '');
+    // The source memories arrive in the user message, after the system instructions (#368).
+    const prompt = messages.map((m) => m.content).join('\n');
     const lines = prompt.split('\n');
     // Before the regression fix, reflection receives the pre-consolidation
     // snapshot and would cite this now-invalid source. After the fix, only the

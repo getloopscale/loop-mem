@@ -33,9 +33,8 @@ function stubLLM(reflectResponse: string): LLM {
       return Promise.resolve('unused');
     },
     async generateChat(messages: readonly Message[]): Promise<LLMResponse> {
-      const last = messages[messages.length - 1];
-      // If this is an extraction prompt, return empty (no facts)
-      const content = last?.content ?? '';
+      // The reflection call puts its instructions in the system message (#368).
+      const content = messages.map((m) => m.content).join('\n');
       if (content.toLowerCase().includes('reflection helper')) {
         return Promise.resolve({ content: reflectResponse, role: 'assistant' });
       }
