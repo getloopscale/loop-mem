@@ -1,0 +1,70 @@
+# Opens an issue, or comments on the open one, when a workflow that nobody watches fails.
+#
+# The nightly integration suite failed 14 of the 15 nights before 2026-11-30 and nobody was told:
+# a scheduled run has no pull request and no author waiting on it, so its red stays in the
+# Actions tab. Pull request runs are left out on purpose, because the pull request already
+# shows them.
+#
+# workflow_run, like schedule, only fires from the definition on the default branch (main).
+# Until this file reaches main it notifies nothing.
+name: notify-failure
+
+# zizmor: workflow_run is safe here because this workflow checks out no code and runs nothing
+# from the triggering run; it only reads fields of the run object.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: ["CI", "Integration (Postgres)", "eval", "memory-quality", "Security SAST", "publish", "publish-npm"]
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+
+# One notification per workflow at a time, so a burst of failures cannot open two issues.
+concurrency:
+  group: notify-failure-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'failure'
+          && github.event.workflow_run.event != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update the failure issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const title = `ci: ${run.name} failed on ${run.head_branch}`;
+
+            // One open issue per workflow and branch: a recurring failure becomes one thread
+            // with a comment per run, not a pile of issues people learn to ignore.
+            const { data: found } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${title}"`,
+            });
+            const existing = found.items.find((item) => item.title === title);
+
+            const body = [
+              `**Workflow:** ${run.name}`,
+              `**Event:** ${run.event}`,
+              `**Branch:** \`${run.head_branch}\``,
+              `**Commit:** ${run.head_sha}`,
+              `**Run:** ${run.html_url}`,
+              `**When:** ${run.updated_at}`,
+              '',
+              'Opened by `notify-failure.yml`. Close it once the cause is fixed; the next failure',
+              'of the same workflow on the same branch opens a new thread.',
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+              core.notice(`Failure recorded on #${existing.number}`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo, title, body, labels: ['ci-failure'],
+              });
+              core.notice(`Opened #${issue.number}`);
+            }
