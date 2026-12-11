@@ -42,10 +42,9 @@ permissions:
   contents: read
 
 concurrency:
-  # #129: chaveado pela BRANCH, não por `github.ref`. Um push em develop e o PR do MESMO commit
-  # carregam `github.ref` diferentes (`refs/heads/develop` vs `refs/pull/N/merge`), caem em grupos
-  # distintos e AMBOS rodam — o dobro do trabalho para o mesmo commit, num runner serial.
-  group: ci-${{ github.event.pull_request.head.ref || github.ref_name }}
+  # Keyed on the event and on the pull request number (#378): a push to develop (through
+  # publish.yml) and a pull request develop -> main must not cancel each other.
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
