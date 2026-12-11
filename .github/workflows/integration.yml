@@ -76,6 +76,9 @@ jobs:
     # Sem contagem de testes no nome: o número envelhece sozinho (o #104 falava em 1353; medido
     # 1479 passed / 1 skipped em 2026-07-27) e um nome que mente é pior que um nome genérico.
     name: contract suite (pgvector)
+    # Every pull request and every push to develop already run this job on the same code; the
+    # nightly run only needs the integration suite.
+    if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     # Sem a suíte de integração nem o download do modelo, sobra build + a suíte de contrato.
     # Medido em 2026-07-27: 53 s de job ponta a ponta na frota de 8 vCPU.
@@ -102,6 +105,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
 
       - name: Resolve Postgres URI
         run: echo "LOOPMEM_PG_URI=postgres://postgres:postgres@localhost:${{ job.services.postgres.ports['5432'] }}/loopmem" >> "$GITHUB_ENV"
@@ -163,7 +168,7 @@ jobs:
   # INTEGRAÇÃO — cara (OpenAI real + modelo Xenova). Só noturno e sob demanda.
   # ---------------------------------------------------------------------------------------
   integration:
-    name: integration suite (pgvector + OpenAI real)
+    name: integration suite (pgvector + OpenAI real, shard ${{ matrix.shard }}/3)
     # NÃO roda em push/PR. Este `if` é o que corta o custo por commit; o `on:` acima precisa
     # continuar escutando push/PR por causa do job `contract`.
     #
@@ -179,6 +184,13 @@ jobs:
     # Medido: max 28,8 min (baixa o modelo Xenova ~22 MB com 6 tentativas, aplica schema, roda a
     # suíte de integração). 60 = ~2x o observado.
     timeout-minutes: 60
+    # The suite runs its files one at a time (fileParallelism: false) because they share one
+    # database. Three shards, each with its own Postgres, keep that isolation and cut the
+    # suite step from 382 s (run 43704335932, the last green one) to about a third.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     services:
       postgres:
@@ -209,6 +221,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
 
       - name: Resolve Postgres URI (porta dinâmica)
         # App DB é `loopmem` (NÃO o `postgres` de manutenção) — ver a nota do POSTGRES_DB acima
@@ -233,6 +247,7 @@ jobs:
         run: pnpm run build
 
       - name: Apply schema (migrations — the runtime path, no drizzle-kit TTY / no psql)
+        id: migrate
         # `pnpm run db:push` uses drizzle-kit push (requires a TTY — it prompts
         # unconditionally in this version, not only on destructive changes) AND
         # `apply-trigger-migrations.mjs` (requires the `psql` client, absent on the
@@ -265,11 +280,33 @@ jobs:
           done
           echo "::error::could not pre-cache the Xenova model after 6 attempts (HF CDN unreachable)"; exit 1
 
+      # One embedding call names the cause when the provider refuses the key. From 2026-11-16 on,
+      # every nightly run failed with 429 (no credits) and later 401 inside the suite, and the
+      # only trace was a stack trace in the middle of the log.
+      - name: Check the provider key
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          status=$(curl -sS -o "${RUNNER_TEMP}/provider-check.json" -w '%{http_code}' \
+            https://api.openai.com/v1/embeddings \
+            -H "Authorization: Bearer ${OPENAI_API_KEY}" \
+            -H 'Content-Type: application/json' \
+            -d '{"model":"text-embedding-3-small","input":"ping"}')
+          if [ "${status}" != "200" ]; then
+            code=$(jq -r '.error.code // .error.type // "unknown"' "${RUNNER_TEMP}/provider-check.json")
+            echo "::error::The provider refused OPENAI_API_KEY (HTTP ${status}, ${code}). Rotate the repository secret or restore the account credits."
+            exit 1
+          fi
+
+      # It still runs when the key check fails: most of the suite needs no provider, and its
+      # failures are the ones a red key would otherwise hide.
       - name: Run integration suite (real Postgres + real OpenAI)
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
         # LOOPMEM_PG_URI set above; OPENAI_API_KEY from the repo secret (real
         # provider — no stubs in the production path). LOOPMEM_EMBEDDER=openai keeps
         # the runtime embedder (1536) consistent with the schema provisioned above.
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           LOOPMEM_EMBEDDER: openai
-        run: pnpm run test:integration
+          SHARD: ${{ matrix.shard }}
+        run: pnpm run test:integration --shard="${SHARD}/3"

@@ -102,7 +102,9 @@ if (PG_URI === undefined || PG_URI === '') {
     const CANARY = `tenant A canary ${randomUUID()}`;
 
     async function tokenFor(tenantId: string): Promise<string> {
-      return new SignJWT({ tenant_id: tenantId })
+      // Since eb754e7a (#213) a token sees and calls only the tools its scopes grant. Both
+      // cases need to write and read, so the token names the two scopes a real client asks for.
+      return new SignJWT({ tenant_id: tenantId, scope: 'memory:read memory:write' })
         .setProtectedHeader({ alg: 'RS256', kid: KID, typ: 'at+jwt' })
         .setIssuer(ISSUER)
         .setAudience(resource)
