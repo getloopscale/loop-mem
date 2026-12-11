@@ -29,8 +29,10 @@ name: CI
 on:
   # Invocado pelo publish.yml num push (ADR-5) e disparado direto num PR.
   workflow_call:
+  # A pull request into develop or workspace runs this file through pr.yml (since 2026-12-11), whose
+  # `PR gate` job is the single check to require there.
   pull_request:
-    branches: [develop, main]
+    branches: [main]
     paths-ignore:
       - '.claude/**'
       - '**/*.md'
