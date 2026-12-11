@@ -100,7 +100,14 @@ async function linkEntity(memoryId: string, normalizedKey: string): Promise<void
   ]);
 }
 
-/** topK is deliberately far above the corpus so the returned set IS the post-threshold set. */
+/**
+ * topK is deliberately far above the corpus so the returned set IS the post-threshold set.
+ *
+ * `entityBoostUnlinked: false`: since e219831c a candidate with no entity link gets the boost of
+ * one matched entity by default (#242), which ties the unlinked control with the linked memory.
+ * This file measures the boost a link earns, so the control must stay unboosted. The default is
+ * covered by pipeline-unlinked-boost.test.ts.
+ */
 async function recall(withBoost: boolean, query = 'moro em São Paulo', threshold = 0.1) {
   return runRetrievalPipeline(
     query,
@@ -110,7 +117,7 @@ async function recall(withBoost: boolean, query = 'moro em São Paulo', threshol
       embedder: headroomEmbedder,
       ...(withBoost ? { entityBoostStore: entityStore } : {}),
     },
-    { topK: 100, threshold },
+    { topK: 100, threshold, entityBoostUnlinked: false },
   );
 }
 

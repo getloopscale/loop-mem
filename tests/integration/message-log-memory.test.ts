@@ -12,6 +12,7 @@ import type { Embedder, LLM, Memory } from 'loopmem';
 
 import { createIsolatedDb, type IsolatedDb } from './_helpers/isolated-db.js';
 import { ENGLISH, isLanguageIdentification } from './_helpers/language-identification.js';
+import { NO_REMARKS, isWorldRemarkCheck } from './_helpers/world-remark-check.js';
 
 const PG_URI = process.env['LOOPMEM_PG_URI'];
 
@@ -35,6 +36,7 @@ function echoLlm(): LLM & { prompts: string[] } {
     prompts,
     generateResponse: (messages) => {
       if (isLanguageIdentification(messages)) return Promise.resolve(ENGLISH);
+      if (isWorldRemarkCheck(messages)) return Promise.resolve(NO_REMARKS);
       const system = messages[0]?.content ?? '';
       prompts.push(system);
       const newPart = system.slice(system.lastIndexOf('## New Messages'));
