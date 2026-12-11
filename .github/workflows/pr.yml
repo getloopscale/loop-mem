@@ -1,0 +1,119 @@
+# Pull request tier: what a pull request waits for. Target: the `PR gate` check green or red
+# within 3 minutes.
+#
+# Until 2026-12-11 a pull request reported three separate workflows (CI, Integration and Security
+# SAST), the nightly integration suite showed as skipped, and no single check could be required.
+# This tier runs the checks that cannot wait:
+#
+#   ci         build, lint, typecheck and the REST API tests (ci.yml, as publish.yml gates on)
+#   contract   the contract and e2e suites against pgvector (the `contract` job of
+#              integration.yml, as publish.yml gates on); the nightly integration suite in the
+#              same file stays skipped when it is called
+#   gitleaks   secrets in the tree (.gitleaks.toml applies)
+#   actionlint only when something under .github/ changed
+#
+# What runs on develop: semgrep (security-sast.yml on the push) and the same ci and contract gates
+# before the image is pushed (publish.yml). The integration suite stays nightly and on demand. A
+# pull request into main runs ci, contract and semgrep directly. Nothing left the pipeline.
+#
+# Pull requests into workspace run it too: Dependabot opens its pull requests there.
+#
+# A job that does not apply to the change is skipped: a change only to Markdown, docs/ or .claude/
+# skips ci and contract, the same paths their own pull request trigger used to ignore.
+# `PR gate` is the single check to read: it fails when any job failed or was cancelled.
+name: pr
+on:
+  pull_request:
+    branches: [develop, workspace]
+permissions:
+  contents: read
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+      workflows: ${{ steps.classify.outputs.workflows }}
+    steps:
+      # The merge commit and its first parent, the tip of the base branch: enough for the diff.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: classify
+        run: |
+          set -euo pipefail
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/changed.txt"
+          workflows=false; code=false
+          if grep -q '^\.github/' "$RUNNER_TEMP/changed.txt"; then workflows=true; fi
+          # Anything outside Markdown, docs/ and .claude/ can break the build or a test.
+          if grep -vE '(\.md$|^docs/|^\.claude/)' "$RUNNER_TEMP/changed.txt" | grep -q .; then code=true; fi
+          {
+            echo "workflows=$workflows"
+            echo "code=$code"
+          } >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    uses: ./.github/workflows/ci.yml
+
+  contract:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    uses: ./.github/workflows/integration.yml
+    # Named, never inherited: the reusable gets only the key its contract suite uses.
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      # Same image and config as the scan in security-sast.yml.
+      - name: Secret scan (gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/src" \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            dir /src --config /src/.gitleaks.toml --no-banner --exit-code 1
+
+  actionlint:
+    needs: changes
+    if: ${{ needs.changes.outputs.workflows == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: actionlint (workflows + shellcheck of run blocks)
+        run: |
+          docker run --rm -v "$PWD:/repo" --workdir /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 \
+            -color
+
+  gate:
+    name: PR gate
+    needs: [changes, ci, contract, gitleaks, actionlint]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A skipped job is fine: it did not apply to the change. A failed or cancelled one is not.
+      - name: Every job passed or did not apply
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::a pull request job failed or was cancelled"
+            exit 1
+          fi
