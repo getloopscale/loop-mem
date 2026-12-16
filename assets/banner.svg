@@ -1,45 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="LoopMem — the memory layer for AI agents" font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0D12"/>
-      <stop offset="1" stop-color="#141826"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#A855F7"/>
-      <stop offset="1" stop-color="#7C3AED"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.82" cy="0.4" r="0.55">
-      <stop offset="0" stop-color="#7C3AED" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <rect width="1200" height="300" rx="16" fill="url(#bg)"/>
-  <rect width="1200" height="300" rx="16" fill="url(#glow)"/>
-  <rect x="0.5" y="0.5" width="1199" height="299" rx="16" fill="none" stroke="#2A2F45" stroke-width="1"/>
-
-  <rect x="72" y="96" width="6" height="108" rx="3" fill="url(#accent)"/>
-
-  <text x="102" y="140" font-size="58" font-weight="800" fill="#FFFFFF">LoopScale <tspan fill="#C4B5FD">Memory</tspan></text>
-  <text x="104" y="182" font-size="24" font-weight="500" fill="#AAB2C5">The memory layer for AI agents.</text>
-
-  <text x="104" y="228" font-size="16" font-weight="600" letter-spacing="1" fill="#7C8398" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">remember  ·  recall  ·  forget  ·  reflect</text>
-
-  <text x="104" y="262" font-size="13" font-weight="500" fill="#8B93A7">TypeScript SDK · REST · MCP  ·  Postgres + pgvector  ·  Apache-2.0</text>
-
-  <g stroke="#7C3AED" stroke-opacity="0.5" stroke-width="1.5" fill="none">
-    <line x1="900" y1="90" x2="1010" y2="150"/>
-    <line x1="1010" y1="150" x2="960" y2="230"/>
-    <line x1="1010" y1="150" x2="1110" y2="110"/>
-    <line x1="900" y1="90" x2="960" y2="230"/>
-    <line x1="1110" y1="110" x2="1090" y2="210"/>
-    <line x1="960" y1="230" x2="1090" y2="210"/>
-  </g>
-  <g fill="url(#accent)">
-    <circle cx="900" cy="90" r="9"/>
-    <circle cx="1010" cy="150" r="13"/>
-    <circle cx="960" cy="230" r="8"/>
-    <circle cx="1110" cy="110" r="10"/>
-    <circle cx="1090" cy="210" r="7"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="LoopMem: the memory layer for AI agents">
+  <title>LoopMem: the memory layer for AI agents</title>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="10" fill="#111415" stroke="#2A3032"/>
+  <g transform="translate(64,52) scale(1.5)"><circle cx="12" cy="18" r="2.6" fill="#C4E34F"/><path d="M20,18 A8,8 0 0 1 4,18 A12,12 0 0 1 28,18" fill="none" stroke="#E7E6E0" stroke-width="4"/><path d="M40.77 24.71V7.29H43.67V22.14H51.2V24.71ZM58.05 24.94Q56.3 24.94 54.9 24.11Q53.5 23.29 52.71 21.84Q51.92 20.39 51.92 18.54Q51.92 16.69 52.71 15.24Q53.5 13.79 54.89 12.97Q56.27 12.16 58.05 12.16Q59.85 12.16 61.21 12.97Q62.58 13.79 63.38 15.24Q64.17 16.69 64.17 18.54Q64.17 20.39 63.39 21.84Q62.6 23.29 61.21 24.11Q59.83 24.94 58.05 24.94ZM58.08 22.49Q59.1 22.49 59.85 22.01Q60.6 21.54 61 20.64Q61.4 19.74 61.4 18.54Q61.4 17.31 61 16.42Q60.6 15.54 59.85 15.06Q59.1 14.59 58.08 14.59Q57 14.59 56.25 15.07Q55.5 15.56 55.1 16.44Q54.7 17.31 54.7 18.54Q54.7 19.74 55.1 20.64Q55.5 21.54 56.25 22.01Q57 22.49 58.08 22.49ZM71.9 24.94Q70.15 24.94 68.75 24.11Q67.35 23.29 66.56 21.84Q65.77 20.39 65.77 18.54Q65.77 16.69 66.56 15.24Q67.35 13.79 68.74 12.97Q70.12 12.16 71.9 12.16Q73.7 12.16 75.06 12.97Q76.42 13.79 77.22 15.24Q78.02 16.69 78.02 18.54Q78.02 20.39 77.24 21.84Q76.45 23.29 75.06 24.11Q73.67 24.94 71.9 24.94ZM71.92 22.49Q72.95 22.49 73.7 22.01Q74.45 21.54 74.85 20.64Q75.25 19.74 75.25 18.54Q75.25 17.31 74.85 16.42Q74.45 15.54 73.7 15.06Q72.95 14.59 71.92 14.59Q70.85 14.59 70.1 15.07Q69.35 15.56 68.95 16.44Q68.55 17.31 68.55 18.54Q68.55 19.74 68.95 20.64Q69.35 21.54 70.1 22.01Q70.85 22.49 71.92 22.49ZM80.2 29.81V12.39H82.95V15.81L82.25 15.84Q82.57 14.49 83.21 13.69Q83.85 12.89 84.74 12.52Q85.62 12.16 86.62 12.16Q88.27 12.16 89.47 13Q90.67 13.84 91.34 15.29Q92 16.74 92 18.56Q92 20.54 91.27 21.97Q90.55 23.41 89.34 24.17Q88.12 24.94 86.62 24.94Q85.57 24.94 84.69 24.54Q83.8 24.14 83.19 23.34Q82.57 22.54 82.32 21.39L82.95 21.26V29.81ZM85.95 22.41Q86.92 22.41 87.66 21.94Q88.4 21.46 88.8 20.59Q89.2 19.71 89.2 18.56Q89.2 17.41 88.8 16.54Q88.4 15.66 87.66 15.19Q86.92 14.71 85.95 14.71Q84.97 14.71 84.24 15.19Q83.5 15.66 83.1 16.54Q82.7 17.41 82.7 18.56Q82.7 19.71 83.1 20.57Q83.5 21.44 84.24 21.92Q84.97 22.41 85.95 22.41ZM94.32 24.71V7.29H98.57L103.45 20.31H102.92L107.82 7.29H112.05V24.71H109.15V10.66L109.4 10.71L104.6 23.19H101.77L96.95 10.71L97.22 10.66V24.71ZM120.35 24.94Q118.8 24.94 117.66 24.44Q116.52 23.94 115.8 23.04Q115.07 22.14 114.72 21Q114.37 19.86 114.37 18.64Q114.37 17.41 114.71 16.25Q115.05 15.09 115.75 14.16Q116.45 13.24 117.55 12.7Q118.65 12.16 120.15 12.16Q121.57 12.16 122.64 12.65Q123.7 13.14 124.4 14Q125.1 14.86 125.44 15.96Q125.77 17.06 125.77 18.31Q125.77 18.49 125.76 18.81Q125.75 19.14 125.7 19.46H117.15Q117.25 20.94 118.15 21.71Q119.05 22.49 120.45 22.49Q121.47 22.49 122.32 22.16Q123.17 21.84 123.87 21.14L125.4 22.99Q124.62 23.69 123.85 24.11Q123.07 24.54 122.24 24.74Q121.4 24.94 120.35 24.94ZM123.05 18.06Q123.1 17.86 123.11 17.66Q123.12 17.46 123.12 17.26Q123.12 16.71 122.94 16.21Q122.75 15.71 122.37 15.32Q122 14.94 121.45 14.7Q120.9 14.46 120.2 14.46Q119.22 14.46 118.56 14.89Q117.9 15.31 117.54 15.97Q117.17 16.64 117.1 17.41H123.95ZM127.97 24.71V12.39H130.75V15.59L130.15 15.94Q130.38 14.86 130.79 14.14Q131.2 13.41 131.75 12.97Q132.3 12.54 132.94 12.35Q133.57 12.16 134.22 12.16Q135.22 12.16 136.1 12.55Q136.97 12.94 137.59 13.8Q138.2 14.66 138.42 16.14L136.8 16.59Q137.17 14.99 137.85 14.02Q138.53 13.06 139.44 12.61Q140.35 12.16 141.42 12.16Q143 12.16 143.96 12.85Q144.92 13.54 145.38 14.65Q145.82 15.76 145.82 17.04V24.71H143.05V17.71Q143.05 16.69 142.81 15.99Q142.57 15.29 142.07 14.92Q141.57 14.56 140.8 14.56Q139.97 14.56 139.43 14.97Q138.88 15.39 138.59 16.24Q138.3 17.09 138.3 18.34V24.71H135.53V17.59Q135.53 16.06 134.95 15.31Q134.38 14.56 133.32 14.56Q132.5 14.56 131.93 14.99Q131.35 15.41 131.05 16.25Q130.75 17.09 130.75 18.34V24.71Z" fill="#E7E6E0"/></g>
+  <rect x="769" y="48" width="367" height="56" rx="10" fill="#181C1D" stroke="#2A3032"/>
+  <text x="789" y="82" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="15" fill="#E7E6E0">remember<tspan fill="#C4E34F"> · </tspan>recall<tspan fill="#C4E34F"> · </tspan>forget<tspan fill="#C4E34F"> · </tspan>reflect</text>
+  <text x="64" y="168" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif" font-size="28" font-weight="600" letter-spacing="-0.02em" fill="#E7E6E0">The memory layer for AI agents.</text>
+  <text x="64" y="212" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="16" fill="#9BA29F">loopmem</text>
+  <text x="64" y="248" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif" font-size="14" fill="#9BA29F">TypeScript SDK · REST · MCP · Postgres + pgvector</text>
 </svg>

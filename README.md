@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="LoopMem — the memory layer for AI agents" width="840" />
+<img src="./assets/banner.svg" alt="LoopMem: the memory layer for AI agents" width="840" />
 
 **Persistent and multi-tenant — your agents remember facts, conversations, and _executable skills_ across every user and session, on your own Postgres.**
 
 `remember` · `recall` · `forget` · `reflect` — one TypeScript SDK, one REST API, one MCP server.
 Works with any LLM. No graph DB. No lock-in.
 
-[![License](https://img.shields.io/badge/license-proprietary-7C3AED?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-proprietary-C4E34F?style=flat-square)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-1%2C500%2B%20passing-brightgreen?style=flat-square)](#testing)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
