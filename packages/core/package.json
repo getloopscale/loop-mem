@@ -1,9 +1,9 @@
 {
   "name": "loopmem",
   "version": "0.6.1",
-  "description": "The memory layer for AI agents — persistent, multi-tenant memory (facts, conversations & executable skills) on your own Postgres. TypeScript SDK, REST & MCP. Pre-release.",
+  "description": "The memory layer for AI agents: persistent, multi-tenant memory (facts, conversations and executable skills) on your own Postgres. TypeScript SDK, REST and MCP.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "homepage": "https://getloopscale.com",
   "repository": {
     "type": "git",

@@ -111,12 +111,10 @@ const facts = await memory.user('alice').recall('UI preferences');
 
 ## Início rápido
 
-> **Como isto é distribuído hoje.** O **servidor, o servidor MCP e o CLI `loopmem`** vêm na
-> **imagem Docker**; não há binário npm para eles, então `npx loopmem` não existe.
-> O **SDK não está no npm hoje**: o nome `loopmem` guarda um `0.0.1` reservado, sem
-> funcionalidade (verificado em 2026-12-01), então `npm install loopmem` não entrega o SDK.
-> Faça o build a partir de um clone (`packages/core`) até sair uma release. Rode o servidor
-> pela imagem ou por um clone. Veja [Contribuindo](#contribuindo).
+> **Como isto é distribuído hoje.** O **SDK está no npm**: `npm install loopmem`. O **servidor,
+> o servidor MCP e o CLI `loopmem`** vêm na **imagem Docker**; não há binário npm para eles, então
+> `npx loopmem` não existe. Rode o servidor pela imagem ou por um clone. Veja
+> [Contribuindo](#contribuindo).
 
 ```bash
 # 1. Suba Postgres + pgvector
@@ -529,7 +527,7 @@ contra o código:
 <sub>Os três que apontaríamos primeiro: memória de **código-como-skill** (uma camada para
 procedimentos executáveis), **multi-tenancy com RBAC completo no pacote**, e um deploy em **Postgres
 puro**. O LoopMem em si está em
-**[pré-release](#status)** — veja Status para o que exatamente isso significa.</sub>
+**[beta](#status)**. Veja Status para o que exatamente isso significa.</sub>
 
 ## Roadmap
 
@@ -554,7 +552,10 @@ puro**. O LoopMem em si está em
 
 ## Status
 
-> **Pré-release, e honesto quanto a isso.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de contrato/unidade e 540+ testes de integração contra um pgvector real, além de evidência contínua de uso real: nosso próprio time roda em cima dele. O SDK não está no npm hoje (o nome guarda um pacote reservado; veja [Início rápido](#início-rápido)), e o contrato ainda não está congelado, então trate versões minor como breaking. O rótulo `production-ready` espera a v1.0, quando congelarmos o contrato. Até lá você pode rodar, auto-hospedar e construir em cima; só preferimos dizer isso com todas as letras a estampar um selo que ainda não conseguimos defender.
+> **Beta.** Completo em funcionalidade para o caso de uso central, coberto por ~970 testes de
+> contrato/unidade e 540+ testes de integração contra um pgvector real, e nosso próprio time roda
+> em cima dele. O SDK está no npm como `loopmem`. O contrato só congela na v1.0, então uma versão
+> minor pode trazer mudança incompatível.
 
 ## Suporte
 
@@ -589,7 +590,9 @@ aviso continue aqui.
 
 ## Licença
 
-Proprietária. Todos os direitos reservados. Veja [LICENSE](./LICENSE). As atribuições de terceiros estão em [NOTICE](./NOTICE).
+O pacote `loopmem` no npm ([`packages/core`](./packages/core)) é MIT; veja
+[a LICENSE dele](./packages/core/LICENSE). O resto deste repositório é proprietário; veja
+[LICENSE](./LICENSE). As atribuições de terceiros estão em [NOTICE](./NOTICE).
 
 <div align="center">
 
