@@ -1,10 +1,10 @@
 /**
  * T3.1 tests for SleepTimeReflectionPolicy.
  *
- * Real-timer integration tests with retry:3 per plan D9 (vitest jitter absorption).
- *
+ * The tick tests drive croner on fake timers from a clock pinned to a whole second, so each tick
+ * lands at a known instant: no wall-clock wait and no retry to absorb jitter.
  */
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import type { ReflectionTrigger } from './../../domain/dip/reflection-policy.js';
 import { InvalidCronExpressionError } from './../../domain/errors.js';
@@ -14,10 +14,16 @@ import { SleepTimeReflectionPolicy } from './reflection/sleep-time-reflection-po
 const TRIGGER: ReflectionTrigger = { kind: 'sleep-time' };
 const SCOPE: Scope = { kind: 'user', userId: 'alice' };
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
+/** A whole second, so a six-field `* * * * * *` cron fires exactly 1000 ms after `start()`. */
+const PINNED_NOW = new Date('2026-01-01T00:00:00.000Z');
+
+/** Advance the fake clock, running every timer (and croner's callbacks) that falls due. */
+async function elapse(ms: number): Promise<void> {
+  await vi.advanceTimersByTimeAsync(ms);
+}
+
+function useCronClock(): void {
+  vi.useFakeTimers({ now: PINNED_NOW });
 }
 
 describe('SleepTimeReflectionPolicy', () => {
@@ -28,6 +34,7 @@ describe('SleepTimeReflectionPolicy', () => {
       p.stop();
     }
     activePolicies = [];
+    vi.useRealTimers();
   });
 
   function track(p: SleepTimeReflectionPolicy): SleepTimeReflectionPolicy {
@@ -82,55 +89,37 @@ describe('SleepTimeReflectionPolicy', () => {
     expect(() => p.stop()).not.toThrow();
   });
 
-  test(
-    'shouldReflect returns true after a cron tick fires (real timer)',
-    {
-      retry: 3, // plan D9 — jitter absorption
-      timeout: 5000,
-    },
-    async () => {
-      // '* * * * * *' = every second (6-field syntax)
-      const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
-      p.start();
-      await sleep(1500);
-      expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
-      // latch reset → next call without new tick returns false
-      expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(false);
-    },
-  );
+  test('shouldReflect returns true after a cron tick fires', async () => {
+    useCronClock();
+    // '* * * * * *' = every second (6-field syntax)
+    const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
+    p.start();
+    await elapse(1500);
+    expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
+    // latch reset → next call without new tick returns false
+    expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(false);
+  });
 
-  test(
-    'consecutive ticks re-fire (latch resets correctly)',
-    {
-      retry: 3,
-      timeout: 7000,
-    },
-    async () => {
-      const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
-      p.start();
-      await sleep(1500);
-      expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
-      await sleep(1500);
-      expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
-    },
-  );
+  test('consecutive ticks re-fire (latch resets correctly)', async () => {
+    useCronClock();
+    const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
+    p.start();
+    await elapse(1500);
+    expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
+    await elapse(1500);
+    expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(true);
+  });
 
-  test(
-    'stop() halts future ticks',
-    {
-      retry: 3,
-      timeout: 7000,
-    },
-    async () => {
-      const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
-      p.start();
-      await sleep(1500);
-      // consume any pending tick
-      await p.shouldReflect(SCOPE, TRIGGER);
-      p.stop();
-      await sleep(2000);
-      // After stop, no new tick should fire
-      expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(false);
-    },
-  );
+  test('stop() halts future ticks', async () => {
+    useCronClock();
+    const p = track(new SleepTimeReflectionPolicy({ cronExpression: '* * * * * *' }));
+    p.start();
+    await elapse(1500);
+    // consume any pending tick
+    await p.shouldReflect(SCOPE, TRIGGER);
+    p.stop();
+    await elapse(2000);
+    // After stop, no new tick should fire
+    expect(await p.shouldReflect(SCOPE, TRIGGER)).toBe(false);
+  });
 });

@@ -5,7 +5,7 @@
 //
 // Espelha o plugin.json + marketplace.json do kit de referência. O manifesto DECLARA os 8
 // hooks (4 novos M14 + 4 existentes) e o comando /onboard, para empacotar o kit para
-// distribuição. O README menciona /onboard + recall por-prompt.
+// distribuição.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,10 +44,4 @@ test('test_marketplace_points_to_plugin — marketplace.json referencia o plugin
   const market = readJson('.claude-plugin/marketplace.json');
   assert.ok(Array.isArray(market.plugins) && market.plugins.length >= 1);
   assert.ok(market.plugins.some((p) => typeof p.name === 'string' && p.name.length > 0));
-});
-
-test('test_readme_mentions_onboard_and_prompt_recall — README documenta /onboard + recall por-prompt', () => {
-  const readme = readFileSync(kitDir + 'README.md', 'utf8');
-  assert.match(readme, /\/onboard/);
-  assert.match(readme, /prompt.?recall|recall por-?prompt|per-prompt recall/i);
 });

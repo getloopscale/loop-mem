@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="LoopMem — the memory layer for AI agents" width="840" />
+<img src="./assets/banner.svg" alt="LoopMem: the memory layer for AI agents" width="840" />
 
 **Persistent and multi-tenant — your agents remember facts, conversations, and _executable skills_ across every user and session, on your own Postgres.**
 
 `remember` · `recall` · `forget` · `reflect` — one TypeScript SDK, one REST API, one MCP server.
 Works with any LLM. No graph DB. No lock-in.
 
-[![License](https://img.shields.io/badge/license-proprietary-7C3AED?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-proprietary-C4E34F?style=flat-square)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tests](https://img.shields.io/badge/tests-1%2C500%2B%20passing-brightgreen?style=flat-square)](#testing)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
@@ -111,12 +111,10 @@ For exact application records, contextual evidence, and asynchronous session ext
 
 ## Quickstart
 
-> **How this ships today.** The **server, MCP server and `loopmem` CLI** ship in the
-> **Docker image**; there is no npm binary for them, so `npx loopmem` does not exist.
-> The **SDK is not on npm right now**: the `loopmem` name holds a `0.0.1` placeholder
-> with no functionality (checked 2026-12-01), so `npm install loopmem` does not give you
-> the SDK. Build it from a clone (`packages/core`) until a release is published. Run the
-> server from the image, or from a clone. See [Contributing](#contributing).
+> **How this ships today.** The **SDK is on npm**: `npm install loopmem`. The **server, MCP
+> server and `loopmem` CLI** ship in the **Docker image**; there is no npm binary for them, so
+> `npx loopmem` does not exist. Run the server from the image, or from a clone. See
+> [Contributing](#contributing).
 
 ```bash
 # 1. Start Postgres + pgvector
@@ -540,7 +538,7 @@ one against the code:
 <sub>The three we would point at first: **code-as-skill** memory (a tier for executable
 procedures), **multi-tenancy with full RBAC in the package**, and a **plain-Postgres**
 deployment. LoopMem itself is
-**[pre-release](#status)** — see Status for exactly what that means.</sub>
+**[beta](#status)**. See Status for exactly what that means.</sub>
 
 ## Roadmap
 
@@ -565,7 +563,10 @@ deployment. LoopMem itself is
 
 ## Status
 
-> **Pre-release, and honest about it.** Feature-complete for the core use case, covered by ~970 contract/unit tests and 540+ integration tests against a real pgvector, plus continuous real-usage evidence: our own team runs on it. The SDK is not on npm right now (the name holds a placeholder; see [Quickstart](#quickstart)), and the contract is not frozen yet, so treat minor versions as breaking. The `production-ready` label waits for v1.0, when we freeze the contract. Until then you can run it, self-host it, and build on it; we would just rather say that plainly than print a badge we can't defend yet.
+> **Beta.** Feature-complete for the core use case, covered by ~970 contract/unit tests and
+> 540+ integration tests against a real pgvector, and our own team runs on it. The SDK is on npm
+> as `loopmem`. The contract is not frozen until v1.0, so a minor version can carry a breaking
+> change.
 
 ## Support
 
@@ -596,7 +597,9 @@ We welcome issues, PRs, and feedback. See [CONTRIBUTING.md](./CONTRIBUTING.md) f
 
 ## License
 
-Proprietary. All rights reserved. See [LICENSE](./LICENSE). Third-party attributions are in [NOTICE](./NOTICE).
+The `loopmem` package on npm ([`packages/core`](./packages/core)) is MIT; see
+[its LICENSE](./packages/core/LICENSE). The rest of this repository is proprietary; see
+[LICENSE](./LICENSE). Third-party attributions are in [NOTICE](./NOTICE).
 
 <div align="center">
 

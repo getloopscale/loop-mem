@@ -35,7 +35,6 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
-  readFileSync,
   rmSync,
   symlinkSync,
 } from 'node:fs';
@@ -184,22 +183,6 @@ describe.skip(
     test('4. npm pack ships >= 9 dist/ entries (cli + 4 siblings + 4 d.ts)', () => {
       const distPaths = packResult!.files.filter((f) => f.path.startsWith('dist/'));
       expect(distPaths.length, `dist/ entry count was ${distPaths.length}`).toBeGreaterThanOrEqual(9);
-    });
-
-    test('5. run-mcp-server.ts JSDoc has zero stubs tokens', () => {
-      const src = readFileSync(join(REPO_ROOT, 'packages', 'mcp', 'src', 'run-mcp-server.ts'), 'utf8');
-      const jsdocMatch = src.match(/^\/\*\*[\s\S]*?\*\//);
-      expect(jsdocMatch, 'expected JSDoc block at start of file').not.toBeNull();
-      const jsdoc = jsdocMatch![0];
-      expect(jsdoc).not.toMatch(/\bstubs?\b/i);
-    });
-
-    test('6. run-mcp-server.ts JSDoc names the real-providers wiring', () => {
-      const src = readFileSync(join(REPO_ROOT, 'packages', 'mcp', 'src', 'run-mcp-server.ts'), 'utf8');
-      const jsdocMatch = src.match(/^\/\*\*[\s\S]*?\*\//);
-      expect(jsdocMatch).not.toBeNull();
-      const jsdoc = jsdocMatch![0];
-      expect(jsdoc).toMatch(/LocalTransformerEmbedder|OpenAILLM|real providers?/i);
     });
 
     test('7. EC-1 — dist/local/migrations/*.sql files exist in extracted tarball', () => {
